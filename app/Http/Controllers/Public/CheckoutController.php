@@ -1,0 +1,108 @@
+<?php
+
+namespace App\Http\Controllers\Public;
+
+use App\Http\Controllers\Controller;
+use App\Models\Order;
+use App\Services\CheckoutService;
+use Illuminate\Http\Request;
+
+/**
+ * The shared checkout pages for every calculator: the proforma review, the
+ * payment page, the payment result and the printable proforma/receipt. Guest
+ * pages are addressed with the order number plus the unguessable tracking
+ * code; the displayed state always comes from the database, never from
+ * gateway URL parameters.
+ */
+class CheckoutController extends Controller
+{
+    public function __construct(private CheckoutService $checkout) {}
+
+    public function index(Request $request)
+    {
+        $metaTitle = 'تسویه سفارش';
+        $metaDescription = 'بررسی نهایی انتخاب‌ها و ثبت سفارش با پرداخت آنلاین.';
+
+        return view('public.checkout', [
+            'metaTitle' => $metaTitle,
+            'metaDescription' => $metaDescription,
+            'canonicalUrl' => route('checkout'),
+        ]);
+    }
+
+    public function payment(string $orderNumber, string $trackingCode)
+    {
+        $order = Order::findByTracking($orderNumber, $trackingCode);
+
+        abort_if(! $order, 404);
+
+        if ($order->isFullyPaid()) {
+            return redirect()->route('checkout.result', [
+                'orderNumber' => $order->order_number,
+                'trackingCode' => $order->tracking_code,
+            ]);
+        }
+
+        $order->load(['items', 'payments', 'customer']);
+
+        return view('public.payment', [
+            'metaTitle' => 'پرداخت سفارش '.$order->order_number,
+            'metaDescription' => 'پرداخت آنلاین سفارش '.$order->order_number,
+            'canonicalUrl' => route('checkout.payment', ['orderNumber' => $orderNumber, 'trackingCode' => $trackingCode]),
+            'order' => $order,
+        ]);
+    }
+
+    public function result(string $orderNumber, string $trackingCode)
+    {
+        $order = Order::findByTracking($orderNumber, $trackingCode);
+
+        abort_if(! $order, 404);
+
+        $order->load(['items', 'payments']);
+
+        // The most relevant attempt: the last one, whichever way it went.
+        $lastPayment = $order->payments->first();
+
+        return view('public.result', [
+            'metaTitle' => 'نتیجه پرداخت سفارش '.$order->order_number,
+            'metaDescription' => 'نتیجه پرداخت سفارش '.$order->order_number,
+            'canonicalUrl' => route('checkout.result', ['orderNumber' => $orderNumber, 'trackingCode' => $trackingCode]),
+            'order' => $order,
+            'lastPayment' => $lastPayment,
+        ]);
+    }
+
+    public function receipt(string $orderNumber, string $trackingCode)
+    {
+        $order = Order::findByTracking($orderNumber, $trackingCode);
+
+        abort_if(! $order, 404);
+
+        $order->load(['items', 'payments', 'customer']);
+
+        $successfulPayment = $order->payments->firstWhere('status', 'success');
+
+        return view('public.receipt', [
+            'order' => $order,
+            'payment' => $successfulPayment,
+            'isPaid' => $order->isFullyPaid(),
+        ]);
+    }
+
+    public function myOrders(Request $request)
+    {
+        $orders = Order::query()
+            ->where('user_id', $request->user()->id)
+            ->with(['items', 'payments', 'customer'])
+            ->orderByDesc('id')
+            ->paginate(10);
+
+        return view('public.account.orders', [
+            'metaTitle' => 'سفارش‌های من',
+            'metaDescription' => 'فهرست سفارش‌ها و وضعیت پرداخت',
+            'canonicalUrl' => route('account.orders'),
+            'orders' => $orders,
+        ]);
+    }
+}

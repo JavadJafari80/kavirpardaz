@@ -1,0 +1,29 @@
+{
+  "resources/css/app.css": {
+    "file": "assets/app-OEPzjIw1.css",
+    "src": "resources/css/app.css",
+    "isEntry": true
+  },
+  "resources/css/public/home.css": {
+    "file": "assets/home-Dn6SP0du.css",
+    "src": "resources/css/public/home.css",
+    "isEntry": true
+  },
+  "resources/css/public/shop.css": {
+    "file": "assets/shop-cP_051b0.css",
+    "src": "resources/css/public/shop.css",
+    "isEntry": true
+  },
+  "resources/js/app.js": {
+    "file": "assets/app-CmBre_vh.js",
+    "name": "app",
+    "src": "resources/js/app.js",
+    "isEntry": true
+  },
+  "resources/js/public/home.js": {
+    "file": "assets/home-DEGmTQwE.js",
+    "name": "home",
+    "src": "resources/js/public/home.js",
+    "isEntry": true
+  }
+}

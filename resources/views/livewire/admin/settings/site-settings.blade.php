@@ -1,0 +1,347 @@
+@section('title','تنظیمات' . ' | ' . App\Helpers\SettingsHelper::get('site_title'))
+<div class="premium-settings-wrapper">
+
+    <div class="settings-hero-header">
+        <div class="header-text">
+            <h2>تنظیمات مکانیزه سیستم</h2>
+            <p>پیکربندی هویت برند، لایه‌های امنیتی، سرویس‌های متصل و ابزارهای نگهداری هسته لاراولی</p>
+        </div>
+
+        @if($activeTab !== 'tools')
+            <button type="button" wire:click="saveSettings" wire:loading.attr="disabled" class="premium-save-btn">
+                <span wire:loading.remove wire:target="saveSettings">
+                    <i class="fas fa-cloud-arrow-up"></i>
+                    <span>ذخیره کل تغییرات</span>
+                </span>
+                <span wire:loading wire:target="saveSettings">
+                    <i class="fas fa-spinner fa-spin"></i>
+                    <span>در حال ذخیره...</span>
+                </span>
+            </button>
+        @endif
+    </div>
+
+    <div class="premium-tabs-navbar">
+        <button wire:click="changeTab('branding')" class="pill-tab-link {{ $activeTab === 'branding' ? 'active' : '' }}">
+            <i class="fas fa-palette"></i>
+            <span>برندینگ و ظاهر</span>
+        </button>
+        <button wire:click="changeTab('security')" class="pill-tab-link {{ $activeTab === 'security' ? 'active' : '' }}">
+            <i class="fas fa-shield-halved"></i>
+            <span>عضویت و دسترسی</span>
+        </button>
+        <button wire:click="changeTab('mailing')" class="pill-tab-link {{ $activeTab === 'mailing' ? 'active' : '' }}">
+            <i class="fas fa-envelope"></i>
+            <span>تنظیمات SMTP</span>
+        </button>
+        <button wire:click="changeTab('contact')" class="pill-tab-link {{ $activeTab === 'contact' ? 'active' : '' }}">
+            <i class="fas fa-address-book"></i>
+            <span>اطلاعات تماس</span>
+        </button>
+        <button wire:click="changeTab('tools')" class="pill-tab-link {{ $activeTab === 'tools' ? 'active' : '' }}">
+            <i class="fas fa-screwdriver-wrench"></i>
+            <span>ابزارهای هسته</span>
+        </button>
+    </div>
+
+    @if (session()->has('success'))
+        <div class="premium-alert-toast">
+            <i class="fas fa-circle-check"></i>
+            <span>{{ session('success') }}</span>
+        </div>
+    @endif
+
+    @if ($errors->any())
+        <div class="premium-alert-toast" style="background:#fef2f2;color:#b91c1c;border-color:#fecaca;">
+            <i class="fas fa-circle-exclamation"></i>
+            <div>
+                <span>لطفاً خطاهای فرم را بررسی کنید:</span>
+                <ul class="mt-2 list-disc pr-5 text-sm">
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        </div>
+    @endif
+
+    <div class="premium-content-space">
+
+        <div class="premium-card {{ $activeTab === 'branding' ? 'active' : '' }}">
+            <div class="card-inner-header">
+                <h3>هویت بصری و اطلاعات پایه</h3>
+                <p>نام تجاری، توضیحات پلتفرم و فایل‌های گرافیکی لوگو</p>
+            </div>
+
+            <div class="premium-form-grid">
+                <div class="input-block">
+                    <label>نام و عنوان وب‌سایت</label>
+                    <div class="premium-input-box">
+                        <i class="fas fa-font field-icon"></i>
+                        <input type="text" wire:model.defer="site_title">
+                    </div>
+                    @error('site_title') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
+                </div>
+                <div class="input-block">
+                    <label>توضیحات متا (SEO Description)</label>
+                    <div class="premium-input-box">
+                        <i class="fas fa-align-right field-icon"></i>
+                        <input type="text" wire:model.defer="site_description" placeholder="توضیحات کوتاه برای موتورهای جستجو...">
+                    </div>
+                </div>
+            </div>
+
+            <div class="premium-uploader-row">
+                <div class="modern-file-card">
+                    <div class="file-info">
+                        <h5>لوگوی اصلی پلتفرم</h5>
+                        <p>فرمت‌های مجاز: SVG, PNG (حداکثر ۱ مگابایت)</p>
+                    </div>
+                    <div class="file-action-zone">
+                        @if ($logo_main)
+                            <img src="{{ $logo_main->temporaryUrl() }}" class="circle-preview" alt="لوگوی اصلی">
+                        @elseif($existing_logo_main && \Illuminate\Support\Facades\Storage::disk('public')->exists($existing_logo_main))
+                            <img src="{{ \Illuminate\Support\Facades\Storage::url($existing_logo_main) }}" class="circle-preview" alt="لوگوی اصلی">
+                        @else
+                            <div class="avatar-placeholder"><i class="fas fa-image"></i></div>
+                        @endif
+                        <label class="custom-file-trigger">
+                            <input type="file" wire:model.live="logo_main" accept="image/*">
+                            <span>آپدیت فایل</span>
+                        </label>
+                            <div wire:loading wire:target="logo_main">
+                                در حال آپلود...
+                            </div>
+
+                            @error('logo_main')
+                            <span>{{ $message }}</span>
+                            @enderror
+                    </div>
+                </div>
+
+                <div class="modern-file-card">
+                    <div class="file-info">
+                        <h5>لوگوی سایدبار ادمین</h5>
+                        <p>ترجیحاً نسخه افقی بدون بک‌گراند</p>
+                    </div>
+                    <div class="file-action-zone">
+                        @if ($logo_admin)
+                            <img src="{{ $logo_admin->temporaryUrl() }}" class="circle-preview" alt="لوگوی ادمین">
+                        @elseif($existing_logo_admin && \Illuminate\Support\Facades\Storage::disk('public')->exists($existing_logo_admin))
+                            <img src="{{ \Illuminate\Support\Facades\Storage::url($existing_logo_admin) }}" class="circle-preview" alt="لوگوی ادمین">
+                        @else
+                            <div class="avatar-placeholder"><i class="fas fa-window-maximize"></i></div>
+                        @endif
+                        <label class="custom-file-trigger">
+                            <input type="file" wire:model.live="logo_admin" accept="image/*">
+                            <span>آپدیت فایل</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="modern-file-card">
+                    <div class="file-info">
+                        <h5>نمادک سایت (Favicon)</h5>
+                        <p>آیکون کوچک مرورگر (فرمت ICO یا PNG)</p>
+                    </div>
+                    <div class="file-action-zone">
+                        @if ($favicon)
+                            @if (method_exists($favicon, 'isPreviewable') && $favicon->isPreviewable())
+                                <img src="{{ $favicon->temporaryUrl() }}" class="circle-preview favicon-preview" alt="فاویکون">
+                            @else
+                                <div class="avatar-placeholder favicon-preview">
+                                    <i class="fas fa-bookmark"></i>
+                                    <span class="mt-1 text-xs text-slate-500">{{ $favicon->getClientOriginalName() }}</span>
+                                </div>
+                            @endif
+                        @elseif($existing_favicon && \Illuminate\Support\Facades\Storage::disk('public')->exists($existing_favicon))
+                            <img src="{{ \Illuminate\Support\Facades\Storage::url($existing_favicon) }}" class="circle-preview favicon-preview" alt="فاویکون">
+                        @else
+                            <div class="avatar-placeholder"><i class="fas fa-bookmark"></i></div>
+                        @endif
+                        <label class="custom-file-trigger">
+                            <input type="file" wire:model.live="favicon" accept=".ico,.png,.jpg,.jpeg,.svg,image/x-icon,image/png,image/jpeg,image/svg+xml">
+                            <span>آپدیت فایل</span>
+                        </label>
+                        <div wire:loading wire:target="favicon" class="text-xs text-slate-500">
+                            در حال آپلود...
+                        </div>
+                        @error('favicon')
+                            <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
+                        @enderror
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="premium-card {{ $activeTab === 'security' ? 'active' : '' }}">
+            <div class="card-inner-header">
+                <h3>مدیریت ثبت‌نام و وضعیت پلتفرم</h3>
+                <p>تنظیمات احراز هویت کاربران و لایه‌های دسترسی عمومی</p>
+            </div>
+
+            <div class="toggle-switch-list">
+                <div class="toggle-row-item">
+                    <div class="toggle-text">
+                        <h5>امکان ثبت‌نام کاربران جدید</h5>
+                        <p>در صورت غیرفعال‌سازی، فقط مدیران قادر به تعریف کاربر جدید خواهند بود.</p>
+                    </div>
+                    <label class="ios-switch">
+                        <input type="checkbox" wire:model.live="allow_registration">
+                        <span class="ios-slider"></span>
+                    </label>
+                </div>
+
+                <div class="toggle-row-item">
+                    <div class="toggle-text">
+                        <h5>اجبار به تأیید ایمیل (Verify Email)</h5>
+                        <p>کاربران پس از ثبت نام برای کار با پنل باید ایمیل خود را فعال کنند.</p>
+                    </div>
+                    <label class="ios-switch">
+                        <input type="checkbox" wire:model.live="email_verification_required">
+                        <span class="ios-slider"></span>
+                    </label>
+                </div>
+
+                <div class="toggle-row-item text-danger-zone">
+                    <div class="toggle-text">
+                        <h5>حالت تعمیر و نگهداری (Maintenance Mode)</h5>
+                        <p>قفل کردن موقت فرانت‌سایت و نمایش صفحه «در دست تعمیر» به کاربران عادی.</p>
+                    </div>
+                    <label class="ios-switch switch-danger">
+                        <input type="checkbox" wire:model.live="maintenance_mode">
+                        <span class="ios-slider"></span>
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <div class="premium-card {{ $activeTab === 'mailing' ? 'active' : '' }}">
+            <div class="card-inner-header">
+                <h3>تنظیمات سرور ایمیل (SMTP)</h3>
+                <p>پیکربندی درگاه ارسال ایمیل‌های سیستم، بازیابی رمز و اعلان‌ها</p>
+            </div>
+
+            <div class="premium-form-grid">
+                <div class="input-block">
+                    <label>درایور ایمیل (Mailer)</label>
+                    <div class="premium-input-box">
+                        <i class="fas fa-envelope field-icon"></i>
+                        <select wire:model.defer="mail_mailer" class="premium-select-field w-100">
+                            <option value="smtp">SMTP</option>
+                            <option value="sendmail">Sendmail</option>
+                            <option value="log">Log (تست)</option>
+                            <option value="array">Array (تست)</option>
+                        </select>
+                    </div>
+                    @error('mail_mailer') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
+                </div>
+                <div class="input-block">
+                    <label>میزبان ایمیل (Mail Host)</label>
+                    <div class="premium-input-box">
+                        <i class="fas fa-server field-icon"></i>
+                        <input type="text" wire:model.defer="mail_host" class="rtl-technical-input" placeholder="smtp.mailtrap.io">
+                    </div>
+                </div>
+                <div class="input-block">
+                    <label>پورت (Port)</label>
+                    <div class="premium-input-box">
+                        <i class="fas fa-hashtag field-icon"></i>
+                        <input type="text" wire:model.defer="mail_port" class="rtl-technical-input" placeholder="587">
+                    </div>
+                </div>
+                <div class="input-block">
+                    <label>نام کاربری SMTP</label>
+                    <div class="premium-input-box">
+                        <i class="fas fa-user field-icon"></i>
+                        <input type="text" wire:model.defer="mail_username" class="rtl-technical-input">
+                    </div>
+                </div>
+                <div class="input-block">
+                    <label>رمز عبور SMTP</label>
+                    <div class="premium-input-box">
+                        <i class="fas fa-key field-icon"></i>
+                        <input type="password" wire:model.defer="mail_password" class="rtl-technical-input" placeholder="{{ $existing_mail_password ? 'برای تغییر وارد کنید (خالی = بدون تغییر)' : 'رمز عبور SMTP' }}" autocomplete="new-password">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="premium-card {{ $activeTab === 'contact' ? 'active' : '' }}">
+            <div class="card-inner-header">
+                <h3>اطلاعات تماس</h3>
+                <p>ایمیل، تلفن و آدرس نمایش‌داده‌شده در بخش‌های عمومی سایت</p>
+            </div>
+
+            <div class="premium-form-grid">
+                <div class="input-block">
+                    <label>ایمیل تماس</label>
+                    <div class="premium-input-box">
+                        <i class="fas fa-envelope field-icon"></i>
+                        <input type="email" wire:model.defer="contact_email" placeholder="info@example.com">
+                    </div>
+                </div>
+                <div class="input-block">
+                    <label>تلفن تماس</label>
+                    <div class="premium-input-box">
+                        <i class="fas fa-phone field-icon"></i>
+                        <input type="text" wire:model.defer="contact_phone" placeholder="021-00000000">
+                    </div>
+                </div>
+                <div class="input-block" style="grid-column: 1 / -1;">
+                    <label>آدرس</label>
+                    <div class="premium-input-box">
+                        <i class="fas fa-location-dot field-icon"></i>
+                        <input type="text" wire:model.defer="address" placeholder="آدرس دفتر یا سازمان">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="premium-card {{ $activeTab === 'tools' ? 'active' : '' }}">
+            <div class="card-inner-header">
+                <h3>ابزارهای نگهداری و مانیتورینگ</h3>
+                <p>عملیات‌های مستقیم روی کش، حافظه موقت سیستم و جداول پایگاه داده</p>
+            </div>
+
+            @if (session()->has('tools_success'))
+                <div class="premium-alert-toast" style="background: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0; margin-bottom: 20px;">
+                    <i class="fas fa-circle-check"></i>
+                    <span>{{ session('tools_success') }}</span>
+                </div>
+            @endif
+
+            @if (session()->has('tools_error'))
+                <div class="premium-alert-toast" style="background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; margin-bottom: 20px;">
+                    <i class="fas fa-circle-exclamation"></i>
+                    <span>{{ session('tools_error') }}</span>
+                </div>
+            @endif
+
+            <div class="maintenance-tools-layout">
+                <div class="tool-action-stripe">
+                    <div class="stripe-info">
+                        <h5>پاک‌سازی کل حافظه پنهان</h5>
+                        <p>تخلیه آنی کش‌های کانفیگ، روت‌ها و ویوهای کامپایل شده لاراول برای اعمال تغییرات سخت‌افزاری.</p>
+                    </div>
+                    <button type="button" wire:click="clearCache" wire:loading.attr="disabled" class="stripe-btn btn-secondary">
+                        <span wire:loading.remove wire:target="clearCache"><i class="fas fa-trash-can"></i> تخلیه لایو کش</span>
+                        <span wire:loading wire:target="clearCache"><i class="fas fa-spinner fa-spin"></i> پایش...</span>
+                    </button>
+                </div>
+
+                <div class="tool-action-stripe">
+                    <div class="stripe-info">
+                        <h5>پاک‌سازی رکوردهای منقضی</h5>
+                        <p>اجرای دستور model:prune برای حذف رکوردهای منقضی‌شده مدل‌هایی که Prunable دارند.</p>
+                    </div>
+                    <button type="button" wire:click="pruneExpiredRecords" wire:loading.attr="disabled" class="stripe-btn btn-primary">
+                        <span wire:loading.remove wire:target="pruneExpiredRecords"><i class="fas fa-broom"></i> پاک‌سازی رکوردها</span>
+                        <span wire:loading wire:target="pruneExpiredRecords"><i class="fas fa-spinner fa-spin"></i> در حال پردازش...</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>

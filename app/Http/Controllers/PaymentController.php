@@ -1,0 +1,199 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Order;
+use App\Models\Payment;
+use App\Services\Payment\GatewayManager;
+use App\Services\PaymentService;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+
+class PaymentController extends Controller
+{
+    public function __construct(
+        private PaymentService $payments,
+        private GatewayManager $gateways,
+    ) {}
+
+    /**
+     * Creates a NEW payment attempt for the order and hands the user to the
+     * configured gateway. Previous attempts are never overwritten.
+     */
+    public function initiate(Order $order, Request $request)
+    {
+        if (! $order->isPayable()) {
+            Log::warning('payment initiation blocked', [
+                'order' => $order->order_number,
+                'status' => $order->status,
+                'payment_status' => $order->payment_status,
+            ]);
+
+            return $this->isApiRequest($request)
+                ? response()->json(['error' => 'سفارش قابل پرداخت نیست.'], 422)
+                : redirect()->route('checkout.result', $this->trackingParams($order))
+                    ->withErrors(['payment' => 'این سفارش قابل پرداخت نیست.']);
+        }
+
+        $gatewayName = (string) config('payment.default_gateway', 'sandbox');
+        $reference = $this->payments->generateReference();
+
+        $payment = DB::transaction(function () use ($order, $gatewayName, $reference) {
+            $payment = Payment::create([
+                'transaction_reference' => $reference,
+                'order_id' => $order->id,
+                'customer_id' => $order->customer_id,
+                'gateway' => $gatewayName,
+                'amount' => $order->total_amount,
+                'currency' => $order->getCurrency(),
+                'status' => Payment::STATUS_PENDING,
+            ]);
+
+            if ($order->canTransitionTo(Order::STATUS_PAYMENT_PROCESSING)) {
+                $order->update([
+                    'status' => Order::STATUS_PAYMENT_PROCESSING,
+                    'payment_status' => Order::PAYMENT_UNPAID,
+                ]);
+            }
+
+            return $payment;
+        });
+
+        try {
+            $handoff = $this->gateways->forPayment($payment)->createPaymentRequest($payment);
+        } catch (\Throwable $e) {
+            Log::error('gateway payment request failed', [
+                'payment' => $payment->transaction_reference,
+                'error' => $e->getMessage(),
+            ]);
+            $this->payments->failPayment($payment, 'خطا در ارتباط با درگاه پرداخت.');
+
+            return $this->isApiRequest($request)
+                ? response()->json(['error' => 'خطا در ارتباط با درگاه پرداخت.'], 500)
+                : redirect()->route('checkout.result', $this->trackingParams($order))
+                    ->withErrors(['payment' => 'خطا در ارتباط با درگاه پرداخت. لطفاً دوباره تلاش کنید.']);
+        }
+
+        if (($handoff['method'] ?? 'GET') === 'POST' && $handoff['fields'] !== []) {
+            return view('public.gateway-redirect', [
+                'redirectUrl' => $handoff['redirect_url'],
+                'fields' => $handoff['fields'],
+            ]);
+        }
+
+        return redirect()->away($handoff['redirect_url']);
+    }
+
+    /**
+     * Server-to-server callback from the gateway. The final state is decided
+     * by the gateway adapter's verification (never by URL parameters alone)
+     * and every change is idempotent. Afterwards the user lands on the
+     * result page, whose state is read from the database.
+     */
+    public function callback(Request $request, GatewayManager $gateways)
+    {
+        $reference = (string) ($request->input('Order_Id')
+            ?? $request->input('reference')
+            ?? $request->input('transaction_reference')
+            ?? '');
+
+        $payment = Payment::query()->where('transaction_reference', $reference)->first();
+
+        if (! $payment) {
+            Log::warning('callback for unknown payment reference', ['reference' => $reference]);
+
+            return response()->view('404', [], 404);
+        }
+
+        $order = $payment->order;
+
+        // Repeated or late callbacks must never re-confirm a paid order or
+        // resurrect a cancelled/refunded one.
+        if ($order && ! $order->isPayable() && $payment->status !== Payment::STATUS_SUCCESS) {
+            Log::warning('callback for a non-payable order ignored', [
+                'order' => $order->order_number,
+                'payment' => $payment->transaction_reference,
+                'order_status' => $order->status,
+            ]);
+
+            return $this->redirectToResult($order);
+        }
+
+        $result = $gateways->forPayment($payment)->verifyPayment($payment, $request->all());
+
+        DB::transaction(function () use ($payment, $result): void {
+            if ($result->success) {
+                $this->payments->confirmPayment($payment, null, $result->gatewayTransactionId, $result->raw);
+            } elseif ($result->cancelled) {
+                $this->payments->cancelPayment($payment, $result->message);
+            } else {
+                $this->payments->failPayment($payment, $result->message);
+            }
+        });
+
+        return $this->redirectToResult($order);
+    }
+
+    /**
+     * The user's return from the bank page (Sadad flow): triggers the
+     * authoritative server-side verification and shows the stored result.
+     */
+    public function returnFromGateway(Payment $payment, Request $request, GatewayManager $gateways)
+    {
+        $order = $payment->order;
+
+        if ($payment->status === Payment::STATUS_PENDING && $order && $order->isPayable()) {
+            $result = $gateways->forPayment($payment)->verifyPayment($payment, $request->query->all());
+
+            DB::transaction(function () use ($payment, $result): void {
+                if ($result->success) {
+                    $this->payments->confirmPayment($payment, null, $result->gatewayTransactionId, $result->raw);
+                } elseif ($result->cancelled) {
+                    $this->payments->cancelPayment($payment, $result->message);
+                } else {
+                    $this->payments->failPayment($payment, $result->message);
+                }
+            });
+        }
+
+        return $order
+            ? $this->redirectToResult($order)
+            : redirect()->route('home');
+    }
+
+    private function redirectToResult(?Order $order)
+    {
+        // سفارش‌های جلسه مشاوره به صفحه وضعیت رزرو می‌روند
+        if ($order) {
+            $reservation = \App\Models\Consultation\ConsultationReservation::query()
+                ->where('order_id', $order->id)
+                ->first();
+            if ($reservation) {
+                return redirect()->route('consultation.status', ['number' => $reservation->reservation_number]);
+            }
+        }
+
+        if ($order && $order->tracking_code) {
+            return redirect()->route('checkout.result', [
+                'orderNumber' => $order->order_number,
+                'trackingCode' => $order->tracking_code,
+            ]);
+        }
+
+        return redirect()->route('home');
+    }
+
+    private function trackingParams(Order $order): array
+    {
+        return [
+            'orderNumber' => $order->order_number,
+            'trackingCode' => $order->tracking_code,
+        ];
+    }
+
+    private function isApiRequest(Request $request): bool
+    {
+        return $request->expectsJson() || $request->wantsJson();
+    }
+}
