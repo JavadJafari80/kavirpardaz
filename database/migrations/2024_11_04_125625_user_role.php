@@ -11,11 +11,19 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('user_Role', function (Blueprint $table) {
+        // Canonical snake_case — required for case-sensitive MySQL (Linux).
+        if (Schema::hasTable('user_role') || Schema::hasTable('user_Role')) {
+            return;
+        }
+
+        Schema::create('user_role', function (Blueprint $table) {
             $table->id();
-            $table->integer('user_id');
-            $table->integer('role_id');
+            $table->unsignedBigInteger('user_id');
+            $table->unsignedBigInteger('role_id');
             $table->timestamps();
+
+            $table->unique(['user_id', 'role_id']);
+            $table->index('role_id');
         });
     }
 
@@ -24,6 +32,7 @@ return new class extends Migration
      */
     public function down(): void
     {
+        Schema::dropIfExists('user_role');
         Schema::dropIfExists('user_Role');
     }
 };

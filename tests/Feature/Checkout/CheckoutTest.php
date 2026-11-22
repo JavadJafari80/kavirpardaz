@@ -75,7 +75,10 @@ class CheckoutTest extends TestCase
 
     private function startPayment(Order $order): Payment
     {
-        $this->post(route('payment.initiate', ['order' => $order->id]))->assertRedirect();
+        $this->post(route('payment.initiate', [
+            'orderNumber' => $order->order_number,
+            'trackingCode' => $order->tracking_code,
+        ]))->assertRedirect();
 
         return $order->payments()->latest('id')->firstOrFail();
     }
@@ -359,7 +362,10 @@ class CheckoutTest extends TestCase
         $payment = $this->startPayment($order);
         $this->post(route('payment.callback'), $this->signedCallbackPayload($order, $payment, 'success'))->assertRedirect();
 
-        $this->post(route('payment.initiate', ['order' => $order->id]))
+        $this->post(route('payment.initiate', [
+            'orderNumber' => $order->order_number,
+            'trackingCode' => $order->tracking_code,
+        ]))
             ->assertRedirect(route('checkout.result', [
                 'orderNumber' => $order->order_number,
                 'trackingCode' => $order->tracking_code,
@@ -373,7 +379,10 @@ class CheckoutTest extends TestCase
         $order = $this->createCheckoutOrder('cloud-custom-bundle', [], [], 12);
         $order->update(['status' => Order::STATUS_CANCELLED, 'payment_status' => Order::PAYMENT_FAILED]);
 
-        $this->post(route('payment.initiate', ['order' => $order->id]))
+        $this->post(route('payment.initiate', [
+            'orderNumber' => $order->order_number,
+            'trackingCode' => $order->tracking_code,
+        ]))
             ->assertRedirect();
 
         $this->assertSame(0, $order->payments()->count());

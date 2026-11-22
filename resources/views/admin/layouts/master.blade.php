@@ -35,6 +35,30 @@
         .dashboard-content-box select { text-align: right; direction: rtl; }
         .dashboard-content-box select { padding: 0.5rem 0.85rem; }
         [x-cloak] { display: none !important; }
+
+        .kp-rich-editor { width: 100%; }
+        .kp-rich-editor .tox-tinymce {
+            border: 1px solid #d7e0da !important;
+            border-radius: 12px !important;
+            overflow: hidden;
+            direction: rtl;
+        }
+        .kp-rich-editor .tox .tox-toolbar,
+        .kp-rich-editor .tox .tox-toolbar__primary,
+        .kp-rich-editor .tox .tox-menubar {
+            background: #f7faf8 !important;
+            border-bottom: 1px solid #e5eee8 !important;
+        }
+        .kp-rich-editor .tox-statusbar {
+            border-top: 1px solid #e5eee8 !important;
+        }
+        .kp-rich-editor__textarea {
+            min-height: 280px;
+            width: 100%;
+            border: 1px solid #d7e0da;
+            border-radius: 12px;
+            padding: 0.85rem 1rem;
+        }
     </style>
 </head>
 <body class="kp-admin-body" dir="rtl">
@@ -48,6 +72,9 @@
 </x-Admin.SideBar>
 
 @stack('scripts')
+<script src="https://cdn.jsdelivr.net/npm/tinymce@7.6.0/tinymce.min.js" referrerpolicy="origin"></script>
+<script src="https://cdn.jsdelivr.net/npm/tinymce-i18n@24.12.30/langs7/fa.js"></script>
+<script src="{{ asset('admin/js/kp-rich-editor.js') }}"></script>
 <livewire:scripts />
 
 {{-- جلوگیری از پرش سایدبار قبل از اجرای Alpine (حالت ذخیره‌شده) --}}

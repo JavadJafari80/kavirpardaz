@@ -52,33 +52,42 @@
             </div>
         </div>
 
-        <div style="margin-top:16px;padding-top:14px;border-top:1px solid #EFF2EF;">
-            <div style="font-size:12px;font-weight:800;margin-bottom:10px;display:flex;align-items:center;gap:7px;">
-                <i class="fas fa-mobile-screen-button" style="color:#C8A24A;"></i> تغییر شماره موبایل
-            </div>
-            <div style="font-size:11px;color:#758078;line-height:1.9;margin-bottom:10px;background:#FDFBF4;border:1px solid #F0E6CC;border-radius:9px;padding:8px 12px;">
-                شماره موبایل، کلید اتصال سفارش‌ها و رزروهای شماست. برای تغییر آن باید رمز عبور حساب را تأیید کنید.
-            </div>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:13px;">
-                <div class="acc-field">
-                    <label>شماره موبایل جدید</label>
-                    <input type="tel" class="acc-input" wire:model="phone" style="direction:ltr;">
-                    @error('phone') <p class="acc-error-text">{{ $message }}</p> @enderror
-                </div>
-                <div class="acc-field">
-                    <label>تأیید رمز عبور (برای تغییر موبایل)</label>
-                    <input type="password" class="acc-input" wire:model="phone_change_password" style="direction:ltr;" autocomplete="current-password">
-                    @error('phone_change_password') <p class="acc-error-text">{{ $message }}</p> @enderror
-                </div>
-            </div>
-        </div>
-
         <div style="margin-top:16px;">
             <button type="submit" class="acc-btn acc-btn--primary">ذخیره تغییرات</button>
         </div>
     </form>
 
     <div style="display:flex;flex-direction:column;gap:14px;">
+        {{-- تغییر موبایل با OTP --}}
+        <div class="acc-card" style="padding:18px 20px;">
+            <div style="font-size:13px;font-weight:800;margin-bottom:14px;display:flex;align-items:center;gap:8px;">
+                <i class="fas fa-mobile-screen-button" style="color:#C8A24A;"></i> تغییر شماره موبایل
+            </div>
+            <div style="font-size:11px;color:#758078;line-height:1.9;margin-bottom:10px;background:#FDFBF4;border:1px solid #F0E6CC;border-radius:9px;padding:8px 12px;">
+                شماره موبایل، کلید اتصال سفارش‌ها و رزروهای شماست. تغییر فقط پس از تأیید رمز عبور و کد پیامکی انجام می‌شود.
+            </div>
+            <div class="acc-field" style="margin-bottom:11px;">
+                <label>شماره موبایل جدید</label>
+                <input type="tel" class="acc-input" wire:model="phone" style="direction:ltr;">
+                @error('phone') <p class="acc-error-text">{{ $message }}</p> @enderror
+            </div>
+            <div class="acc-field" style="margin-bottom:11px;">
+                <label>رمز عبور حساب</label>
+                <input type="password" class="acc-input" wire:model="phone_change_password" style="direction:ltr;" autocomplete="current-password">
+                @error('phone_change_password') <p class="acc-error-text">{{ $message }}</p> @enderror
+            </div>
+            @if ($otpSent)
+                <div class="acc-field" style="margin-bottom:11px;">
+                    <label>کد تأیید پیامک‌شده</label>
+                    <input type="text" class="acc-input" wire:model="phone_otp" style="direction:ltr;" maxlength="6" inputmode="numeric">
+                    @error('phone_otp') <p class="acc-error-text">{{ $message }}</p> @enderror
+                </div>
+                <button type="button" class="acc-btn acc-btn--primary" wire:click="confirmPhoneOtp" wire:loading.attr="disabled">تأیید و ذخیره شماره</button>
+            @else
+                <button type="button" class="acc-btn acc-btn--primary" wire:click="requestPhoneOtp" wire:loading.attr="disabled">ارسال کد تأیید</button>
+            @endif
+        </div>
+
         {{-- تغییر رمز عبور --}}
         <form wire:submit.prevent="changePassword" class="acc-card" style="padding:18px 20px;">
             <div style="font-size:13px;font-weight:800;margin-bottom:14px;display:flex;align-items:center;gap:8px;"><i class="fas fa-key" style="color:#1D5948;"></i> تغییر رمز عبور</div>

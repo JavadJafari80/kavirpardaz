@@ -92,6 +92,7 @@ class ProductList extends Component
     public function productsQuery()
     {
         return Product::with(['category', 'images', 'attributeValues.attribute', 'packages'])
+            ->where('type', '!=', Product::TYPE_PHYSICAL)
             ->when($this->search, fn ($q) => $q->where(function ($query) {
                 $query->where('name', 'like', "%{$this->search}%")
                     ->orWhere('slug', 'like', "%{$this->search}%")

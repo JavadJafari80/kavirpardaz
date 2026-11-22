@@ -24,16 +24,49 @@ class SideBar extends Component
             return collect([]);
         }
 
-        return AdminSection::whereHas('subsections.roles', function ($query) use ($roleIds) {
+        $order = [
+            'داشبورد',
+            'فروش',
+            'مشتریان',
+            'نرم‌افزار',
+            'سخت‌افزار',
+            'مشاوره',
+            'کاربران',
+            'سایت',
+            'گزارش‌ها',
+        ];
+
+        $sections = AdminSection::whereHas('subsections.roles', function ($query) use ($roleIds) {
             $query->whereIn('roles.id', $roleIds);
         })
             ->with(['subsections' => function ($query) use ($roleIds) {
                 $query->whereHas('roles', function ($q) use ($roleIds) {
                     $q->whereIn('roles.id', $roleIds);
-                });
+                })->orderBy('id');
             }])
-            ->orderBy('id')
             ->get();
+
+        return $sections
+            ->sortBy(function (AdminSection $section) use ($order) {
+                $index = array_search($section->name, $order, true);
+
+                return $index === false ? 1000 + $section->id : $index;
+            })
+            ->values();
+    }
+
+    /**
+     * برچسب گروه ناوبری برای بخش‌ها
+     */
+    public static function sectionGroup(string $sectionName): ?string
+    {
+        return match ($sectionName) {
+            'داشبورد' => 'اصلی',
+            'فروش', 'مشتریان' => 'عملیات',
+            'نرم‌افزار', 'سخت‌افزار', 'مشاوره' => 'کاتالوگ',
+            'کاربران', 'سایت', 'گزارش‌ها' => 'سیستم',
+            default => null,
+        };
     }
 
     /**

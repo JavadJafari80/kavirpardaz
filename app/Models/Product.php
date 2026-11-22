@@ -30,6 +30,7 @@ class Product extends Model
 
     public const TYPE_PHYSICAL = 'physical';
 
+    /** انواع مجاز کاتالوگ نرم‌افزار — سخت‌افزار فیزیکی در فروشگاه store_* است */
     public const TYPES = [
         self::TYPE_MAIN => 'نرم‌افزار اصلی',
         self::TYPE_SOFTWARE => 'نرم‌افزار',
@@ -38,8 +39,11 @@ class Product extends Model
         self::TYPE_OPTIONAL_FEATURE => 'ویژگی‌های اختیاری',
         self::TYPE_ADDITIONAL_SERVICE => 'خدمت‌های تکمیلی',
         self::TYPE_BUNDLE => 'بسته/پکیج',
-        self::TYPE_PHYSICAL => 'سخت‌افزار',
     ];
+
+    public const TYPE_LABELS = [
+        self::TYPE_PHYSICAL => 'سخت‌افزار',
+    ] + self::TYPES;
 
     public const PRICE_FIXED = 'fixed';
 
@@ -202,7 +206,7 @@ class Product extends Model
 
     public function getTypeLabel(): string
     {
-        return self::TYPES[$this->type] ?? $this->type;
+        return self::TYPE_LABELS[$this->type] ?? $this->type;
     }
 
     public function getFormattedBasePrice(): string

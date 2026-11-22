@@ -10,6 +10,7 @@ export default defineConfig({
                 'resources/css/public/home.css',
                 'resources/js/app.js',
                 'resources/js/public/home.js',
+                'resources/js/public/shop.js',
             ],
             refresh: true,
         }),

@@ -13,12 +13,14 @@ class OrderItem extends Model
     protected $fillable = [
         'order_id',
         'product_id',
+        'line_kind',
         'product_name_snapshot',
         'sku_snapshot',
         'quantity',
         'unit_price',
         'discount_amount',
         'line_total',
+        'metadata',
     ];
 
     protected $casts = [
@@ -26,6 +28,7 @@ class OrderItem extends Model
         'unit_price' => 'decimal:2',
         'discount_amount' => 'decimal:2',
         'line_total' => 'decimal:2',
+        'metadata' => 'array',
     ];
 
     public function order(): BelongsTo

@@ -2,40 +2,29 @@
 
 namespace App\Services\Payment\Gateways;
 
-use App\Models\Payment;
+use App\Contracts\GatewayPayable;
 use App\Services\Payment\GatewayResult;
 use App\Services\Payment\PaymentGatewayInterface;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
 
-/**
- * A self-hosted mock bank page so the full checkout → callback → verify flow
- * is testable without real gateway credentials. The sandbox signs its own
- * callback payloads with PAYMENT_SANDBOX_SECRET; signatures are part of the
- * simulation of a bank server-to-server call — production traffic must never
- * reach this adapter.
- */
 class SandboxGateway implements PaymentGatewayInterface
 {
-    public function createPaymentRequest(Payment $payment): array
+    public function createPaymentRequest(GatewayPayable $payment, ?string $returnUrl = null): array
     {
         $url = Route::has('payment.sandbox.form')
-            ? route('payment.sandbox.form', ['reference' => $payment->transaction_reference])
+            ? route('payment.sandbox.form', ['reference' => $payment->gatewayTransactionReference()])
             : '';
 
         return ['redirect_url' => $url, 'method' => 'GET', 'fields' => []];
     }
 
-    /**
-     * Verifies the sandbox callback: the payload must carry a valid HMAC
-     * signature over reference + result, and the reference must match.
-     */
-    public function verifyPayment(Payment $payment, array $callbackData): GatewayResult
+    public function verifyPayment(GatewayPayable $payment, array $callbackData): GatewayResult
     {
         $reference = (string) ($callbackData['reference'] ?? '');
         $result = (string) ($callbackData['result'] ?? 'failed');
 
-        if ($reference !== $payment->transaction_reference) {
+        if ($reference !== $payment->gatewayTransactionReference()) {
             return GatewayResult::failed('شناسه تراکنش با پرداخت جاری مطابقت ندارد.', $callbackData);
         }
 

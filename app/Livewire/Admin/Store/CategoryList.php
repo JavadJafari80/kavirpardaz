@@ -1,0 +1,92 @@
+<?php
+
+namespace App\Livewire\Admin\Store;
+
+use App\Models\Store\StoreCategory;
+use App\Services\Store\StoreCategoryService;
+use Illuminate\Support\Facades\Auth;
+use Livewire\Component;
+
+class CategoryList extends Component
+{
+    public bool $showForm = false;
+
+    public ?int $editingId = null;
+
+    public string $name = '';
+
+    public string $slug = '';
+
+    public ?int $parentId = null;
+
+    public string $description = '';
+
+    public bool $isActive = true;
+
+    public string $sortOrder = '0';
+
+    public string $metaTitle = '';
+
+    public string $metaDescription = '';
+
+    public function openForm(?int $id = null): void
+    {
+        $this->resetValidation();
+        $this->editingId = $id;
+
+        if ($id) {
+            $cat = StoreCategory::findOrFail($id);
+            $this->name = $cat->name;
+            $this->slug = $cat->slug;
+            $this->parentId = $cat->parent_id;
+            $this->description = (string) $cat->description;
+            $this->isActive = $cat->is_active;
+            $this->sortOrder = (string) $cat->sort_order;
+            $this->metaTitle = (string) $cat->meta_title;
+            $this->metaDescription = (string) $cat->meta_description;
+        } else {
+            $this->reset(['name', 'slug', 'parentId', 'description', 'metaTitle', 'metaDescription']);
+            $this->isActive = true;
+            $this->sortOrder = '0';
+        }
+
+        $this->showForm = true;
+    }
+
+    public function closeForm(): void
+    {
+        $this->showForm = false;
+    }
+
+    public function save(StoreCategoryService $service): void
+    {
+        $cat = $this->editingId ? StoreCategory::findOrFail($this->editingId) : null;
+        $service->save($cat, [
+            'name' => $this->name,
+            'slug' => $this->slug,
+            'parent_id' => $this->parentId,
+            'description' => $this->description,
+            'is_active' => $this->isActive,
+            'sort_order' => $this->sortOrder,
+            'meta_title' => $this->metaTitle,
+            'meta_description' => $this->metaDescription,
+        ], Auth::user());
+
+        session()->flash('success', 'دسته‌بندی ذخیره شد.');
+        $this->closeForm();
+    }
+
+    public function delete(int $id, StoreCategoryService $service): void
+    {
+        $service->delete(StoreCategory::findOrFail($id), Auth::user());
+        session()->flash('success', 'دسته‌بندی حذف شد.');
+    }
+
+    public function render(StoreCategoryService $service)
+    {
+        return view('livewire.admin.store.category-list', [
+            'tree' => $service->tree(),
+            'flat' => StoreCategory::orderBy('name')->get(),
+        ])->layout('admin.layouts.master');
+    }
+}

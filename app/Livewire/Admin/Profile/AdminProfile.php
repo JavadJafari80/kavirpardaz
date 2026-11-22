@@ -25,6 +25,8 @@ class AdminProfile extends Component
 
     public function mount(): void
     {
+        abort_unless(Auth::check() && Auth::user()->isAdmin(), 403);
+
         $user = Auth::user();
         $this->name = $user->name;
         $this->email = $user->email;
@@ -34,6 +36,8 @@ class AdminProfile extends Component
 
     public function updateProfile(): void
     {
+        abort_unless(Auth::check() && Auth::user()->isAdmin(), 403);
+
         $this->validate([
             'name' => 'required|string|max:255',
             'phone' => 'nullable|string|max:20',
@@ -53,6 +57,8 @@ class AdminProfile extends Component
 
     public function updatePassword(): void
     {
+        abort_unless(Auth::check() && Auth::user()->isAdmin(), 403);
+
         $this->validate([
             'current_password' => 'required',
             'password' => 'required|min:6|confirmed',

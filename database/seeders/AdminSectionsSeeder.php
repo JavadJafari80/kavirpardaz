@@ -10,7 +10,7 @@ use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
 /**
- * ساختار منوی پنل مدیریت — ۱۲ بخش مطابق طراحی جدید.
+ * ساختار منوی پنل مدیریت — فشرده و گروه‌بندی‌شده.
  *
  * این seeder «تطبیقی» است:
  *  - زیربخش‌ها بر اساس لینک (شناسه پایدار) upsert می‌شوند تا role_accesses موجود حفظ شود.
@@ -21,115 +21,146 @@ class AdminSectionsSeeder extends Seeder
 {
     public function run(): void
     {
+        // مهاجرت نام بخش‌های قدیمی به ساختار جدید
+        $renames = [
+            'سفارش‌ها' => 'فروش',
+            'محصولات' => 'نرم‌افزار',
+            'مدیریت مشاوره‌ها' => 'مشاوره',
+            'کاربران و نقش‌ها' => 'کاربران',
+            'گزارش‌ها و تحلیل‌ها' => 'گزارش‌ها',
+        ];
+
+        foreach ($renames as $from => $to) {
+            $target = AdminSection::where('name', $to)->first();
+            $source = AdminSection::where('name', $from)->first();
+            if ($source && ! $target) {
+                $source->update(['name' => $to]);
+            }
+        }
+
         $sections = [
             'داشبورد' => [
-                'icon' => 'fas fa-chart-pie',
+                'icon' => 'fas fa-gauge-high',
+                'group' => 'اصلی',
                 'subsections' => [
-                    ['name' => 'داشبورد', 'link' => '/admin/dashboard', 'icon' => 'fas fa-chart-pie'],
+                    ['name' => 'نمای کلی', 'link' => '/admin/dashboard', 'icon' => 'fas fa-gauge-high'],
                 ],
             ],
-            'سفارش‌ها' => [
+            'فروش' => [
                 'icon' => 'fas fa-cart-shopping',
+                'group' => 'عملیات',
                 'subsections' => [
-                    ['name' => 'سفارش‌ها', 'link' => '/admin/crm/orders', 'icon' => 'fas fa-cart-shopping'],
+                    ['name' => 'سفارش‌های نرم‌افزار', 'link' => '/admin/crm/orders', 'icon' => 'fas fa-cart-shopping'],
                     ['name' => 'پیش‌فاکتورها', 'link' => '/admin/crm/quotes', 'icon' => 'fas fa-file-invoice-dollar'],
+                    ['name' => 'پرداخت‌ها', 'link' => '/admin/crm/payments', 'icon' => 'fas fa-credit-card'],
+                    ['name' => 'تخفیف‌ها', 'link' => '/admin/catalog/discounts', 'icon' => 'fas fa-ticket'],
                 ],
             ],
-            'محصولات' => [
-                'icon' => 'fas fa-box',
+            'پیش‌فاکتور تلفنی' => [
+                'icon' => 'fas fa-headset',
+                'group' => 'عملیات',
                 'subsections' => [
-                    ['name' => 'فهرست محصولات', 'link' => '/admin/catalog/products', 'icon' => 'fas fa-box-open'],
-                    ['name' => 'دسته‌بندی‌ها', 'link' => '/admin/catalog/categories', 'icon' => 'fas fa-sitemap'],
-                    ['name' => 'ویژگی‌های محصول', 'link' => '/admin/catalog/attributes', 'icon' => 'fas fa-tags'],
-                    ['name' => 'بسته‌ها و پکیج‌ها', 'link' => '/admin/catalog/packages', 'icon' => 'fas fa-layer-group'],
-                    ['name' => 'تاریخچه قیمت', 'link' => '/admin/catalog/price-history', 'icon' => 'fas fa-clock-rotate-left'],
-                ],
-            ],
-            'تنظیمات محاسبه قیمت' => [
-                'icon' => 'fas fa-calculator',
-                'subsections' => [
-                    ['name' => 'طرح‌های قیمت‌گذاری', 'link' => '/admin/catalog/pricing-plans', 'icon' => 'fas fa-cubes'],
-                    ['name' => 'فهرست‌های قیمت', 'link' => '/admin/catalog/prices', 'icon' => 'fas fa-tag'],
-                    ['name' => 'سؤالات بسته اختصاصی', 'link' => '/admin/catalog/bundle-questions', 'icon' => 'fas fa-circle-question'],
-                    ['name' => 'قوانین وابستگی', 'link' => '/admin/catalog/dependencies', 'icon' => 'fas fa-project-diagram'],
-                    ['name' => 'نرخ‌های مالیات', 'link' => '/admin/catalog/tax-rates', 'icon' => 'fas fa-percent'],
+                    ['name' => 'صدور پیش‌فاکتور جدید', 'link' => '/admin/phone-quotes/create', 'icon' => 'fas fa-file-circle-plus'],
+                    ['name' => 'همه پیش‌فاکتورها', 'link' => '/admin/phone-quotes', 'icon' => 'fas fa-list'],
+                    ['name' => 'در انتظار پرداخت', 'link' => '/admin/phone-quotes?status=awaiting_payment', 'icon' => 'fas fa-hourglass-half'],
+                    ['name' => 'پرداخت‌شده', 'link' => '/admin/phone-quotes?status=paid', 'icon' => 'fas fa-circle-check'],
+                    ['name' => 'منقضی‌شده', 'link' => '/admin/phone-quotes?status=expired', 'icon' => 'fas fa-clock'],
+                    ['name' => 'مجوز تخفیف دستی', 'link' => '/admin/phone-quotes/discount', 'icon' => 'fas fa-percent'],
                 ],
             ],
             'مشتریان' => [
                 'icon' => 'fas fa-users',
+                'group' => 'عملیات',
                 'subsections' => [
                     ['name' => 'فهرست مشتریان', 'link' => '/admin/crm/customers', 'icon' => 'fas fa-users'],
-                    ['name' => 'افزودن مشتری', 'link' => '/admin/crm/customers/create', 'icon' => 'fas fa-user-plus'],
-                    ['name' => 'درخواست‌های مشاوره', 'link' => '/admin/crm/leads', 'icon' => 'fas fa-comments'],
+                    ['name' => 'سرنخ‌ها', 'link' => '/admin/crm/leads', 'icon' => 'fas fa-comments'],
                 ],
             ],
-            'تراکنش‌ها و پرداخت‌ها' => [
-                'icon' => 'fas fa-credit-card',
+            'نرم‌افزار' => [
+                'icon' => 'fas fa-laptop-code',
+                'group' => 'کاتالوگ',
                 'subsections' => [
-                    ['name' => 'تراکنش‌ها و پرداخت‌ها', 'link' => '/admin/crm/payments', 'icon' => 'fas fa-credit-card'],
+                    ['name' => 'محصولات', 'link' => '/admin/catalog/products', 'icon' => 'fas fa-box-open'],
+                    ['name' => 'دسته‌بندی‌ها', 'link' => '/admin/catalog/categories', 'icon' => 'fas fa-sitemap'],
+                    ['name' => 'ویژگی‌ها', 'link' => '/admin/catalog/attributes', 'icon' => 'fas fa-tags'],
+                    ['name' => 'بسته‌ها', 'link' => '/admin/catalog/packages', 'icon' => 'fas fa-layer-group'],
+                    ['name' => 'تاریخچه قیمت', 'link' => '/admin/catalog/price-history', 'icon' => 'fas fa-clock-rotate-left'],
+                    ['name' => 'طرح‌های قیمت', 'link' => '/admin/catalog/pricing-plans', 'icon' => 'fas fa-cubes'],
+                    ['name' => 'فهرست قیمت', 'link' => '/admin/catalog/prices', 'icon' => 'fas fa-tag'],
+                    ['name' => 'سؤالات بسته', 'link' => '/admin/catalog/bundle-questions', 'icon' => 'fas fa-circle-question'],
+                    ['name' => 'قوانین وابستگی', 'link' => '/admin/catalog/dependencies', 'icon' => 'fas fa-project-diagram'],
+                    ['name' => 'نرخ مالیات', 'link' => '/admin/catalog/tax-rates', 'icon' => 'fas fa-percent'],
                 ],
             ],
-            'تخفیف‌ها و کوپن‌ها' => [
-                'icon' => 'fas fa-ticket',
+            'سخت‌افزار' => [
+                'icon' => 'fas fa-microchip',
+                'group' => 'کاتالوگ',
                 'subsections' => [
-                    ['name' => 'فهرست تخفیف‌ها', 'link' => '/admin/catalog/discounts', 'icon' => 'fas fa-ticket'],
+                    ['name' => 'داشبورد', 'link' => '/admin/store/dashboard', 'icon' => 'fas fa-chart-pie'],
+                    ['name' => 'محصولات', 'link' => '/admin/store/products', 'icon' => 'fas fa-box-open'],
+                    ['name' => 'سفارش‌ها', 'link' => '/admin/store/orders', 'icon' => 'fas fa-receipt'],
+                    ['name' => 'موجودی', 'link' => '/admin/store/inventory', 'icon' => 'fas fa-warehouse'],
+                    ['name' => 'دسته‌بندی‌ها', 'link' => '/admin/store/categories', 'icon' => 'fas fa-sitemap'],
+                    ['name' => 'برندها', 'link' => '/admin/store/brands', 'icon' => 'fas fa-trademark'],
+                    ['name' => 'ویژگی‌ها', 'link' => '/admin/store/attributes', 'icon' => 'fas fa-tags'],
+                    ['name' => 'نظرات', 'link' => '/admin/store/reviews', 'icon' => 'fas fa-star'],
+                    ['name' => 'کوپن‌ها', 'link' => '/admin/store/coupons', 'icon' => 'fas fa-ticket'],
+                    ['name' => 'ارسال', 'link' => '/admin/store/shipping-methods', 'icon' => 'fas fa-truck'],
+                    ['name' => 'تنظیمات', 'link' => '/admin/store/settings', 'icon' => 'fas fa-gear'],
                 ],
             ],
-            'محتوای وب‌سایت' => [
-                'icon' => 'fas fa-globe',
-                'subsections' => [
-                    ['name' => 'برندینگ و هویت سایت', 'link' => '/admin/settings?tab=branding', 'icon' => 'fas fa-copyright'],
-                    ['name' => 'اطلاعات تماس', 'link' => '/admin/settings?tab=contact', 'icon' => 'fas fa-address-book'],
-                ],
-            ],
-            'مدیریت منوها' => [
-                'icon' => 'fas fa-sitemap',
-                'subsections' => [
-                    ['name' => 'مدیریت منوها', 'link' => '/admin/menus', 'icon' => 'fas fa-list-ul'],
-                ],
-            ],
-            'کاربران و نقش‌ها' => [
-                'icon' => 'fas fa-user-shield',
-                'subsections' => [
-                    ['name' => 'کاربران', 'link' => '/admin/users', 'icon' => 'fas fa-users'],
-                    ['name' => 'افزودن کاربر', 'link' => '/admin/users/create', 'icon' => 'fas fa-user-plus'],
-                    ['name' => 'نقش‌ها', 'link' => '/admin/roles', 'icon' => 'fas fa-id-badge'],
-                    ['name' => 'کنترل دسترسی', 'link' => '/admin/roles/access-control', 'icon' => 'fas fa-key'],
-                ],
-            ],
-            'مدیریت مشاوره‌ها' => [
+            'مشاوره' => [
                 'icon' => 'fas fa-calendar-check',
+                'group' => 'کاتالوگ',
                 'subsections' => [
-                    ['name' => 'داشبورد مشاوره‌ها', 'link' => '/admin/consultation/dashboard', 'icon' => 'fas fa-chart-pie'],
-                    ['name' => 'رزروها و درخواست‌ها', 'link' => '/admin/consultation/reservations', 'icon' => 'fas fa-calendar-check'],
-                    ['name' => 'تقویم جلسات', 'link' => '/admin/consultation/calendar', 'icon' => 'fas fa-calendar-days'],
-                    ['name' => 'موضوعات مشاوره', 'link' => '/admin/consultation/topics', 'icon' => 'fas fa-list-check'],
+                    ['name' => 'داشبورد', 'link' => '/admin/consultation/dashboard', 'icon' => 'fas fa-chart-pie'],
+                    ['name' => 'رزروها', 'link' => '/admin/consultation/reservations', 'icon' => 'fas fa-calendar-check'],
+                    ['name' => 'تقویم', 'link' => '/admin/consultation/calendar', 'icon' => 'fas fa-calendar-days'],
+                    ['name' => 'موضوعات', 'link' => '/admin/consultation/topics', 'icon' => 'fas fa-list-check'],
                     ['name' => 'انواع برگزاری', 'link' => '/admin/consultation/types', 'icon' => 'fas fa-video'],
-                    ['name' => 'تعرفه‌ها و قیمت‌گذاری', 'link' => '/admin/consultation/pricing', 'icon' => 'fas fa-tags'],
-                    ['name' => 'برنامه کاری و ظرفیت', 'link' => '/admin/consultation/schedule', 'icon' => 'fas fa-clock'],
-                    ['name' => 'گزارش‌های مشاوره', 'link' => '/admin/consultation/reports', 'icon' => 'fas fa-chart-line'],
-                    ['name' => 'تنظیمات مشاوره', 'link' => '/admin/consultation/settings', 'icon' => 'fas fa-gear'],
+                    ['name' => 'تعرفه‌ها', 'link' => '/admin/consultation/pricing', 'icon' => 'fas fa-tags'],
+                    ['name' => 'برنامه کاری', 'link' => '/admin/consultation/schedule', 'icon' => 'fas fa-clock'],
+                    ['name' => 'گزارش‌ها', 'link' => '/admin/consultation/reports', 'icon' => 'fas fa-chart-line'],
+                    ['name' => 'تنظیمات', 'link' => '/admin/consultation/settings', 'icon' => 'fas fa-gear'],
                 ],
             ],
-            'گزارش‌ها و تحلیل‌ها' => [
-                'icon' => 'fas fa-chart-line',
+            'کاربران' => [
+                'icon' => 'fas fa-user-shield',
+                'group' => 'سیستم',
                 'subsections' => [
-                    ['name' => 'گزارش‌ها و تحلیل‌ها', 'link' => '/admin/reports', 'icon' => 'fas fa-chart-line'],
+                    ['name' => 'فهرست کاربران', 'link' => '/admin/users', 'icon' => 'fas fa-users'],
+                    ['name' => 'نقش‌ها', 'link' => '/admin/roles', 'icon' => 'fas fa-id-badge'],
+                    ['name' => 'دسترسی‌ها', 'link' => '/admin/roles/access-control', 'icon' => 'fas fa-key'],
                 ],
             ],
-            'تنظیمات' => [
-                'icon' => 'fas fa-sliders-h',
+            'سایت' => [
+                'icon' => 'fas fa-globe',
+                'group' => 'سیستم',
                 'subsections' => [
+                    ['name' => 'منوها', 'link' => '/admin/menus', 'icon' => 'fas fa-list-ul'],
+                    ['name' => 'برندینگ', 'link' => '/admin/settings?tab=branding', 'icon' => 'fas fa-copyright'],
+                    ['name' => 'اطلاعات تماس', 'link' => '/admin/settings?tab=contact', 'icon' => 'fas fa-address-book'],
                     ['name' => 'تنظیمات سایت', 'link' => '/admin/settings', 'icon' => 'fas fa-cog'],
-                    ['name' => 'تنظیمات ایمیل', 'link' => '/admin/settings?tab=mailing', 'icon' => 'fas fa-envelope'],
-                    ['name' => 'لاگ فعالیت‌ها', 'link' => '/admin/activity-logs', 'icon' => 'fas fa-clipboard-list'],
+                    ['name' => 'پترن‌های پیامک', 'link' => '/admin/settings/sms-patterns', 'icon' => 'fas fa-comment-sms'],
+                    ['name' => 'تاریخچه پیامک', 'link' => '/admin/settings/sms-logs', 'icon' => 'fas fa-clock-rotate-left'],
+                    ['name' => 'فاکتور نرم‌افزار', 'link' => '/admin/settings/software-documents', 'icon' => 'fas fa-file-invoice'],
+                    ['name' => 'ایمیل', 'link' => '/admin/settings?tab=mailing', 'icon' => 'fas fa-envelope'],
+                    ['name' => 'لاگ فعالیت', 'link' => '/admin/activity-logs', 'icon' => 'fas fa-clipboard-list'],
                     ['name' => 'پروفایل من', 'link' => '/admin/profile', 'icon' => 'fas fa-circle-user'],
+                ],
+            ],
+            'گزارش‌ها' => [
+                'icon' => 'fas fa-chart-line',
+                'group' => 'سیستم',
+                'subsections' => [
+                    ['name' => 'گزارش‌ها و تحلیل', 'link' => '/admin/reports', 'icon' => 'fas fa-chart-line'],
                 ],
             ],
         ];
 
-        DB::transaction(function () use ($sections) {
-            // اسنپ‌شات دسترسی‌های فعلی بر اساس لینک (تا با انتقال زیربخش‌ها از بین نروند)
+        $sectionOrder = array_keys($sections);
+
+        DB::transaction(function () use ($sections, $sectionOrder) {
             $accessByLink = RoleAccess::query()
                 ->join('admin_subsections', 'admin_subsections.id', '=', 'role_accesses.subsection_id')
                 ->get(['role_id', 'link'])
@@ -138,6 +169,7 @@ class AdminSectionsSeeder extends Seeder
 
             $adminRole = Role::where('role_type', '!=', 'user')->orderBy('id')->first();
             $validSubsectionIds = [];
+            $validSectionIds = [];
 
             foreach ($sections as $sectionName => $sectionData) {
                 $section = AdminSection::updateOrCreate(
@@ -145,18 +177,30 @@ class AdminSectionsSeeder extends Seeder
                     ['icon' => $sectionData['icon']]
                 );
 
+                $validSectionIds[] = $section->id;
+
                 foreach ($sectionData['subsections'] as $sub) {
-                    $subsection = AdminSubsection::updateOrCreate(
-                        ['section_id' => $section->id, 'link' => $sub['link']],
-                        [
+                    // اگر لینک قبلاً در بخش دیگری بود، به بخش فعلی منتقل شود
+                    $existing = AdminSubsection::where('link', $sub['link'])->first();
+                    if ($existing && (int) $existing->section_id !== (int) $section->id) {
+                        $existing->update([
+                            'section_id' => $section->id,
                             'name' => $sub['name'],
                             'icon' => $sub['icon'],
-                        ]
-                    );
+                        ]);
+                        $subsection = $existing->fresh();
+                    } else {
+                        $subsection = AdminSubsection::updateOrCreate(
+                            ['section_id' => $section->id, 'link' => $sub['link']],
+                            [
+                                'name' => $sub['name'],
+                                'icon' => $sub['icon'],
+                            ]
+                        );
+                    }
 
                     $validSubsectionIds[] = $subsection->id;
 
-                    // نقش مدیر کل همیشه به همه زیربخش‌ها دسترسی دارد
                     if ($adminRole) {
                         RoleAccess::firstOrCreate([
                             'role_id' => $adminRole->id,
@@ -166,13 +210,12 @@ class AdminSectionsSeeder extends Seeder
                 }
             }
 
-            // حذف زیربخش‌های قدیمی که دیگر در ساختار نیستند (دسترسی‌ها با FK cascade حذف می‌شوند)
             AdminSubsection::whereNotIn('id', $validSubsectionIds)->delete();
+            AdminSection::whereNotIn('id', $validSectionIds)->delete();
 
-            // بازگرداندن دسترسی‌های سایر نقش‌ها بر اساس لینک‌های قبلی
             foreach ($accessByLink as $roleId => $links) {
                 if ($adminRole && $roleId === $adminRole->id) {
-                    continue; // مدیر کل به همه دسترسی دارد
+                    continue;
                 }
 
                 AdminSubsection::whereIn('link', $links->all())
@@ -184,10 +227,12 @@ class AdminSectionsSeeder extends Seeder
                     ]));
             }
 
-            // حذف بخش‌های بدون زیربخش (باقی‌مانده از ساختار قدیمی)
-            AdminSection::whereDoesntHave('subsections')->delete();
+            // ترتیب پایدار بخش‌ها بر اساس آرایه seeder
+            foreach ($sectionOrder as $index => $name) {
+                AdminSection::where('name', $name)->update(['updated_at' => now()->addSeconds($index)]);
+            }
         });
 
-        $this->command->info('Admin sections reconciled (12-section structure).');
+        $this->command->info('Admin sections reconciled (compact grouped menu).');
     }
 }

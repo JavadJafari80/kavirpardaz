@@ -1,15 +1,43 @@
 @php
+    use App\Helpers\FormatHelper;
     use App\Helpers\SettingsHelper;
 
     $navItems = [
         ['route' => 'home', 'label' => 'صفحه اصلی', 'active' => 'home'],
+        ['route' => 'shop.index', 'label' => 'سخت‌افزار', 'active' => 'shop.*'],
         ['route' => 'services', 'label' => 'خدمات', 'active' => 'services'],
         ['route' => 'about', 'label' => 'درباره ما', 'active' => 'about'],
-        ['route' => 'pricing', 'label' => 'پیکربندی قیمت', 'active' => 'pricing'],
         ['route' => 'contact', 'label' => 'تماس با ما', 'active' => 'contact'],
     ];
 
     $isNavActive = fn (string $pattern) => request()->routeIs($pattern);
+
+    $toPhoneDigits = static function (?string $value): string {
+        $map = ['۰' => '0', '۱' => '1', '۲' => '2', '۳' => '3', '۴' => '4', '۵' => '5', '۶' => '6', '۷' => '7', '۸' => '8', '۹' => '9'];
+        $normalized = strtr((string) $value, $map);
+
+        return preg_replace('/\D+/', '', $normalized) ?: '';
+    };
+
+    $formatSupportPhone = static function (?string $raw) use ($toPhoneDigits): string {
+        $raw = trim((string) $raw);
+        if ($raw === '') {
+            return '';
+        }
+        $digits = $toPhoneDigits($raw);
+        if (strlen($digits) === 11 && str_starts_with($digits, '0')) {
+            return FormatHelper::faNum(substr($digits, 0, 3).' '.substr($digits, 3, 4).' '.substr($digits, 7));
+        }
+
+        return FormatHelper::faNum($raw);
+    };
+
+    $supportPhone1 = trim((string) SettingsHelper::get('contact_phone', ''));
+    $supportPhone2 = trim((string) SettingsHelper::get('contact_phone_2', ''));
+    $supportPhones = collect([
+        ['raw' => $supportPhone1, 'digits' => $toPhoneDigits($supportPhone1), 'label' => $formatSupportPhone($supportPhone1)],
+        ['raw' => $supportPhone2, 'digits' => $toPhoneDigits($supportPhone2), 'label' => $formatSupportPhone($supportPhone2)],
+    ])->filter(fn ($p) => $p['raw'] !== '')->values();
 @endphp
 
 <!doctype html>
@@ -46,7 +74,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap&subset=arabic" rel="stylesheet">
 
     <!-- Font Awesome -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" integrity="sha512-" crossorigin="anonymous" referrerpolicy="no-referrer">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @stack('styles')
@@ -61,20 +89,8 @@
 
     <!-- ===== Header ===== -->
     <header id="kpaHeader" class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b" style="border-color: var(--kpa-border);">
-        @if(trim((string) SettingsHelper::get('contact_phone')) !== '')
-            {{-- نوار تماس فقط با شماره واقعی ثبت‌شده در تنظیمات پنل --}}
-            <div class="kph-topbar">
-                <div class="kph-topbar-inner">
-                    <span class="muted"><i class="fas fa-headset"></i> مشاوره و پشتیبانی:</span>
-                    <a href="tel:{{ trim(SettingsHelper::get('contact_phone')) }}" dir="ltr"><i class="fas fa-phone"></i> {{ trim(SettingsHelper::get('contact_phone')) }}</a>
-                    @if(trim((string) SettingsHelper::get('contact_email')) !== '')
-                        <a href="mailto:{{ trim(SettingsHelper::get('contact_email')) }}" class="muted" dir="ltr">{{ trim(SettingsHelper::get('contact_email')) }}</a>
-                    @endif
-                </div>
-            </div>
-        @endif
         <div class="kpa-container">
-            <div class="flex items-center justify-between h-[4.25rem]">
+            <div class="kpa-header-row">
                 <!-- Logo -->
                 <a href="{{ route('home') }}" class="inline-flex items-center gap-2.5 no-underline group" aria-label="کویر پرداز ارگ">
                     <span class="w-10 h-10 rounded-xl flex items-center justify-center transition-colors group-hover:bg-[#123D32]" style="background: var(--kpa-green);">
@@ -95,7 +111,6 @@
                                @if($isNavActive($item['active'])) aria-current="page" @endif>
                                 {{ $item['label'] }}
                             </a>
-                            {{-- Database-driven product mega menu --}}
                             <x-public.mega-menu variant="mega" />
                         @else
                             <a href="{{ route($item['route']) }}"
@@ -108,16 +123,38 @@
                 </nav>
 
                 <!-- Actions -->
-                <div class="flex items-center gap-2">
+                <div class="kpa-header-actions">
+                    @if($supportPhones->isNotEmpty())
+                        <div class="kpa-header-support" aria-label="شماره‌های پشتیبانی">
+                            <span class="kpa-header-support__icon" aria-hidden="true">
+                                <i class="fas fa-headset"></i>
+                            </span>
+                            <div class="kpa-header-support__body">
+                                <span class="kpa-header-support__label">پشتیبانی</span>
+                                <div class="kpa-header-support__phones">
+                                    @foreach($supportPhones as $phone)
+                                        <a href="tel:{{ $phone['digits'] ?: $phone['raw'] }}" class="kpa-header-support__tel" dir="ltr">
+                                            {{ $phone['label'] }}
+                                        </a>
+                                        @if(! $loop->last)
+                                            <span class="kpa-header-support__sep" aria-hidden="true"></span>
+                                        @endif
+                                    @endforeach
+                                </div>
+                            </div>
+                        </div>
+                    @endif
+
                     <div class="hidden md:flex items-center gap-2">
+                        <livewire:public.shop.header-cart-icon wire:key="header-cart-desktop" />
                         <x-public.account-menu variant="desktop" />
-                        <a href="{{ route('pricing') }}" class="kpa-btn kpa-btn--gold kpa-btn--sm">
-                            <i class="fas fa-calculator"></i> محاسبه قیمت
-                        </a>
                     </div>
-                    <button type="button" class="kpa-icon-btn lg:hidden" id="kpaMobileToggle" aria-label="باز کردن منو" aria-expanded="false" aria-controls="kpaMobileMenu">
-                        <i class="fas fa-bars" id="kpaMobileIcon"></i>
-                    </button>
+                    <div class="flex items-center gap-2 md:hidden">
+                        <livewire:public.shop.header-cart-icon wire:key="header-cart-mobile" />
+                        <button type="button" class="kpa-icon-btn" id="kpaMobileToggle" aria-label="باز کردن منو" aria-expanded="false" aria-controls="kpaMobileMenu">
+                            <i class="fas fa-bars" id="kpaMobileIcon"></i>
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>
@@ -132,7 +169,6 @@
                             <span>{{ $item['label'] }}</span>
                             <i class="fas fa-chevron-left text-[0.6rem] opacity-50"></i>
                         </a>
-                        {{-- Database-driven product accordion --}}
                         <x-public.mega-menu variant="mobile" />
                     @else
                         <a href="{{ route($item['route']) }}"
@@ -144,10 +180,28 @@
                 @endforeach
             </nav>
             <div class="kpa-container pb-4 flex flex-col gap-2">
+                @if($supportPhones->isNotEmpty())
+                    <div class="kpa-header-support kpa-header-support--mobile">
+                        <span class="kpa-header-support__icon" aria-hidden="true">
+                            <i class="fas fa-headset"></i>
+                        </span>
+                        <div class="kpa-header-support__body">
+                            <span class="kpa-header-support__label">پشتیبانی و مشاوره</span>
+                            <div class="kpa-header-support__phones">
+                                @foreach($supportPhones as $phone)
+                                    <a href="tel:{{ $phone['digits'] ?: $phone['raw'] }}" class="kpa-header-support__tel" dir="ltr">
+                                        {{ $phone['label'] }}
+                                    </a>
+                                    @if(! $loop->last)
+                                        <span class="kpa-header-support__sep" aria-hidden="true"></span>
+                                    @endif
+                                @endforeach
+                            </div>
+                        </div>
+                    </div>
+                @endif
                 <x-public.account-menu variant="mobile" />
-                <a href="{{ route('pricing') }}" class="kpa-btn kpa-btn--gold kpa-btn--sm kpa-btn--block">
-                    <i class="fas fa-calculator"></i> محاسبه قیمت
-                </a>
+                <livewire:public.shop.header-cart-icon variant="menu" wire:key="header-cart-menu" />
             </div>
         </div>
     </header>
@@ -177,7 +231,11 @@
     </div>
 
     <main id="main-content" class="min-h-[60vh]">
-        @yield('content')
+        @if (isset($slot) && trim($slot->toHtml()) !== '')
+            {{ $slot }}
+        @else
+            @yield('content')
+        @endif
     </main>
 
     <!-- ===== Footer ===== -->
@@ -202,7 +260,7 @@
                 </div>
 
                 <div>
-                    <h4 class="text-sm font-extrabold mb-5" style="color: var(--kpa-gold-light);">محصولات</h4>
+                    <h4 class="text-sm font-extrabold mb-5" style="color: var(--kpa-gold-light);">نرم‌افزار</h4>
                     <ul class="space-y-3 text-sm kpa-footer-list">
                         {{-- Fed by the same catalog data as the mega menu --}}
                         <x-public.mega-menu variant="footer" />
@@ -213,6 +271,7 @@
                 <div>
                     <h4 class="text-sm font-extrabold mb-5" style="color: var(--kpa-gold-light);">دسترسی سریع</h4>
                     <ul class="space-y-3 text-sm kpa-footer-list">
+                        <li><a href="{{ route('shop.index') }}">سخت‌افزار</a></li>
                         <li><a href="{{ route('about') }}">درباره ما</a></li>
                         <li><a href="{{ route('services') }}">خدمات و پشتیبانی</a></li>
                         <li><a href="{{ route('contact') }}">تماس با ما</a></li>

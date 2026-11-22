@@ -53,7 +53,7 @@ class AccountMenuTest extends AccountTestCase
             'name' => 'مدیر', 'email' => 'menu-admin@example.com',
             'password' => bcrypt('secret123'), 'email_verified_at' => now(),
         ]);
-        DB::table('user_Role')->insert(['user_id' => $admin->id, 'role_id' => $adminRole->id]);
+        DB::table('user_role')->insert(['user_id' => $admin->id, 'role_id' => $adminRole->id]);
 
         // مدیر: بخش مدیریت دیده می‌شود
         $this->actingAs($admin)->get(route('home'))

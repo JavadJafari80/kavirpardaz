@@ -85,15 +85,22 @@ class AccountAccessTest extends AccountTestCase
         $component->call('saveProfile')->assertHasNoErrors();
         $this->assertEquals('تهران', $this->userA->fresh()->city);
 
-        // تغییر موبایل بدون رمز → خطا
+        // تغییر موبایل دیگر با saveProfile اعمال نمی‌شود (نیاز به OTP)
         $component->set('phone', '09123333333');
-        $component->set('phone_change_password', '');
-        $component->call('saveProfile')->assertHasErrors(['phone_change_password']);
+        $component->call('saveProfile')->assertHasNoErrors();
         $this->assertEquals('09121111111', $this->userA->fresh()->phone);
 
-        // با رمز صحیح → تغییر اعمال می‌شود
+        // بدون رمز → درخواست OTP خطا
+        $component->set('phone', '09123333333');
+        $component->set('phone_change_password', '');
+        $component->call('requestPhoneOtp')->assertHasErrors(['phone_change_password']);
+
+        // با رمز + OTP تستی → شماره تغییر می‌کند
+        $component->set('phone', '09123333333');
         $component->set('phone_change_password', 'secret123');
-        $component->call('saveProfile')->assertHasNoErrors();
+        $component->call('requestPhoneOtp')->assertHasNoErrors();
+        $component->set('phone_otp', '123456');
+        $component->call('confirmPhoneOtp')->assertHasNoErrors();
         $this->assertEquals('09123333333', $this->userA->fresh()->phone);
     }
 
@@ -211,6 +218,6 @@ class AccountAccessTest extends AccountTestCase
         $this->actingAs($this->userB)->get(route('account.invoices.show', $quote))->assertNotFound();
         $this->actingAs($this->userA)->get(route('account.invoices.pdf', $quote))
             ->assertOk()
-            ->assertSee('Q-TEST-1', false);
+            ->assertHeader('content-type', 'application/pdf');
     }
 }

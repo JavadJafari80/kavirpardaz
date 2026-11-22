@@ -681,10 +681,17 @@
                             wire:click="buyReadyPlan({{ $plan->id }})"
                             wire:loading.attr="disabled"
                             wire:target="buyReadyPlan({{ $plan->id }})">
-                        <span wire:loading.remove wire:target="buyReadyPlan({{ $plan->id }})"><i class="fas fa-lock"></i> ثبت سفارش و پرداخت</span>
-                        <span wire:loading wire:target="buyReadyPlan({{ $plan->id }})"><i class="fas fa-spinner fa-spin"></i> در حال انتقال…</span>
+                        @if(($uiMode ?? 'public') === 'phone_quote')
+                            <span wire:loading.remove wire:target="buyReadyPlan({{ $plan->id }})"><i class="fas fa-check"></i> انتخاب برای پیش‌فاکتور</span>
+                            <span wire:loading wire:target="buyReadyPlan({{ $plan->id }})"><i class="fas fa-spinner fa-spin"></i> در حال ثبت…</span>
+                        @else
+                            <span wire:loading.remove wire:target="buyReadyPlan({{ $plan->id }})"><i class="fas fa-lock"></i> ثبت سفارش و پرداخت</span>
+                            <span wire:loading wire:target="buyReadyPlan({{ $plan->id }})"><i class="fas fa-spinner fa-spin"></i> در حال انتقال…</span>
+                        @endif
                     </button>
-                    <a href="{{ route('contact') }}" class="kpa-cl-btn kpa-cl-btn--outline">درخواست خرید و مشاوره</a>
+                    @if(($uiMode ?? 'public') !== 'phone_quote')
+                        <a href="{{ route('contact') }}" class="kpa-cl-btn kpa-cl-btn--outline">درخواست خرید و مشاوره</a>
+                    @endif
                 </div>
             </article>
         @endforeach

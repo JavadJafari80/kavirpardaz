@@ -4,6 +4,10 @@ namespace App\Livewire\Admin\Settings;
 
 use App\Helpers\SettingsHelper;
 use App\Services\ActivityLogger;
+use App\Services\Payment\GatewayManager;
+use App\Services\Payment\PaymentSettings;
+use App\Services\Sms\SmsSender;
+use App\Services\Sms\SmsSettings;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Component;
 use Livewire\WithFileUploads;
@@ -52,13 +56,45 @@ class SiteSettings extends Component
 
     public ?string $contact_phone = null;
 
+    public ?string $contact_phone_2 = null;
+
+    public ?string $contact_whatsapp = null;
+
+    public ?string $contact_bale = null;
+
     public ?string $address = null;
+
+    public string $payment_active_gateway = PaymentSettings::GATEWAY_SANDBOX;
+
+    public bool $payment_gateway_sandbox_enabled = true;
+
+    public bool $payment_gateway_zarinpal_enabled = false;
+
+    public bool $payment_gateway_sadad_enabled = false;
+
+    public ?string $payment_zarinpal_merchant_id = null;
+
+    public bool $payment_zarinpal_sandbox = true;
+
+    public string $payment_zarinpal_currency = 'IRR';
+
+    public bool $sms_enabled = false;
+
+    public string $sms_provider = SmsSettings::PROVIDER_SMSIR;
+
+    public ?string $sms_smsir_api_key = null;
+
+    public bool $existing_sms_api_key = false;
+
+    public ?string $sms_smsir_line_number = null;
+
+    public string $sms_test_mobile = '';
 
     public function mount(): void
     {
         // deep-link منوها به تب مشخص (?tab=branding و…)
         $requestedTab = request()->query('tab');
-        if (in_array($requestedTab, ['branding', 'security', 'mailing', 'contact', 'tools'], true)) {
+        if (in_array($requestedTab, ['branding', 'security', 'mailing', 'contact', 'payment', 'sms', 'tools'], true)) {
             $this->activeTab = $requestedTab;
         }
 
@@ -79,7 +115,40 @@ class SiteSettings extends Component
         $this->mail_password = null;
         $this->contact_email = SettingsHelper::get('contact_email');
         $this->contact_phone = SettingsHelper::get('contact_phone');
+        $this->contact_phone_2 = SettingsHelper::get('contact_phone_2');
+        $this->contact_whatsapp = SettingsHelper::get('contact_whatsapp');
+        $this->contact_bale = SettingsHelper::get('contact_bale');
         $this->address = SettingsHelper::get('address');
+
+        $this->payment_active_gateway = (string) SettingsHelper::get(
+            'payment_active_gateway',
+            PaymentSettings::activeGateway()
+        );
+        $this->payment_gateway_sandbox_enabled = PaymentSettings::isEnabled(PaymentSettings::GATEWAY_SANDBOX);
+        $this->payment_gateway_zarinpal_enabled = PaymentSettings::isEnabled(PaymentSettings::GATEWAY_ZARINPAL);
+        $this->payment_gateway_sadad_enabled = PaymentSettings::isEnabled(PaymentSettings::GATEWAY_SADAD);
+        $this->payment_zarinpal_merchant_id = SettingsHelper::get(
+            'payment_zarinpal_merchant_id',
+            config('payment.zarinpal.merchant_id')
+        );
+        $this->payment_zarinpal_sandbox = (bool) SettingsHelper::get(
+            'payment_zarinpal_sandbox',
+            (bool) config('payment.zarinpal.sandbox', true)
+        );
+        $this->payment_zarinpal_currency = (string) SettingsHelper::get(
+            'payment_zarinpal_currency',
+            (string) config('payment.zarinpal.currency', 'IRR')
+        );
+
+        $this->sms_enabled = (bool) SettingsHelper::get('sms_enabled', (bool) config('sms.enabled', false));
+        $this->sms_provider = (string) SettingsHelper::get('sms_provider', SmsSettings::provider());
+        $this->existing_sms_api_key = SmsSettings::hasStoredApiKey();
+        $this->sms_smsir_api_key = null;
+        $this->sms_smsir_line_number = SettingsHelper::get(
+            'sms_smsir_line_number',
+            config('sms.smsir.line_number')
+        );
+        $this->sms_test_mobile = (string) (SettingsHelper::get('contact_phone') ?? '');
     }
 
     public function changeTab(string $tabName): void
@@ -167,7 +236,27 @@ class SiteSettings extends Component
         }
         SettingsHelper::set('contact_email', $this->contact_email);
         SettingsHelper::set('contact_phone', $this->contact_phone);
+        SettingsHelper::set('contact_phone_2', $this->contact_phone_2);
+        SettingsHelper::set('contact_whatsapp', $this->contact_whatsapp);
+        SettingsHelper::set('contact_bale', $this->contact_bale);
         SettingsHelper::set('address', $this->address);
+
+        SettingsHelper::set('payment_active_gateway', $this->payment_active_gateway);
+        SettingsHelper::set('payment_gateway_sandbox_enabled', $this->payment_gateway_sandbox_enabled, 'boolean');
+        SettingsHelper::set('payment_gateway_zarinpal_enabled', $this->payment_gateway_zarinpal_enabled, 'boolean');
+        SettingsHelper::set('payment_gateway_sadad_enabled', $this->payment_gateway_sadad_enabled, 'boolean');
+        SettingsHelper::set('payment_zarinpal_merchant_id', $this->payment_zarinpal_merchant_id);
+        SettingsHelper::set('payment_zarinpal_sandbox', $this->payment_zarinpal_sandbox, 'boolean');
+        SettingsHelper::set('payment_zarinpal_currency', $this->payment_zarinpal_currency);
+
+        SettingsHelper::set('sms_enabled', $this->sms_enabled, 'boolean');
+        SettingsHelper::set('sms_provider', $this->sms_provider);
+        if (filled($this->sms_smsir_api_key)) {
+            SettingsHelper::set('sms_smsir_api_key', $this->sms_smsir_api_key);
+            $this->existing_sms_api_key = true;
+            $this->sms_smsir_api_key = null;
+        }
+        SettingsHelper::set('sms_smsir_line_number', $this->sms_smsir_line_number);
 
         SettingsHelper::loadToConfig();
 
@@ -184,26 +273,140 @@ class SiteSettings extends Component
 
     private function normalizeEmptyStrings(): void
     {
-        foreach (['site_description', 'contact_email', 'contact_phone', 'address', 'mail_username', 'mail_password', 'mail_host'] as $field) {
+        foreach ([
+            'site_description',
+            'contact_email',
+            'contact_phone',
+            'contact_phone_2',
+            'contact_whatsapp',
+            'contact_bale',
+            'address',
+            'mail_username',
+            'mail_password',
+            'mail_host',
+            'payment_zarinpal_merchant_id',
+            'sms_smsir_api_key',
+            'sms_smsir_line_number',
+        ] as $field) {
             if ($this->{$field} === '') {
                 $this->{$field} = null;
             }
         }
     }
 
+    public function sendTestSms(): void
+    {
+        $this->validate([
+            'sms_test_mobile' => ['required', 'regex:/^09\d{9}$/'],
+        ], [
+            'sms_test_mobile.required' => 'شماره موبایل تست الزامی است.',
+            'sms_test_mobile.regex' => 'شماره موبایل باید با فرمت 09xxxxxxxxx باشد.',
+        ]);
+
+        // Ensure latest form values are applied for this request before sending.
+        SettingsHelper::set('sms_enabled', $this->sms_enabled, 'boolean');
+        SettingsHelper::set('sms_provider', $this->sms_provider);
+        if (filled($this->sms_smsir_api_key)) {
+            SettingsHelper::set('sms_smsir_api_key', $this->sms_smsir_api_key);
+            $this->existing_sms_api_key = true;
+            $this->sms_smsir_api_key = null;
+        }
+        SettingsHelper::set('sms_smsir_line_number', $this->sms_smsir_line_number);
+        SettingsHelper::loadToConfig();
+
+        $result = app(SmsSender::class)->send(
+            (string) $this->sms_test_mobile,
+            'پیامک آزمایشی از '.((string) SettingsHelper::get('site_title', config('app.name')))
+        );
+
+        if ($result->success) {
+            session()->flash('sms_test_success', $result->message.($result->messageId ? ' (شناسه: '.$result->messageId.')' : ''));
+        } else {
+            session()->flash('sms_test_error', $result->message);
+        }
+    }
+
     private function fileValidationRules(): array
     {
+        $gatewayKeys = implode(',', array_keys(app(GatewayManager::class)->registered()));
+
         return [
             'site_title' => 'required|string|max:100',
             'site_description' => 'nullable|string|max:255',
             'contact_email' => 'nullable|email',
-            'contact_phone' => 'nullable|string|max:30',
+            'contact_phone' => 'nullable|string|max:40',
+            'contact_phone_2' => 'nullable|string|max:40',
+            'contact_whatsapp' => 'nullable|url|max:255',
+            'contact_bale' => 'nullable|url|max:255',
             'address' => 'nullable|string|max:500',
             'mail_mailer' => 'required|in:smtp,sendmail,log,array',
             'mail_host' => 'nullable|string|max:255',
             'mail_port' => 'nullable|string|max:10',
             'mail_username' => 'nullable|string|max:255',
             'mail_password' => 'nullable|string|max:255',
+            'payment_active_gateway' => [
+                'required',
+                'in:'.$gatewayKeys,
+                function (string $attribute, $value, \Closure $fail): void {
+                    $enabledMap = [
+                        PaymentSettings::GATEWAY_SANDBOX => $this->payment_gateway_sandbox_enabled,
+                        PaymentSettings::GATEWAY_ZARINPAL => $this->payment_gateway_zarinpal_enabled,
+                        PaymentSettings::GATEWAY_SADAD => $this->payment_gateway_sadad_enabled,
+                    ];
+
+                    if (! ($enabledMap[$value] ?? false)) {
+                        $fail('درگاه فعال باید از میان درگاه‌های فعال‌شده انتخاب شود.');
+                    }
+
+                    if ($value === PaymentSettings::GATEWAY_ZARINPAL && ! filled($this->payment_zarinpal_merchant_id)) {
+                        $fail('برای فعال‌سازی زرین‌پال به‌عنوان درگاه پیش‌فرض، مرچنت‌آیدی الزامی است.');
+                    }
+                },
+            ],
+            'payment_zarinpal_merchant_id' => [
+                'nullable',
+                'string',
+                'max:64',
+                function (string $attribute, $value, \Closure $fail): void {
+                    if (! $this->payment_gateway_zarinpal_enabled) {
+                        return;
+                    }
+
+                    if (! filled($value)) {
+                        $fail('با فعال بودن زرین‌پال، مرچنت‌آیدی الزامی است.');
+                    }
+                },
+            ],
+            'payment_zarinpal_currency' => 'required|in:IRR,IRT',
+            'sms_provider' => 'required|in:'.implode(',', array_keys(SmsSettings::PROVIDER_LABELS)),
+            'sms_smsir_api_key' => [
+                'nullable',
+                'string',
+                'max:255',
+                function (string $attribute, $value, \Closure $fail): void {
+                    if (! $this->sms_enabled || $this->sms_provider !== SmsSettings::PROVIDER_SMSIR) {
+                        return;
+                    }
+
+                    if (! filled($value) && ! $this->existing_sms_api_key) {
+                        $fail('با فعال بودن sms.ir، API Key الزامی است.');
+                    }
+                },
+            ],
+            'sms_smsir_line_number' => [
+                'nullable',
+                'string',
+                'max:32',
+                function (string $attribute, $value, \Closure $fail): void {
+                    if (! $this->sms_enabled || $this->sms_provider !== SmsSettings::PROVIDER_SMSIR) {
+                        return;
+                    }
+
+                    if (! filled($value)) {
+                        $fail('با فعال بودن sms.ir، شماره خط ارسال الزامی است.');
+                    }
+                },
+            ],
             'logo_main' => 'nullable|image|max:1024',
             'logo_admin' => 'nullable|image|max:1024',
             'favicon' => [
@@ -233,6 +436,12 @@ class SiteSettings extends Component
         return [
             'site_title.required' => 'عنوان سایت الزامی است.',
             'contact_email.email' => 'فرمت ایمیل تماس صحیح نیست.',
+            'contact_whatsapp.url' => 'لینک واتساپ باید یک آدرس معتبر باشد (مثلاً https://wa.me/98...).',
+            'contact_bale.url' => 'لینک بله باید یک آدرس معتبر باشد.',
+            'payment_active_gateway.required' => 'انتخاب درگاه فعال الزامی است.',
+            'payment_active_gateway.in' => 'درگاه انتخاب‌شده معتبر نیست.',
+            'payment_zarinpal_currency.in' => 'واحد پولی زرین‌پال باید ریال یا تومان باشد.',
+            'sms_provider.required' => 'انتخاب ارائه‌دهنده پیامک الزامی است.',
             'favicon.max' => 'حجم فاویکون نباید بیشتر از ۱ مگابایت باشد.',
             'logo_main.max' => 'حجم لوگوی اصلی نباید بیشتر از ۱ مگابایت باشد.',
             'logo_admin.max' => 'حجم لوگوی ادمین نباید بیشتر از ۱ مگابایت باشد.',
@@ -248,6 +457,11 @@ class SiteSettings extends Component
 
     public function render()
     {
-        return view('livewire.admin.settings.site-settings')->layout('admin.layouts.master');
+        return view('livewire.admin.settings.site-settings', [
+            'paymentGateways' => app(GatewayManager::class)->registered(),
+            'smsProviders' => SmsSettings::PROVIDER_LABELS,
+        ])->layout('admin.layouts.master');
     }
 }
+
+

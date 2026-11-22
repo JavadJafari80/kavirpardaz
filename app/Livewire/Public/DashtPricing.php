@@ -2,9 +2,12 @@
 
 namespace App\Livewire\Public;
 
+use App\Livewire\Concerns\DownloadsInstantProforma;
+use App\Livewire\Concerns\EmitsPhoneQuoteSelection;
 use App\Livewire\Concerns\InteractsWithPlanSelection;
 use App\Models\PricingPlan;
 use App\Models\Product;
+use App\Models\Quote;
 use App\Services\CheckoutService;
 use App\Services\ModulePricingService;
 use Illuminate\Support\Collection;
@@ -20,6 +23,8 @@ use Livewire\Component;
  */
 class DashtPricing extends Component
 {
+    use DownloadsInstantProforma;
+    use EmitsPhoneQuoteSelection;
     use InteractsWithPlanSelection;
 
     public ?int $productId = null;
@@ -30,8 +35,9 @@ class DashtPricing extends Component
 
     public array $calculation = [];
 
-    public function mount(?int $productId = null, ?int $planId = null): void
+    public function mount(?int $productId = null, ?int $planId = null, string $uiMode = 'public'): void
     {
+        $this->uiMode = $uiMode;
         $versions = $this->versions;
 
         if ($productId && $versions->contains('id', $productId)) {
@@ -48,7 +54,13 @@ class DashtPricing extends Component
             $this->planId = (int) ($plans->firstWhere('is_featured')?->id ?? $plans->first()?->id ?? 0) ?: null;
         }
 
+        $this->bootProformaDefaults();
         $this->resetPlanState();
+    }
+
+    protected function resolveProformaPlan(): ?PricingPlan
+    {
+        return $this->plan;
     }
 
     /**
@@ -177,6 +189,12 @@ class DashtPricing extends Component
             return;
         }
 
+        if ($this->isPhoneQuoteMode()) {
+            $this->pushPhoneQuoteSelection();
+
+            return;
+        }
+
         try {
             $url = CheckoutService::checkoutUrl(
                 $plan,
@@ -212,6 +230,7 @@ class DashtPricing extends Component
             );
             $this->optionQuantities = $this->calculation['option_quantities'];
             $this->validationErrors = [];
+            $this->pushPhoneQuoteSelection();
         } catch (ValidationException $e) {
             $this->validationErrors = $e->errors();
             $this->prerequisiteMessage = $e->errors()['module_selection'][0] ?? $this->prerequisiteMessage;
@@ -220,6 +239,24 @@ class DashtPricing extends Component
             $this->validationErrors['general'] = 'خطا در محاسبه قیمت.';
             $this->calculation = [];
         }
+    }
+
+    protected function pushPhoneQuoteSelection(): void
+    {
+        $plan = $this->plan;
+
+        if (! $plan) {
+            return;
+        }
+
+        $this->emitPhoneQuoteSelection(
+            Quote::FAMILY_DASHT,
+            $plan->slug,
+            array_keys($this->selectedModules),
+            $this->optionQuantities,
+            null,
+            $this->calculation
+        );
     }
 
     /**

@@ -36,10 +36,19 @@
 
 <div class="acc-card">
     {{-- فیلترها --}}
-    <div style="display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:10px;padding:14px 18px;border-bottom:1px solid #EFF2EF;">
+    <div style="display:grid;grid-template-columns:1.2fr 1fr 1fr 1fr;gap:10px;padding:14px 18px;border-bottom:1px solid #EFF2EF;">
         <div>
             <label style="display:block;font-size:10.5px;color:#758078;margin-bottom:5px;">جستجو</label>
             <input type="text" class="acc-input" wire:model.live.debounce.400ms="search" placeholder="شماره سفارش…">
+        </div>
+        <div>
+            <label style="display:block;font-size:10.5px;color:#758078;margin-bottom:5px;">منبع</label>
+            <select class="acc-input" wire:model.live="sourceFilter">
+                <option value="">همه</option>
+                @foreach($sources as $key => $label)
+                    <option value="{{ $key }}">{{ $label }}</option>
+                @endforeach
+            </select>
         </div>
         <div>
             <label style="display:block;font-size:10.5px;color:#758078;margin-bottom:5px;">وضعیت سفارش</label>

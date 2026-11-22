@@ -20,9 +20,19 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Event::listen(Login::class, [LogAuthenticationActivity::class, 'handleLogin']);
+        Event::listen(Login::class, function (Login $event): void {
+            if ($event->user && request()) {
+                try {
+                    app(\App\Services\Store\StoreCartService::class)
+                        ->mergeGuestIntoUser(request(), $event->user);
+                } catch (\Throwable) {
+                    // سبد فروشگاه نباید ورود را متوقف کند
+                }
+            }
+        });
         Event::listen(Logout::class, [LogAuthenticationActivity::class, 'handleLogout']);
 
-        // ماژول مشاوره: قطعی‌شدن رزرو پس از پرداخت موفق سفارش متصل
+        // قطعی‌شدن رزرو مشاوره پس از پرداخت موفق (فروشگاه store_* جدا است)
         Order::observe(OrderObserver::class);
     }
 }

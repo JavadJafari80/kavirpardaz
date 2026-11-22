@@ -115,21 +115,21 @@
             </div>
 
             {{-- Simulates the bank server calling /payment/callback with a signed payload --}}
-            <form method="POST" action="{{ route('payment.callback') }}">
+            <form method="POST" action="{{ $callbackRoute ?? route('payment.callback') }}">
                 <input type="hidden" name="reference" value="{{ $payment->transaction_reference }}">
                 <input type="hidden" name="result" value="success">
                 <input type="hidden" name="signature" value="{{ $successSignature }}">
                 <button type="submit" class="btn-pay">پرداخت موفق (تست)</button>
             </form>
             <div class="actions">
-                <form method="POST" action="{{ route('payment.callback') }}">
+                <form method="POST" action="{{ $callbackRoute ?? route('payment.callback') }}">
                     <input type="hidden" name="reference" value="{{ $payment->transaction_reference }}">
                     <input type="hidden" name="result" value="failed">
                     <input type="hidden" name="signature" value="{{ $failedSignature }}">
                     <input type="hidden" name="message" value="تراکنش توسط بانک تأیید نشد (خطای آزمایشی).">
                     <button type="submit" class="btn-fail">پرداخت ناموفق (تست)</button>
                 </form>
-                <form method="POST" action="{{ route('payment.callback') }}">
+                <form method="POST" action="{{ $callbackRoute ?? route('payment.callback') }}">
                     <input type="hidden" name="reference" value="{{ $payment->transaction_reference }}">
                     <input type="hidden" name="result" value="cancelled">
                     <input type="hidden" name="signature" value="{{ $cancelledSignature }}">
@@ -137,7 +137,7 @@
                 </form>
             </div>
             <p class="note">
-                این صفحه تنها برای آزمایش جریان پرداخت است. برای اتصال به درگاه واقعی، متغیرهای SADAD_* را در فایل .env تنظیم و PAYMENT_GATEWAY=sadad قرار دهید.
+                این صفحه تنها برای آزمایش جریان پرداخت است. برای زرین‌پال یا سداد، از تب «درگاه پرداخت» در تنظیمات سایت استفاده کنید.
             </p>
         </div>
     </div>

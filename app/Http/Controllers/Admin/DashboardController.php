@@ -9,8 +9,12 @@ use App\Models\Lead;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Payment;
-use App\Models\Product;
 use App\Models\Quote;
+use App\Models\Store\StoreOrder;
+use App\Models\Store\StoreOrderItem;
+use App\Models\Store\StorePayment;
+use App\Models\Store\StoreProduct;
+use App\Models\Store\StoreProductReview;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
@@ -35,10 +39,12 @@ class DashboardController extends Controller
         // ---------------- خوشامدگویی ----------------
         $today = now();
         $todayOrdersCount = Order::whereDate('created_at', $today->toDateString())->count();
+        $todayStoreOrdersCount = StoreOrder::whereDate('created_at', $today->toDateString())->count();
         $dueFollowUps = Lead::dueFollowUp()->count();
         $failedPayments = Payment::where('status', Payment::STATUS_FAILED)->count();
+        $lowStockCount = $this->lowStockQuery()->count();
 
-        // ---------------- کارت‌های آماری ----------------
+        // ---------------- کارت‌های آماری نرم‌افزار ----------------
         $metrics = [
             'orders' => $this->ordersMetric(),
             'netSales' => $this->netSalesMetric(),
@@ -46,31 +52,42 @@ class DashboardController extends Controller
             'conversion' => $this->conversionMetric(),
         ];
 
+        // ---------------- کارت‌های آماری سخت‌افزار ----------------
+        $storeMetrics = $this->storeMetrics();
+
         // ---------------- نمودار روند فروش ----------------
         $chart = $this->salesChart($range);
+        $storeChart = $this->storeSalesChart($range);
 
         // ---------------- نیازمند اقدام ----------------
         $actionItems = $this->actionItems();
 
         // ---------------- سفارش‌های اخیر ----------------
         $recentOrders = $this->recentOrders();
+        $recentStoreOrders = $this->recentStoreOrders();
 
         // ---------------- سیگنال‌های مشتری ----------------
         $customerSignals = $this->customerSignals();
 
         // ---------------- ترکیب درآمد محصولات ----------------
         $revenueMix = $this->revenueMix();
+        $storeRevenueMix = $this->storeRevenueMix();
+        $lowStockProducts = $this->lowStockProducts();
 
         return view('admin.dashboard', [
             'greeting' => [
                 'hour' => (int) $today->format('G'),
                 'date' => FormatHelper::faDateLong($today),
                 'todayOrders' => FormatHelper::faNum($todayOrdersCount),
+                'todayStoreOrders' => FormatHelper::faNum($todayStoreOrdersCount),
                 'dueFollowUps' => FormatHelper::faNum($dueFollowUps),
                 'failedPayments' => FormatHelper::faNum($failedPayments),
+                'lowStock' => FormatHelper::faNum($lowStockCount),
             ],
             'metrics' => $metrics,
+            'storeMetrics' => $storeMetrics,
             'chart' => $chart,
+            'storeChart' => $storeChart,
             'range' => $range,
             'ranges' => [
                 '30d' => '۳۰ روز',
@@ -79,8 +96,11 @@ class DashboardController extends Controller
             ],
             'actionItems' => $actionItems,
             'recentOrders' => $recentOrders,
+            'recentStoreOrders' => $recentStoreOrders,
             'customerSignals' => $customerSignals,
             'revenueMix' => $revenueMix,
+            'storeRevenueMix' => $storeRevenueMix,
+            'lowStockProducts' => $lowStockProducts,
         ]);
     }
 
@@ -377,6 +397,57 @@ class DashboardController extends Controller
             ];
         }
 
+        $storePending = StoreOrder::whereIn('status', [
+            StoreOrder::STATUS_PENDING_PAYMENT,
+            StoreOrder::STATUS_PAYMENT_PROCESSING,
+        ])->count();
+        if ($storePending > 0) {
+            $items[] = [
+                'title' => 'سفارش‌های سخت‌افزار در انتظار پرداخت',
+                'sub' => 'تسویه سخت‌افزار هنوز کامل نشده',
+                'count' => $storePending,
+                'url' => route('store.orders'),
+                'icon' => 'fas fa-microchip',
+                'tone' => 'warning',
+            ];
+        }
+
+        $storeFailed = StorePayment::where('status', StorePayment::STATUS_FAILED)->count();
+        if ($storeFailed > 0) {
+            $items[] = [
+                'title' => 'پرداخت‌های ناموفق سخت‌افزار',
+                'sub' => 'نیازمند پیگیری درگاه فروشگاه',
+                'count' => $storeFailed,
+                'url' => route('store.orders'),
+                'icon' => 'fas fa-circle-xmark',
+                'tone' => 'danger',
+            ];
+        }
+
+        $lowStock = $this->lowStockQuery()->count();
+        if ($lowStock > 0) {
+            $items[] = [
+                'title' => 'محصولات کم‌موجود سخت‌افزار',
+                'sub' => 'نیاز به تأمین انبار',
+                'count' => $lowStock,
+                'url' => route('store.inventory'),
+                'icon' => 'fas fa-triangle-exclamation',
+                'tone' => 'warning',
+            ];
+        }
+
+        $pendingReviews = StoreProductReview::where('status', 'pending')->count();
+        if ($pendingReviews > 0) {
+            $items[] = [
+                'title' => 'نظرات در انتظار تأیید',
+                'sub' => 'بازخورد خریداران سخت‌افزار',
+                'count' => $pendingReviews,
+                'url' => route('store.reviews'),
+                'icon' => 'fas fa-star',
+                'tone' => 'info',
+            ];
+        }
+
         return $items;
     }
 
@@ -538,5 +609,232 @@ class DashboardController extends Controller
         }
 
         return 'sepidar';
+    }
+
+    /**
+     * کارت‌های آماری سخت‌افزار
+     */
+    private function storeMetrics(): array
+    {
+        $monthStart = FormatHelper::jalaliMonthStart();
+        $monthEnd = FormatHelper::jalaliMonthEnd();
+        $prevStart = FormatHelper::jalaliMonthStartBack(1);
+        $prevEnd = $monthStart->copy()->subSecond();
+
+        $ordersCurrent = StoreOrder::whereBetween('created_at', [$monthStart, $monthEnd])->count();
+        $ordersPrevious = StoreOrder::whereBetween('created_at', [$prevStart, $prevEnd])->count();
+
+        $paidSales = fn (Carbon $from, Carbon $to) => (float) StoreOrder::where('payment_status', StoreOrder::PAYMENT_PAID)
+            ->whereBetween('created_at', [$from, $to])
+            ->sum('total_amount');
+
+        $salesCurrent = $paidSales($monthStart, $monthEnd);
+        $salesPrevious = $paidSales($prevStart, $prevEnd);
+
+        $pendingCurrent = StoreOrder::whereIn('payment_status', [
+            StoreOrder::PAYMENT_UNPAID,
+            StoreOrder::PAYMENT_PROCESSING,
+        ])->whereBetween('created_at', [$monthStart, $monthEnd])->count();
+        $pendingPrevious = StoreOrder::whereIn('payment_status', [
+            StoreOrder::PAYMENT_UNPAID,
+            StoreOrder::PAYMENT_PROCESSING,
+        ])->whereBetween('created_at', [$prevStart, $prevEnd])->count();
+
+        $lowStock = $this->lowStockQuery()->count();
+        $published = StoreProduct::where('publish_status', StoreProduct::PUBLISH_PUBLISHED)->count();
+
+        $orderSpark = [];
+        $salesSpark = [];
+        $pendingSpark = [];
+        for ($i = 7; $i >= 0; $i--) {
+            $from = now()->copy()->subWeeks($i + 1)->startOfDay();
+            $to = now()->copy()->subWeeks($i)->endOfDay();
+            $orderSpark[] = StoreOrder::whereBetween('created_at', [$from, $to])->count();
+            $salesSpark[] = (int) $paidSales($from, $to);
+            $pendingSpark[] = StoreOrder::whereIn('payment_status', [
+                StoreOrder::PAYMENT_UNPAID,
+                StoreOrder::PAYMENT_PROCESSING,
+            ])->whereBetween('created_at', [$from, $to])->count();
+        }
+
+        return [
+            'orders' => [
+                'value' => $ordersCurrent,
+                'previous' => $ordersPrevious,
+                'delta' => $this->deltaPercent($ordersCurrent, $ordersPrevious),
+                'spark' => $orderSpark,
+            ],
+            'netSales' => [
+                'value' => $salesCurrent,
+                'previous' => $salesPrevious,
+                'delta' => $this->deltaPercent($salesCurrent, $salesPrevious),
+                'spark' => $salesSpark,
+            ],
+            'pending' => [
+                'value' => $pendingCurrent,
+                'previous' => $pendingPrevious,
+                'delta' => $this->deltaPercent($pendingCurrent, $pendingPrevious),
+                'spark' => $pendingSpark,
+            ],
+            'lowStock' => [
+                'value' => $lowStock,
+                'previous' => $lowStock,
+                'delta' => null,
+                'spark' => array_fill(0, 8, $lowStock),
+                'subtitle' => FormatHelper::faNum($published).' محصول منتشرشده',
+            ],
+        ];
+    }
+
+    /**
+     * نمودار روند فروش سخت‌افزار
+     */
+    private function storeSalesChart(string $range): array
+    {
+        $steps = [];
+        $days = null;
+
+        if ($range === '30d') {
+            for ($i = 29; $i >= 0; $i--) {
+                $day = now()->copy()->subDays($i);
+                $jalali = \Morilog\Jalali\Jalalian::fromCarbon($day);
+                $steps[] = [
+                    'start' => $day->copy()->startOfDay(),
+                    'end' => $day->copy()->endOfDay(),
+                    'label' => FormatHelper::faNum($jalali->format('d')).' '.$jalali->format('%B'),
+                ];
+            }
+            $days = 30;
+        } else {
+            $steps = FormatHelper::jalaliMonthSteps(self::RANGES[$range]);
+        }
+
+        $from = $steps[0]['start']->copy()->startOfDay();
+        $to = end($steps)['end']->copy()->endOfDay();
+
+        $paidRows = StoreOrder::query()
+            ->where('payment_status', StoreOrder::PAYMENT_PAID)
+            ->where(function ($q) use ($from, $to) {
+                $q->whereBetween('paid_at', [$from, $to])
+                    ->orWhere(function ($inner) use ($from, $to) {
+                        $inner->whereNull('paid_at')->whereBetween('created_at', [$from, $to]);
+                    });
+            })
+            ->get(['paid_at', 'created_at', 'total_amount']);
+
+        $sales = [];
+        foreach ($paidRows as $row) {
+            $at = $row->paid_at ?? $row->created_at;
+            $bucket = $days
+                ? $at?->toDateString()
+                : ($at?->format('Y-m') ?? '');
+            if ($bucket === '') {
+                continue;
+            }
+            $sales[$bucket] = ($sales[$bucket] ?? 0) + (float) $row->total_amount;
+        }
+
+        $orderRows = StoreOrder::query()
+            ->whereBetween('created_at', [$from, $to])
+            ->get(['created_at']);
+
+        $counts = [];
+        foreach ($orderRows as $row) {
+            $bucket = $days
+                ? $row->created_at?->toDateString()
+                : ($row->created_at?->format('Y-m') ?? '');
+            if ($bucket === '') {
+                continue;
+            }
+            $counts[$bucket] = ($counts[$bucket] ?? 0) + 1;
+        }
+
+        $series = [];
+        foreach ($steps as $step) {
+            $bucket = $days ? $step['start']->toDateString() : $step['start']->format('Y-m');
+            $series[] = [
+                'label' => $step['label'],
+                'sales' => (float) ($sales[$bucket] ?? 0),
+                'orders' => (int) ($counts[$bucket] ?? 0),
+            ];
+        }
+
+        $totalSales = array_sum(array_column($series, 'sales'));
+        $totalOrders = array_sum(array_column($series, 'orders'));
+        $activeMonths = count(array_filter($series, fn ($point) => $point['sales'] > 0));
+        $avg = $activeMonths > 0 ? $totalSales / max($activeMonths, 1) : 0;
+        $lastPoint = end($series)['sales'] ?? 0;
+        $goalProgress = $avg > 0 ? min(100, round(($lastPoint / $avg) * 100)) : 0;
+
+        return [
+            'series' => $series,
+            'totalSales' => $totalSales,
+            'totalOrders' => $totalOrders,
+            'goalProgress' => $goalProgress,
+        ];
+    }
+
+    private function recentStoreOrders()
+    {
+        return StoreOrder::query()
+            ->with(['items:id,store_order_id,product_name_snapshot,line_total'])
+            ->latest()
+            ->limit(8)
+            ->get();
+    }
+
+    private function lowStockQuery(): Builder
+    {
+        return StoreProduct::query()
+            ->where('manage_stock', true)
+            ->whereColumn('stock_qty', '<=', 'low_stock_threshold');
+    }
+
+    private function lowStockProducts()
+    {
+        return $this->lowStockQuery()
+            ->with(['brand:id,name', 'primaryImage'])
+            ->orderBy('stock_qty')
+            ->limit(8)
+            ->get(['id', 'brand_id', 'name', 'sku', 'stock_qty', 'low_stock_threshold', 'stock_status', 'slug']);
+    }
+
+    /**
+     * ترکیب درآمد سخت‌افزار بر اساس برند
+     */
+    private function storeRevenueMix(): array
+    {
+        $rows = StoreOrderItem::query()
+            ->join('store_orders', 'store_orders.id', '=', 'store_order_items.store_order_id')
+            ->leftJoin('store_products', 'store_products.id', '=', 'store_order_items.product_id')
+            ->leftJoin('store_brands', 'store_brands.id', '=', 'store_products.brand_id')
+            ->where('store_orders.payment_status', StoreOrder::PAYMENT_PAID)
+            ->whereNull('store_orders.deleted_at')
+            ->select(
+                'store_brands.id as brand_id',
+                'store_brands.name as brand_name',
+                DB::raw('SUM(store_order_items.line_total) as revenue'),
+                DB::raw('COUNT(DISTINCT store_order_items.store_order_id) as orders_count')
+            )
+            ->groupBy('store_brands.id', 'store_brands.name')
+            ->orderByDesc('revenue')
+            ->get();
+
+        $total = (float) $rows->sum('revenue');
+
+        $items = $rows->map(function ($row) use ($total) {
+            $name = $row->brand_name ?: 'بدون برند';
+
+            return [
+                'key' => $row->brand_id ? 'brand-'.$row->brand_id : 'none',
+                'name' => $name,
+                'letter' => mb_substr($name, 0, 1),
+                'revenue' => (float) $row->revenue,
+                'orders' => (int) $row->orders_count,
+                'share' => $total > 0 ? round(((float) $row->revenue / $total) * 100, 1) : 0,
+            ];
+        })->values()->all();
+
+        return ['total' => $total, 'items' => $items];
     }
 }

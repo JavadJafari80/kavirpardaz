@@ -158,7 +158,8 @@
             <button type="button" wire:click="closeForm" class="kp-modal-close"><i class="fas fa-times"></i></button>
         </div>
 
-        <form wire:submit.prevent="saveProduct" class="p-5">
+        <form wire:submit.prevent="saveProduct">
+            <div class="kp-modal-body">
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
                 <div>
                     <label class="form-label">نام محصول <span class="text-red-500">*</span></label>
@@ -388,7 +389,8 @@
                 </div>
             </div>
 
-            <div class="flex items-end justify-end gap-2 pt-4 border-t border-slate-100">
+            </div>
+            <div class="kp-modal-footer">
                 <button type="button" wire:click="closeForm" class="btn-kp-ghost">انصراف</button>
                 <button type="submit" class="btn-kp-primary">ذخیره محصول</button>
             </div>

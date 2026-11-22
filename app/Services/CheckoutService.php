@@ -58,8 +58,13 @@ class CheckoutService
      * @param  array<int|string, int|string>  $optionQuantities
      * @return array{plan: PricingPlan, period: ?PricingPeriod, calculation: array}
      */
-    public function buildContext(string $planSlug, array $moduleIds, array $optionQuantities, ?int $periodMonths): array
-    {
+    public function buildContext(
+        string $planSlug,
+        array $moduleIds,
+        array $optionQuantities,
+        ?int $periodMonths,
+        bool $applyConcurrent = false,
+    ): array {
         $plan = PricingPlan::query()->where('slug', $planSlug)->with(['product', 'taxRate'])->first();
 
         if (! $plan || ! $plan->is_active) {
@@ -86,7 +91,7 @@ class CheckoutService
             $optionQuantities,
             null,
             $plan->tax_rate_id ? (int) $plan->tax_rate_id : null,
-            false,
+            $applyConcurrent,
             null,
             $period
         );

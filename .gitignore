@@ -11,3 +11,14 @@ Homestead.json
 Homestead.yaml
 npm-debug.log
 yarn-error.log
+
+/storage/app/mpdf-temp
+/storage/fonts/*.ttf
+
+# Local agent / tooling
+.cursor/
+.zcode/
+
+# Documentation and reports stay local (not tracked)
+*.md
+**/*.md

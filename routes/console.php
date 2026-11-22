@@ -11,3 +11,4 @@ Artisan::command('inspire', function () {
 // ماژول مشاوره — انقضای رزروهای موقت و یادآوری زمان‌دار
 Schedule::command('consultation:expire-pending')->everyFiveMinutes();
 Schedule::command('consultation:send-reminders')->everyThirtyMinutes();
+Schedule::command('store:release-expired-reservations')->everyFiveMinutes();

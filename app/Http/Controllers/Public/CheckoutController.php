@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Public;
 use App\Http\Controllers\Controller;
 use App\Models\Order;
 use App\Services\CheckoutService;
+use App\Services\SoftwareDocuments\SoftwareDocumentRenderer;
 use Illuminate\Http\Request;
 
 /**
@@ -73,7 +74,7 @@ class CheckoutController extends Controller
         ]);
     }
 
-    public function receipt(string $orderNumber, string $trackingCode)
+    public function receipt(string $orderNumber, string $trackingCode, Request $request, SoftwareDocumentRenderer $renderer)
     {
         $order = Order::findByTracking($orderNumber, $trackingCode);
 
@@ -81,13 +82,24 @@ class CheckoutController extends Controller
 
         $order->load(['items', 'payments', 'customer']);
 
-        $successfulPayment = $order->payments->firstWhere('status', 'success');
+        // سخت‌افزار خارج از محدوده قالب نرم‌افزار — همان رسید قبلی
+        if ($order->isHardwareOrder()) {
+            $successfulPayment = $order->payments->firstWhere('status', 'success');
 
-        return view('public.receipt', [
-            'order' => $order,
-            'payment' => $successfulPayment,
-            'isPaid' => $order->isFullyPaid(),
-        ]);
+            return view('public.receipt', [
+                'order' => $order,
+                'payment' => $successfulPayment,
+                'isPaid' => $order->isFullyPaid(),
+            ]);
+        }
+
+        if ($request->boolean('html')) {
+            return response($renderer->renderHtml($order), 200, [
+                'Content-Type' => 'text/html; charset=UTF-8',
+            ]);
+        }
+
+        return $renderer->downloadPdf($order, inline: ! $request->boolean('download'));
     }
 
     public function myOrders(Request $request)

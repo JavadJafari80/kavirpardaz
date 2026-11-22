@@ -53,7 +53,7 @@ class ConsultationNotificationsTest extends ConsultationTestCase
     {
         $adminRole = Role::create(['role_name' => 'مدیر آزمایشی', 'role_type' => 'admin']);
         $admin = User::create(['name' => 'ادمین مشاوره', 'email' => 'cons-admin@example.com', 'password' => bcrypt('secret123')]);
-        DB::table('user_Role')->insert(['user_id' => $admin->id, 'role_id' => $adminRole->id]);
+        DB::table('user_role')->insert(['user_id' => $admin->id, 'role_id' => $adminRole->id]);
 
         $reservation = $this->makeReservation();
         app(NotificationService::class)->notify($reservation, 'reservation_created');
@@ -84,7 +84,7 @@ class ConsultationNotificationsTest extends ConsultationTestCase
             'name' => 'مدیر کل', 'email' => 'root-admin@example.com',
             'password' => bcrypt('secret123'), 'email_verified_at' => now(),
         ]);
-        DB::table('user_Role')->insert(['user_id' => $admin->id, 'role_id' => $adminRole->id]);
+        DB::table('user_role')->insert(['user_id' => $admin->id, 'role_id' => $adminRole->id]);
 
         // دسترسی به همه زیربخش‌های مشاوره (مطابق RoleAccessSeeder: نقش مدیر کل = همه)
         foreach (\App\Models\AdminSubsection::where('link', 'like', '%consultation%')->get() as $subsection) {
@@ -106,7 +106,7 @@ class ConsultationNotificationsTest extends ConsultationTestCase
             'name' => 'پشتیبان', 'email' => 'support-c@example.com',
             'password' => bcrypt('secret123'), 'email_verified_at' => now(),
         ]);
-        DB::table('user_Role')->insert(['user_id' => $user->id, 'role_id' => $role->id]);
+        DB::table('user_role')->insert(['user_id' => $user->id, 'role_id' => $role->id]);
 
         // فقط داشبورد عمومی پنل را می‌بیند
         foreach (\App\Models\AdminSubsection::where('link', '/admin/dashboard')->get() as $subsection) {

@@ -20,6 +20,9 @@ class Order extends Model
     /** سفارش جلسه مشاوره (ماژول رزرو) */
     public const SOURCE_CONSULTATION = 'consultation';
 
+    /** سفارش فروشگاه سخت‌افزار */
+    public const SOURCE_HARDWARE = 'hardware';
+
     public const STATUS_PENDING_PAYMENT = 'pending_payment';
 
     public const STATUS_PAYMENT_PROCESSING = 'payment_processing';
@@ -84,7 +87,9 @@ class Order extends Model
         'subtotal',
         'discount_amount',
         'tax_amount',
+        'shipping_amount',
         'total_amount',
+        'inventory_commit_status',
         'paid_amount',
         'buyer_name',
         'buyer_mobile',
@@ -94,6 +99,9 @@ class Order extends Model
         'internal_notes',
         'terms',
         'paid_at',
+        'document_template_type',
+        'document_template_version',
+        'document_template_snapshot',
     ];
 
     protected $casts = [
@@ -104,11 +112,19 @@ class Order extends Model
         'subtotal' => 'decimal:2',
         'discount_amount' => 'decimal:2',
         'tax_amount' => 'decimal:2',
+        'shipping_amount' => 'decimal:2',
         'total_amount' => 'decimal:2',
         'paid_amount' => 'decimal:2',
         'snapshot' => 'array',
         'paid_at' => 'datetime',
+        'document_template_version' => 'integer',
+        'document_template_snapshot' => 'array',
     ];
+
+    public function isHardwareOrder(): bool
+    {
+        return $this->source === self::SOURCE_HARDWARE;
+    }
 
     public function customer()
     {

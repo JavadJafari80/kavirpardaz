@@ -38,6 +38,14 @@
             <i class="fas fa-address-book"></i>
             <span>اطلاعات تماس</span>
         </button>
+        <button wire:click="changeTab('payment')" class="pill-tab-link {{ $activeTab === 'payment' ? 'active' : '' }}">
+            <i class="fas fa-credit-card"></i>
+            <span>درگاه پرداخت</span>
+        </button>
+        <button wire:click="changeTab('sms')" class="pill-tab-link {{ $activeTab === 'sms' ? 'active' : '' }}">
+            <i class="fas fa-comment-sms"></i>
+            <span>پیامک</span>
+        </button>
         <button wire:click="changeTab('tools')" class="pill-tab-link {{ $activeTab === 'tools' ? 'active' : '' }}">
             <i class="fas fa-screwdriver-wrench"></i>
             <span>ابزارهای هسته</span>
@@ -270,7 +278,7 @@
         <div class="premium-card {{ $activeTab === 'contact' ? 'active' : '' }}">
             <div class="card-inner-header">
                 <h3>اطلاعات تماس</h3>
-                <p>ایمیل، تلفن و آدرس نمایش‌داده‌شده در بخش‌های عمومی سایت</p>
+                <p>تلفن‌ها و پیام‌رسان‌های بنر صفحات نرم‌افزار و بخش‌های عمومی سایت</p>
             </div>
 
             <div class="premium-form-grid">
@@ -282,18 +290,250 @@
                     </div>
                 </div>
                 <div class="input-block">
-                    <label>تلفن تماس</label>
-                    <div class="premium-input-box">
-                        <i class="fas fa-phone field-icon"></i>
-                        <input type="text" wire:model.defer="contact_phone" placeholder="021-00000000">
-                    </div>
-                </div>
-                <div class="input-block" style="grid-column: 1 / -1;">
                     <label>آدرس</label>
                     <div class="premium-input-box">
                         <i class="fas fa-location-dot field-icon"></i>
                         <input type="text" wire:model.defer="address" placeholder="آدرس دفتر یا سازمان">
                     </div>
+                </div>
+
+                <div class="input-block" style="grid-column: 1 / -1; margin-top: 4px;">
+                    <label style="font-weight:800;color:#123D32;">تلفن‌های بنر نرم‌افزار</label>
+                    <p style="margin:4px 0 0;font-size:12px;color:#758078;">ترتیب نمایش در بنر: تلفن اول، سپس تلفن دوم</p>
+                </div>
+                <div class="input-block">
+                    <label>تلفن اول</label>
+                    <div class="premium-input-box">
+                        <i class="fas fa-phone field-icon"></i>
+                        <input type="text" wire:model.defer="contact_phone" placeholder="021 8887 6606" dir="ltr">
+                    </div>
+                </div>
+                <div class="input-block">
+                    <label>تلفن دوم</label>
+                    <div class="premium-input-box">
+                        <i class="fas fa-phone field-icon"></i>
+                        <input type="text" wire:model.defer="contact_phone_2" placeholder="021 8887 6605" dir="ltr">
+                    </div>
+                </div>
+
+                <div class="input-block" style="grid-column: 1 / -1; margin-top: 4px;">
+                    <label style="font-weight:800;color:#123D32;">پیام‌رسان‌های بنر نرم‌افزار</label>
+                    <p style="margin:4px 0 0;font-size:12px;color:#758078;">ترتیب نمایش بعد از تلفن‌ها: واتساپ، سپس بله</p>
+                </div>
+                <div class="input-block">
+                    <label>لینک واتساپ</label>
+                    <div class="premium-input-box">
+                        <i class="fab fa-whatsapp field-icon"></i>
+                        <input type="url" wire:model.defer="contact_whatsapp" placeholder="https://wa.me/98912..." dir="ltr">
+                    </div>
+                </div>
+                <div class="input-block">
+                    <label>لینک بله</label>
+                    <div class="premium-input-box">
+                        <i class="fas fa-comment field-icon"></i>
+                        <input type="url" wire:model.defer="contact_bale" placeholder="https://ble.ir/..." dir="ltr">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="premium-card {{ $activeTab === 'payment' ? 'active' : '' }}">
+            <div class="card-inner-header">
+                <h3>پیکربندی درگاه‌های پرداخت</h3>
+                <p>فعال‌سازی چنددرگاهی و انتخاب درگاه پیش‌فرض برای چک‌اوت نرم‌افزار، فروشگاه و مشاوره</p>
+            </div>
+
+            <div class="premium-form-grid" style="margin-bottom: 1.5rem;">
+                <div class="input-block">
+                    <label>درگاه فعال (پیش‌فرض)</label>
+                    <div class="premium-input-box">
+                        <i class="fas fa-building-columns field-icon"></i>
+                        <select wire:model.defer="payment_active_gateway" class="premium-select-field w-100">
+                            @foreach($paymentGateways as $name => $label)
+                                <option value="{{ $name }}">{{ $label }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    @error('payment_active_gateway') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
+                </div>
+            </div>
+
+            <div class="toggle-switch-list" style="margin-bottom: 1.75rem;">
+                <div class="toggle-row-item">
+                    <div class="toggle-text">
+                        <h5>درگاه آزمایشی (Sandbox)</h5>
+                        <p>برای تست جریان پرداخت بدون اتصال به بانک واقعی.</p>
+                    </div>
+                    <label class="ios-switch">
+                        <input type="checkbox" wire:model.live="payment_gateway_sandbox_enabled">
+                        <span class="ios-slider"></span>
+                    </label>
+                </div>
+
+                <div class="toggle-row-item">
+                    <div class="toggle-text">
+                        <h5>زرین‌پال</h5>
+                        <p>درگاه آنلاین استاندارد؛ مرچنت‌آیدی را از پنل زرین‌پال بگیرید.</p>
+                    </div>
+                    <label class="ios-switch">
+                        <input type="checkbox" wire:model.live="payment_gateway_zarinpal_enabled">
+                        <span class="ios-slider"></span>
+                    </label>
+                </div>
+
+                <div class="toggle-row-item">
+                    <div class="toggle-text">
+                        <h5>سداد (بانک ملی)</h5>
+                        <p>اعتبارنامه‌ها از فایل محیط (.env) خوانده می‌شوند؛ اینجا فقط فعال/غیرفعال می‌شود.</p>
+                    </div>
+                    <label class="ios-switch">
+                        <input type="checkbox" wire:model.live="payment_gateway_sadad_enabled">
+                        <span class="ios-slider"></span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="card-inner-header" style="margin-top: 0.5rem;">
+                <h3>تنظیمات زرین‌پال</h3>
+                <p>API نسخه ۴؛ حالت سندباکس برای تست و حالت عملیاتی برای پذیرنده واقعی</p>
+            </div>
+
+            <div class="premium-form-grid">
+                <div class="input-block">
+                    <label>مرچنت‌آیدی (Merchant ID)</label>
+                    <div class="premium-input-box">
+                        <i class="fas fa-key field-icon"></i>
+                        <input type="text" wire:model.defer="payment_zarinpal_merchant_id" class="rtl-technical-input" dir="ltr" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" autocomplete="off">
+                    </div>
+                    @error('payment_zarinpal_merchant_id') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
+                </div>
+                <div class="input-block">
+                    <label>واحد پولی</label>
+                    <div class="premium-input-box">
+                        <i class="fas fa-coins field-icon"></i>
+                        <select wire:model.defer="payment_zarinpal_currency" class="premium-select-field w-100">
+                            <option value="IRR">ریال (IRR)</option>
+                            <option value="IRT">تومان (IRT)</option>
+                        </select>
+                    </div>
+                    @error('payment_zarinpal_currency') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
+                </div>
+            </div>
+
+            <div class="toggle-switch-list" style="margin-top: 1.25rem;">
+                <div class="toggle-row-item">
+                    <div class="toggle-text">
+                        <h5>حالت سندباکس زرین‌پال</h5>
+                        <p>در صورت فعال بودن، درخواست‌ها به sandbox.zarinpal.com ارسال می‌شوند.</p>
+                    </div>
+                    <label class="ios-switch">
+                        <input type="checkbox" wire:model.live="payment_zarinpal_sandbox">
+                        <span class="ios-slider"></span>
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <div class="premium-card {{ $activeTab === 'sms' ? 'active' : '' }}">
+            <div class="card-inner-header" style="display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;flex-wrap:wrap;">
+                <div>
+                    <h3>پیکربندی پنل پیامک</h3>
+                    <p>اتصال به sms.ir برای اطلاع‌رسانی سفارش‌ها، مشاوره و پیامک‌های سیستمی</p>
+                </div>
+                <div style="display:flex;gap:.5rem;flex-wrap:wrap;">
+                    <a href="{{ route('admin.settings.sms-patterns') }}" class="premium-save-btn" style="background:#0f3d2e;">
+                        <i class="fas fa-list-ul"></i>
+                        <span>مدیریت پترن‌های پیامکی</span>
+                    </a>
+                    <a href="{{ route('admin.settings.sms-logs') }}" class="premium-save-btn" style="background:#1f4b3a;">
+                        <i class="fas fa-clock-rotate-left"></i>
+                        <span>تاریخچه پیامک</span>
+                    </a>
+                </div>
+            </div>
+
+            <div class="toggle-switch-list" style="margin-bottom: 1.5rem;">
+                <div class="toggle-row-item">
+                    <div class="toggle-text">
+                        <h5>فعال‌سازی ارسال پیامک</h5>
+                        <p>در صورت خاموش بودن، هیچ درخواست خارجی به پنل پیامکی ارسال نمی‌شود.</p>
+                    </div>
+                    <label class="ios-switch">
+                        <input type="checkbox" wire:model.live="sms_enabled">
+                        <span class="ios-slider"></span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="premium-form-grid">
+                <div class="input-block">
+                    <label>ارائه‌دهنده</label>
+                    <div class="premium-input-box">
+                        <i class="fas fa-server field-icon"></i>
+                        <select wire:model.live="sms_provider" class="premium-select-field w-100">
+                            @foreach($smsProviders as $name => $label)
+                                <option value="{{ $name }}">{{ $label }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    @error('sms_provider') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
+                </div>
+                <div class="input-block">
+                    <label>شماره خط ارسال (Line Number)</label>
+                    <div class="premium-input-box">
+                        <i class="fas fa-phone field-icon"></i>
+                        <input type="text" wire:model.defer="sms_smsir_line_number" class="rtl-technical-input" dir="ltr" placeholder="3000xxxxxxx">
+                    </div>
+                    @error('sms_smsir_line_number') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
+                </div>
+                <div class="input-block">
+                    <label>API Key پنل sms.ir</label>
+                    <div class="premium-input-box">
+                        <i class="fas fa-key field-icon"></i>
+                        <input type="password" wire:model.defer="sms_smsir_api_key" class="rtl-technical-input" dir="ltr" placeholder="{{ $existing_sms_api_key ? 'برای تغییر وارد کنید (خالی = بدون تغییر)' : 'کلید API از بخش برنامه‌نویسان' }}" autocomplete="new-password">
+                    </div>
+                    @error('sms_smsir_api_key') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
+                </div>
+            </div>
+
+            <div class="card-inner-header" style="margin-top: 1.75rem;">
+                <h3>ارسال آزمایشی</h3>
+                <p>پس از ذخیره تنظیمات، یک پیامک تست به شماره دلخواه بفرستید</p>
+            </div>
+
+            @if (session()->has('sms_test_success'))
+                <div class="premium-alert-toast" style="background:#f0fdf4;color:#15803d;border-color:#bbf7d0;margin-bottom:16px;">
+                    <i class="fas fa-circle-check"></i>
+                    <span>{{ session('sms_test_success') }}</span>
+                </div>
+            @endif
+            @if (session()->has('sms_test_error'))
+                <div class="premium-alert-toast" style="background:#fef2f2;color:#b91c1c;border-color:#fecaca;margin-bottom:16px;">
+                    <i class="fas fa-circle-exclamation"></i>
+                    <span>{{ session('sms_test_error') }}</span>
+                </div>
+            @endif
+
+            <div class="premium-form-grid" style="align-items:end;">
+                <div class="input-block">
+                    <label>شماره موبایل تست</label>
+                    <div class="premium-input-box">
+                        <i class="fas fa-mobile-screen field-icon"></i>
+                        <input type="text" wire:model.defer="sms_test_mobile" class="rtl-technical-input" dir="ltr" placeholder="0912xxxxxxx">
+                    </div>
+                    @error('sms_test_mobile') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
+                </div>
+                <div class="input-block">
+                    <button type="button" wire:click="sendTestSms" wire:loading.attr="disabled" class="premium-save-btn" style="width:100%;justify-content:center;">
+                        <span wire:loading.remove wire:target="sendTestSms">
+                            <i class="fas fa-paper-plane"></i>
+                            <span>ارسال پیامک تست</span>
+                        </span>
+                        <span wire:loading wire:target="sendTestSms">
+                            <i class="fas fa-spinner fa-spin"></i>
+                            <span>در حال ارسال...</span>
+                        </span>
+                    </button>
                 </div>
             </div>
         </div>

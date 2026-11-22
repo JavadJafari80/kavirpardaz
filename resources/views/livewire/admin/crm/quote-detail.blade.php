@@ -120,7 +120,7 @@
                     <a href="{{ route('admin.crm.quotes.pdf', $quote) }}"
                        class="btn-kp-primary inline-flex items-center gap-2">
                         <i class="fas fa-file-pdf"></i>
-                        <span>دانلود PDF پیشنهاد</span>
+                        <span>دانلود پیش‌فاکتور PDF</span>
                     </a>
                 </div>
                 <div class="text-xs text-kp-text-500">

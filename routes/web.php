@@ -7,6 +7,7 @@ use App\Http\Controllers\Public\ContactController;
 use App\Http\Controllers\Public\HomeController;
 use App\Http\Controllers\Public\PricingController;
 use App\Http\Controllers\Public\ProductController;
+use App\Http\Controllers\Public\PhoneQuoteController;
 use App\Http\Controllers\Public\SandboxGatewayController;
 use App\Http\Controllers\Public\ConsultationController;
 use App\Http\Controllers\Public\ServicesController;
@@ -39,18 +40,43 @@ Route::get('/consultation/status/{number}', [ConsultationController::class, 'sta
 Route::post('/consultation/pay/{number}', [ConsultationController::class, 'pay'])
     ->middleware('throttle:10,1')->name('consultation.pay');
 
+// ===== پیش‌فاکتور تلفنی — لینک امن مشتری =====
+Route::get('/quote/view/{token}', [PhoneQuoteController::class, 'show'])->name('phone-quote.show');
+Route::get('/quote/view/{token}/pdf', [PhoneQuoteController::class, 'pdf'])->name('phone-quote.pdf');
+Route::post('/quote/view/{token}/pay', [PhoneQuoteController::class, 'pay'])
+    ->middleware('throttle:10,1')
+    ->name('phone-quote.pay');
+
 // ===== Shared checkout & online payment =====
 Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout');
-Route::get('/payment/{orderNumber}/{trackingCode}', [CheckoutController::class, 'payment'])->name('checkout.payment');
+// Static payment paths MUST be registered before payment/{orderNumber}/{trackingCode}
+// otherwise "return" / "result" / "receipt" / "sandbox" are swallowed as orderNumber.
+Route::get('/payment/return/{payment}', [PaymentController::class, 'returnFromGateway'])->name('payment.return');
 Route::get('/payment/result/{orderNumber}/{trackingCode}', [CheckoutController::class, 'result'])->name('checkout.result');
 Route::get('/payment/receipt/{orderNumber}/{trackingCode}', [CheckoutController::class, 'receipt'])->name('checkout.receipt');
-Route::get('/payment/return/{payment}', [PaymentController::class, 'returnFromGateway'])->name('payment.return');
+Route::get('/payment/sandbox/form/{reference}', SandboxGatewayController::class)->name('payment.sandbox.form');
+Route::get('/payment/{orderNumber}/{trackingCode}', [CheckoutController::class, 'payment'])->name('checkout.payment');
+
+// ===== فروشگاه سخت‌افزار عمومی (store_*) =====
+Route::prefix('shop')->name('shop.')->group(function () {
+    Route::get('/', \App\Livewire\Public\Shop\ShopHome::class)->name('index');
+    Route::get('/cart', \App\Livewire\Public\Shop\CartPage::class)->name('cart');
+    Route::get('/checkout', \App\Livewire\Public\Shop\StoreCheckout::class)->name('checkout');
+    Route::get('/compare', \App\Livewire\Public\Shop\ComparePage::class)->name('compare');
+    Route::get('/brand/{slug}', \App\Livewire\Public\Shop\BrandShow::class)->name('brand');
+    Route::get('/category/{slug}', \App\Livewire\Public\Shop\CategoryShow::class)->name('category');
+    Route::get('/product/{slug}', \App\Livewire\Public\Shop\ProductShow::class)->name('product');
+    Route::get('/payment/{orderNumber}/{trackingCode}', \App\Livewire\Public\Shop\PaymentPage::class)->name('payment.show');
+    Route::get('/payment/result/{orderNumber}/{trackingCode}', \App\Livewire\Public\Shop\PaymentResult::class)->name('payment.result');
+});
 
 // ===== پنل کاربری مشتریان — همه پشت auth =====
 Route::middleware(['auth'])->prefix('account')->name('account.')->group(function () {
     Route::get('/', \App\Livewire\Account\Dashboard::class)->name('dashboard');
     Route::get('/orders', \App\Livewire\Account\OrdersList::class)->name('orders');
     Route::get('/orders/{order}', \App\Livewire\Account\OrderDetail::class)->name('orders.show');
+    Route::get('/wishlist', \App\Livewire\Account\StoreWishlist::class)->name('wishlist');
+    Route::get('/store-orders', \App\Livewire\Account\StoreOrdersList::class)->name('store-orders');
     Route::get('/consultations', \App\Livewire\Account\ConsultationsList::class)->name('consultations');
     Route::get('/consultations/{reservation}', \App\Livewire\Account\ConsultationDetail::class)->name('consultations.show');
     Route::get('/payments', \App\Livewire\Account\PaymentsList::class)->name('payments');
@@ -61,9 +87,6 @@ Route::middleware(['auth'])->prefix('account')->name('account.')->group(function
     Route::get('/profile', \App\Livewire\Account\ProfileForm::class)->name('profile');
     Route::get('/support', \App\Livewire\Account\SupportPage::class)->name('support');
 });
-
-// Mock bank page of the sandbox gateway (test environment only).
-Route::get('/payment/sandbox/form/{reference}', SandboxGatewayController::class)->name('payment.sandbox.form');
 
 Route::get('/403', fn () => view('403'))->name('403');
 

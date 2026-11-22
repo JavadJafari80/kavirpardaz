@@ -11,11 +11,11 @@
                 aria-haspopup="true"
                 aria-expanded="false"
                 aria-controls="kpaMegaPanel">
-            محصولات
+            نرم‌افزار
             <i class="fas fa-angle-down text-[0.6rem] kpa-mega-caret"></i>
         </button>
 
-        <div class="kpa-mega-panel" id="kpaMegaPanel" role="menu" aria-label="فهرست محصولات">
+        <div class="kpa-mega-panel" id="kpaMegaPanel" role="menu" aria-label="فهرست نرم‌افزار">
             <div class="kpa-container kpa-mega-inner">
                 @foreach ($groups as $group)
                     @php
@@ -57,7 +57,7 @@
                 id="kpaMegaMobileTrigger"
                 aria-expanded="false"
                 aria-controls="kpaMegaMobilePanel">
-            <span>محصولات</span>
+            <span>نرم‌افزار</span>
             <i class="fas fa-chevron-down text-[0.6rem] opacity-50 kpa-mega-mobile-caret"></i>
         </button>
         <div class="kpa-mega-mobile-panel" id="kpaMegaMobilePanel">

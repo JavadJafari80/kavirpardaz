@@ -312,14 +312,20 @@
         }
 
         .kpa-ds-item-name {
+            display: block;
             font-weight: 700;
             font-size: 0.9rem;
+            line-height: 1.4;
+            word-break: break-word;
         }
 
         .kpa-ds-item-desc {
+            display: block;
             font-size: 0.75rem;
             color: var(--ds-muted);
             margin-top: 0.15rem;
+            line-height: 1.5;
+            word-break: break-word;
         }
 
         .kpa-ds-item-price {
@@ -385,10 +391,26 @@
             border-radius: var(--ds-radius);
             padding: 0.75rem 0.9rem;
             background: #fff;
+            min-width: 0;
         }
 
         .kpa-ds-option-row.is-locked {
             background: var(--kpa-surface-alt, #FBFCFA);
+        }
+
+        .kpa-ds-option-meta {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 0.65rem;
+            flex: 0 0 auto;
+            min-width: 0;
+        }
+
+        .kpa-ds-option-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
         }
 
         .kpa-ds-summary {
@@ -605,6 +627,81 @@
             }
         }
 
+        @media (max-width: 720px) {
+            .kpa-ds-panel-head {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.35rem;
+            }
+
+            .kpa-ds-panel-hint {
+                line-height: 1.5;
+            }
+
+            .kpa-ds-item {
+                flex-wrap: wrap;
+                align-items: flex-start;
+                row-gap: 0.45rem;
+            }
+
+            .kpa-ds-item-main {
+                flex: 1 1 calc(100% - 2.2rem);
+            }
+
+            .kpa-ds-item-price {
+                width: 100%;
+                order: 3;
+                padding-inline-start: 2.1rem;
+                font-size: 0.85rem;
+            }
+
+            .kpa-ds-item-note {
+                order: 4;
+                white-space: normal;
+                line-height: 1.4;
+                border-radius: 0.55rem;
+                margin-inline-start: 2.1rem;
+            }
+
+            .kpa-ds-option-row {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 0.7rem;
+                padding: 0.85rem;
+            }
+
+            .kpa-ds-option-meta {
+                width: 100%;
+                justify-content: space-between;
+                flex-wrap: wrap;
+                gap: 0.55rem;
+                padding-top: 0.55rem;
+                border-top: 1px dashed var(--ds-border);
+            }
+
+            .kpa-ds-option-meta .kpa-ds-item-price {
+                width: auto;
+                order: 0;
+                padding-inline-start: 0;
+                font-size: 0.82rem;
+            }
+
+            .kpa-ds-option-meta .kpa-ds-item-note {
+                order: 0;
+                margin-inline-start: 0;
+                max-width: 100%;
+            }
+
+            .kpa-ds-qty {
+                margin-inline-start: auto;
+            }
+
+            .kpa-ds-qty button {
+                width: 2.15rem;
+                height: 2.15rem;
+            }
+        }
+
         @media (max-width: 520px) {
             .kpa-ds-panel-body {
                 padding: 0.8rem;
@@ -616,6 +713,16 @@
 
             .kpa-ds-levels {
                 grid-template-columns: 1fr;
+            }
+
+            .kpa-ds-item-name,
+            .kpa-ds-option-row .kpa-ds-item-name {
+                font-size: 0.86rem;
+                line-height: 1.45;
+            }
+
+            .kpa-ds-item-desc {
+                line-height: 1.5;
             }
         }
     </style>
@@ -743,7 +850,7 @@
                         <span class="kpa-ds-panel-hint">مبالغ به‌صورت خودکار محاسبه می‌شوند</span>
                     </div>
                     <div class="kpa-ds-panel-body">
-                        <div style="display:flex; flex-direction:column; gap:0.6rem;">
+                        <div class="kpa-ds-option-list">
                             @foreach ($options as $option)
                                 @php
                                     $qty = (int) ($optionQuantities[$option->id] ?? 0);
@@ -760,27 +867,29 @@
                                             <span class="kpa-ds-item-desc">{{ $option->description }}</span>
                                         @endif
                                     </div>
-                                    <span class="kpa-ds-item-price">
-                                        {{ number_format($unitPrice, 0) }}
-                                        <small>{{ $plan?->currency }} / {{ $option->unit_label }}</small>
-                                    </span>
-                                    @if (! $available)
-                                        <span class="kpa-ds-item-note">
-                                            نیازمند: {{ $modulesById->get($option->required_module_id)?->name }}
+                                    <div class="kpa-ds-option-meta">
+                                        <span class="kpa-ds-item-price">
+                                            {{ number_format($unitPrice, 0) }}
+                                            <small>{{ $plan?->currency }} / {{ $option->unit_label }}</small>
                                         </span>
-                                    @else
-                                        <span class="kpa-ds-qty">
-                                            <button type="button"
-                                                    wire:click="decrementOption({{ $option->id }})"
-                                                    wire:loading.attr="disabled"
-                                                    @disabled($qty <= (int) $option->min_quantity) aria-label="کاهش">−</button>
-                                            <output>{{ $qty }}</output>
-                                            <button type="button"
-                                                    wire:click="incrementOption({{ $option->id }})"
-                                                    wire:loading.attr="disabled"
-                                                    @disabled($qty >= (int) $option->max_quantity) aria-label="افزایش">+</button>
-                                        </span>
-                                    @endif
+                                        @if (! $available)
+                                            <span class="kpa-ds-item-note">
+                                                نیازمند: {{ $modulesById->get($option->required_module_id)?->name }}
+                                            </span>
+                                        @else
+                                            <span class="kpa-ds-qty">
+                                                <button type="button"
+                                                        wire:click="decrementOption({{ $option->id }})"
+                                                        wire:loading.attr="disabled"
+                                                        @disabled($qty <= (int) $option->min_quantity) aria-label="کاهش">−</button>
+                                                <output>{{ $qty }}</output>
+                                                <button type="button"
+                                                        wire:click="incrementOption({{ $option->id }})"
+                                                        wire:loading.attr="disabled"
+                                                        @disabled($qty >= (int) $option->max_quantity) aria-label="افزایش">+</button>
+                                            </span>
+                                        @endif
+                                    </div>
                                 </div>
                             @endforeach
                         </div>
@@ -837,13 +946,22 @@
                         wire:click="proceedToCheckout"
                         wire:loading.attr="disabled"
                         wire:target="proceedToCheckout">
-                    <span wire:loading.remove wire:target="proceedToCheckout"><i class="fas fa-lock"></i> ثبت سفارش و پرداخت</span>
-                    <span wire:loading wire:target="proceedToCheckout"><i class="fas fa-spinner fa-spin"></i> در حال انتقال…</span>
+                    @if(($uiMode ?? 'public') === 'phone_quote')
+                        <span wire:loading.remove wire:target="proceedToCheckout"><i class="fas fa-check"></i> تأیید انتخاب برای پیش‌فاکتور</span>
+                        <span wire:loading wire:target="proceedToCheckout"><i class="fas fa-spinner fa-spin"></i> در حال ثبت…</span>
+                    @else
+                        <span wire:loading.remove wire:target="proceedToCheckout"><i class="fas fa-lock"></i> ثبت سفارش و پرداخت</span>
+                        <span wire:loading wire:target="proceedToCheckout"><i class="fas fa-spinner fa-spin"></i> در حال انتقال…</span>
+                    @endif
                 </button>
 
-                <a href="{{ route('contact') }}" class="kpa-ds-cta kpa-ds-cta--outline">
-                    <i class="fas fa-headset"></i> درخواست مشاوره خرید
-                </a>
+                @if(($uiMode ?? 'public') !== 'phone_quote')
+                    <a href="{{ route('contact') }}" class="kpa-ds-cta kpa-ds-cta--outline">
+                        <i class="fas fa-headset"></i> درخواست مشاوره خرید
+                    </a>
+
+                    @include('livewire.public.partials.instant-proforma-form', ['variant' => 'dasht'])
+                @endif
             </div>
         </aside>
     </div>

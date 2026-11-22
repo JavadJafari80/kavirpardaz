@@ -17,6 +17,8 @@ class OrdersList extends AccountPage
 
     public string $paymentFilter = '';
 
+    public string $sourceFilter = '';
+
     // اتصال سفارش مهمان
     public bool $showClaim = false;
 
@@ -76,10 +78,21 @@ class OrdersList extends AccountPage
             $query->where('payment_status', $this->paymentFilter);
         }
 
+        if ($this->sourceFilter !== '') {
+            $query->where('source', $this->sourceFilter);
+        }
+
         return view('livewire.account.orders-list', [
             'orders' => $query->orderByDesc('created_at')->paginate(8),
             'statuses' => Order::STATUSES,
             'paymentStatuses' => Order::PAYMENT_STATUSES,
+            'sources' => [
+                Order::SOURCE_CHECKOUT => 'نرم‌افزار',
+                Order::SOURCE_HARDWARE => 'سخت‌افزار',
+                Order::SOURCE_CONSULTATION => 'مشاوره',
+                Order::SOURCE_QUOTE => 'پیش‌فاکتور',
+                Order::SOURCE_MANUAL => 'دستی',
+            ],
         ]);
     }
 }

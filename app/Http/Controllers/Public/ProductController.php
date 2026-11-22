@@ -16,7 +16,7 @@ class ProductController extends Controller
     {
         $product = Product::active()
             ->where('slug', $slug)
-            ->with(['images', 'category'])
+            ->with(['images', 'category', 'currentPrice'])
             ->firstOrFail();
 
         $plans = $product->pricingPlans()

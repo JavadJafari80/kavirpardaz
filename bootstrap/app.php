@@ -21,10 +21,9 @@ return Application::configure(basePath: dirname(__DIR__))
             'CheckRoleAccess' => CheckRoleAccess::class,
         ]);
 
-        // Note: the bank callback routes (/payment/callback, /payment/initiate/*)
-        // are registered outside the "web" middleware group in routes/admin.php,
-        // so Laravel's CSRF layer does not apply to them; their payloads are
-        // authenticated by the gateway adapters instead.
+        // Note: /payment/callback stays outside the "web" group (no CSRF);
+        // authenticity is enforced by gateway verify/signature. Payment
+        // initiate uses web+CSRF and orderNumber+trackingCode possession.
 
         $middleware->preventRequestsDuringMaintenance(except: [
             'admin',

@@ -2,12 +2,14 @@
 
 namespace App\Models;
 
+use App\Contracts\GatewayPayable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-class Payment extends Model
+class Payment extends Model implements GatewayPayable
 {
     use HasFactory, SoftDeletes;
 
@@ -83,5 +85,25 @@ class Payment extends Model
     public function isSuccessful(): bool
     {
         return $this->status === self::STATUS_SUCCESS;
+    }
+
+    public function gatewayTransactionReference(): string
+    {
+        return (string) $this->transaction_reference;
+    }
+
+    public function gatewayAmount(): string
+    {
+        return (string) $this->amount;
+    }
+
+    public function gatewayName(): ?string
+    {
+        return $this->gateway;
+    }
+
+    public function gatewayReturnKey(): int|string
+    {
+        return $this->id;
     }
 }

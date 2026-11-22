@@ -18,11 +18,24 @@ class PaymentController extends Controller
     ) {}
 
     /**
-     * Creates a NEW payment attempt for the order and hands the user to the
-     * configured gateway. Previous attempts are never overwritten.
+     * Starts (or resumes) a payment attempt. Possession of orderNumber +
+     * trackingCode is required — sequential order IDs alone are never enough.
+     * Amount always comes from the order row in the database.
      */
-    public function initiate(Order $order, Request $request)
+    public function initiate(Request $request, string $orderNumber, string $trackingCode)
     {
+        $order = Order::findByTracking($orderNumber, $trackingCode);
+
+        if (! $order) {
+            Log::warning('payment initiation blocked: unknown tracking pair', [
+                'order_number' => $orderNumber,
+            ]);
+
+            return $this->isApiRequest($request)
+                ? response()->json(['error' => 'سفارش یافت نشد.'], 404)
+                : abort(404);
+        }
+
         if (! $order->isPayable()) {
             Log::warning('payment initiation blocked', [
                 'order' => $order->order_number,
@@ -36,12 +49,45 @@ class PaymentController extends Controller
                     ->withErrors(['payment' => 'این سفارش قابل پرداخت نیست.']);
         }
 
-        $gatewayName = (string) config('payment.default_gateway', 'sandbox');
-        $reference = $this->payments->generateReference();
+        $gatewayName = \App\Services\Payment\PaymentSettings::activeGateway();
 
-        $payment = DB::transaction(function () use ($order, $gatewayName, $reference) {
+        try {
+            $this->gateways->gateway($gatewayName);
+        } catch (\Throwable $e) {
+            Log::warning('payment initiation blocked: gateway unavailable', [
+                'order' => $order->order_number,
+                'gateway' => $gatewayName,
+                'error' => $e->getMessage(),
+            ]);
+
+            return $this->isApiRequest($request)
+                ? response()->json(['error' => $e->getMessage()], 422)
+                : redirect()->route('checkout.result', $this->trackingParams($order))
+                    ->withErrors(['payment' => $e->getMessage()]);
+        }
+
+        $payment = DB::transaction(function () use ($order, $gatewayName) {
+            $existing = Payment::query()
+                ->where('order_id', $order->id)
+                ->where('status', Payment::STATUS_PENDING)
+                ->where('gateway', $gatewayName)
+                ->latest('id')
+                ->lockForUpdate()
+                ->first();
+
+            if ($existing && bccomp((string) $existing->amount, (string) $order->total_amount, 2) === 0) {
+                if ($order->canTransitionTo(Order::STATUS_PAYMENT_PROCESSING)) {
+                    $order->update([
+                        'status' => Order::STATUS_PAYMENT_PROCESSING,
+                        'payment_status' => Order::PAYMENT_UNPAID,
+                    ]);
+                }
+
+                return $existing;
+            }
+
             $payment = Payment::create([
-                'transaction_reference' => $reference,
+                'transaction_reference' => $this->payments->generateReference(),
                 'order_id' => $order->id,
                 'customer_id' => $order->customer_id,
                 'gateway' => $gatewayName,
@@ -97,11 +143,21 @@ class PaymentController extends Controller
             ?? $request->input('reference')
             ?? $request->input('transaction_reference')
             ?? '');
+        $authority = (string) ($request->input('Authority') ?? $request->input('authority') ?? '');
 
-        $payment = Payment::query()->where('transaction_reference', $reference)->first();
+        $payment = null;
+        if ($reference !== '') {
+            $payment = Payment::query()->where('transaction_reference', $reference)->first();
+        }
+        if (! $payment && $authority !== '') {
+            $payment = Payment::query()->where('gateway_transaction_id', $authority)->first();
+        }
 
         if (! $payment) {
-            Log::warning('callback for unknown payment reference', ['reference' => $reference]);
+            Log::warning('callback for unknown payment reference', [
+                'reference' => $reference,
+                'authority' => $authority,
+            ]);
 
             return response()->view('404', [], 404);
         }

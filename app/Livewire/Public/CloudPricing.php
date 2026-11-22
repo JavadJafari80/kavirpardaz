@@ -2,10 +2,12 @@
 
 namespace App\Livewire\Public;
 
+use App\Livewire\Concerns\EmitsPhoneQuoteSelection;
 use App\Livewire\Concerns\InteractsWithPlanSelection;
 use App\Models\PricingPlan;
 use App\Models\PricingQuestion;
 use App\Models\Product;
+use App\Models\Quote;
 use App\Services\BundleQuestionService;
 use App\Services\CheckoutService;
 use App\Services\ModulePricingService;
@@ -24,6 +26,7 @@ use Livewire\Component;
  */
 class CloudPricing extends Component
 {
+    use EmitsPhoneQuoteSelection;
     use InteractsWithPlanSelection;
 
     public ?int $productId = null;
@@ -38,8 +41,9 @@ class CloudPricing extends Component
 
     public array $bundleHint = [];
 
-    public function mount(?int $productId = null): void
+    public function mount(?int $productId = null, string $uiMode = 'public'): void
     {
+        $this->uiMode = $uiMode;
         $product = $this->product ?? Product::query()->where('calculator_type', Product::CALCULATOR_CLOUD)->active()->first();
 
         $this->productId = $product?->id;
@@ -358,6 +362,19 @@ class CloudPricing extends Component
 
         $period = $plan->periodByMonths($this->periodMonths) ?? $plan->defaultPeriod();
 
+        if ($this->isPhoneQuoteMode()) {
+            $this->emitPhoneQuoteSelection(
+                Quote::FAMILY_CLOUD,
+                $plan->slug,
+                $moduleIds,
+                [],
+                $period?->months,
+                $entry['calculation'] ?? []
+            );
+
+            return;
+        }
+
         return $this->redirect(CheckoutService::checkoutUrl(
             $plan,
             $moduleIds,
@@ -379,6 +396,19 @@ class CloudPricing extends Component
         }
 
         $period = $this->bundlePeriod;
+
+        if ($this->isPhoneQuoteMode()) {
+            $this->emitPhoneQuoteSelection(
+                Quote::FAMILY_CLOUD,
+                $plan->slug,
+                array_keys($this->selectedModules),
+                $this->optionQuantities,
+                $period?->months,
+                $this->bundleCalculation
+            );
+
+            return;
+        }
 
         return $this->redirect(CheckoutService::checkoutUrl(
             $plan,

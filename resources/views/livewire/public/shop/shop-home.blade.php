@@ -1,0 +1,132 @@
+@include('livewire.public.shop.partials.shop-assets')
+
+<div class="kpa-container kps-page">
+    <nav class="kpa-breadcrumb" aria-label="مسیر صفحه">
+        <a href="{{ route('home') }}">خانه</a>
+        <span class="sep">/</span>
+        <span class="current">سخت‌افزار</span>
+    </nav>
+
+    @include('livewire.public.shop.partials.shop-toolbar', ['current' => 'shop'])
+
+    <section class="kpa-hero kps-hero">
+        <span class="kpa-hero-badge"><i class="fas fa-microchip"></i> سخت‌افزار</span>
+        <h1>تجهیزات و لوازم سخت‌افزاری موردنیاز کسب‌وکار شما</h1>
+        <p>خرید امن با موجودی لحظه‌ای، قیمت شفاف و پشتیبانی کویر پرداز ارگ — هماهنگ با مسیر استقرار نرم‌افزارهای حسابداری.</p>
+    </section>
+
+    @if (session('success'))
+        <div class="kps-flash ok"><i class="fas fa-check-circle"></i> {{ session('success') }}</div>
+    @endif
+
+    <div class="kps-layout" x-data="{ filtersOpen: false }">
+        <aside
+            class="kps-filters"
+            :class="{ 'is-open': filtersOpen }"
+            aria-label="فیلتر محصولات"
+        >
+            <button
+                type="button"
+                class="kps-filters__toggle"
+                @click="filtersOpen = !filtersOpen"
+                :aria-expanded="filtersOpen.toString()"
+                aria-controls="kpsFiltersBody"
+            >
+                <span class="kps-filters__toggle-main">
+                    <i class="fas fa-sliders" aria-hidden="true"></i>
+                    <span>فیلترها</span>
+                </span>
+                <i class="fas fa-chevron-down kps-filters__chevron" aria-hidden="true"></i>
+            </button>
+
+            <div class="kps-filters__title">
+                <span>فیلترها</span>
+                <i class="fas fa-sliders" aria-hidden="true"></i>
+            </div>
+
+            <div class="kps-filters__body" id="kpsFiltersBody">
+                <div class="kps-field">
+                    <label for="shop-q">جستجو</label>
+                    <input id="shop-q" class="kpa-input" type="search" wire:model.live.debounce.400ms="q" placeholder="نام یا کد کالا">
+                </div>
+
+                <div class="kps-field">
+                    <label for="shop-cat">دسته‌بندی</label>
+                    <select id="shop-cat" class="kpa-input" wire:model.live="categoryId">
+                        <option value="">همه دسته‌ها</option>
+                        @foreach ($categories as $cat)
+                            <option value="{{ $cat->id }}">{{ $cat->name }}</option>
+                            @foreach ($cat->children as $child)
+                                <option value="{{ $child->id }}">— {{ $child->name }}</option>
+                            @endforeach
+                        @endforeach
+                    </select>
+                </div>
+
+                <div class="kps-field">
+                    <label for="shop-brand">برند</label>
+                    <select id="shop-brand" class="kpa-input" wire:model.live="brandId">
+                        <option value="">همه برندها</option>
+                        @foreach ($brands as $b)
+                            <option value="{{ $b->id }}">{{ $b->name }}</option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <div class="kps-price-row">
+                    <div class="kps-field">
+                        <label for="shop-min">حداقل قیمت</label>
+                        <input id="shop-min" class="kpa-input" wire:model.live.debounce.400ms="minPrice" inputmode="numeric" placeholder="از">
+                    </div>
+                    <div class="kps-field">
+                        <label for="shop-max">حداکثر قیمت</label>
+                        <input id="shop-max" class="kpa-input" wire:model.live.debounce.400ms="maxPrice" inputmode="numeric" placeholder="تا">
+                    </div>
+                </div>
+
+                <div class="kps-check-row">
+                    <label class="kps-check"><input type="checkbox" wire:model.live="onSale"> فقط تخفیف‌دار</label>
+                    <label class="kps-check"><input type="checkbox" wire:model.live="inStock"> فقط موجود</label>
+                </div>
+
+                @foreach ($filterAttributes as $attr)
+                    <div class="kps-field">
+                        <label for="attr-{{ $attr->id }}">{{ $attr->name }}</label>
+                        <select id="attr-{{ $attr->id }}" class="kpa-input" wire:model.live="attributeValueIds.{{ $attr->id }}">
+                            <option value="">همه</option>
+                            @foreach ($attr->values as $val)
+                                <option value="{{ $val->id }}">{{ $val->value }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                @endforeach
+            </div>
+        </aside>
+
+        <section class="kps-results">
+            <div class="kps-results-head">
+                <h2>محصولات سخت‌افزار</h2>
+                <div class="kps-results-tools">
+                    @include('livewire.public.shop.partials.sort-menu', ['sort' => $sort])
+                </div>
+            </div>
+
+            @if ($products->isEmpty())
+                <div class="kps-empty">
+                    <i class="fas fa-box-open"></i>
+                    محصولی با این فیلترها یافت نشد.
+                    <div class="mt-3">
+                        <a href="{{ route('shop.index') }}" class="kpa-btn kpa-btn--soft kpa-btn--sm">پاک کردن فیلترها</a>
+                    </div>
+                </div>
+            @else
+                <div class="kps-grid">
+                    @foreach ($products as $product)
+                        @include('livewire.public.shop.partials.product-card', ['product' => $product])
+                    @endforeach
+                </div>
+                <div class="mt-6">{{ $products->links('vendor.pagination.kpa') }}</div>
+            @endif
+        </section>
+    </div>
+</div>

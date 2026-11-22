@@ -57,7 +57,7 @@
                 <div style="display:flex;align-items:end;">
                     <label style="display:flex;align-items:center;gap:8px;font-size:12px;padding-bottom:8px;">
                         <input type="checkbox" wire:model="sms_enabled">
-                        <span>فعال‌سازی اطلاع‌رسانی پیامکی <span style="color:#758078;font-size:10px;">(ارائه‌دهنده هنوز متصل نیست — امن)</span></span>
+                        <span>فعال‌سازی اطلاع‌رسانی پیامکی مشاوره <span style="color:#758078;font-size:10px;">(نیاز به پیکربندی تب «پیامک» در تنظیمات سایت)</span></span>
                     </label>
                 </div>
                 <div style="grid-column:1/-1;">

@@ -97,6 +97,12 @@
             <a href="{{ route('account.orders') }}" class="{{ request()->routeIs('account.orders*') ? 'is-active' : '' }}">
                 <i class="fas fa-cart-shopping"></i> سفارش‌های من
             </a>
+            <a href="{{ route('account.store-orders') }}" class="{{ request()->routeIs('account.store-orders') ? 'is-active' : '' }}">
+                <i class="fas fa-microchip"></i> سفارش‌های سخت‌افزار
+            </a>
+            <a href="{{ route('account.wishlist') }}" class="{{ request()->routeIs('account.wishlist') ? 'is-active' : '' }}">
+                <i class="far fa-heart"></i> علاقه‌مندی سخت‌افزار
+            </a>
             <a href="{{ route('account.consultations') }}" class="{{ request()->routeIs('account.consultations*') ? 'is-active' : '' }}">
                 <i class="far fa-calendar-check"></i> جلسات مشاوره من
             </a>
@@ -122,8 +128,11 @@
             <a href="{{ route('consultation.booking') }}">
                 <i class="far fa-calendar-plus"></i> رزرو جلسه مشاوره
             </a>
+            <a href="{{ route('shop.index') }}">
+                <i class="fas fa-microchip"></i> سخت‌افزار
+            </a>
             <a href="{{ route('home') }}">
-                <i class="fas fa-store"></i> مشاهده محصولات
+                <i class="fas fa-laptop-code"></i> مشاهده نرم‌افزارها
             </a>
             <a href="{{ route('logout') }}" onclick="event.preventDefault(); document.getElementById('acc-logout-form').submit();">
                 <i class="fas fa-arrow-right-from-bracket"></i> خروج از حساب

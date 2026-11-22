@@ -817,16 +817,27 @@
                                     wire:click="proceedToCheckout"
                                     wire:loading.attr="disabled"
                                     wire:target="proceedToCheckout">
-                                <span wire:loading.remove wire:target="proceedToCheckout"><i class="fas fa-lock"></i> ثبت سفارش و پرداخت</span>
-                                <span wire:loading wire:target="proceedToCheckout"><i class="fas fa-spinner fa-spin"></i> در حال انتقال…</span>
+                                @if(($uiMode ?? 'public') === 'phone_quote')
+                                    <span wire:loading.remove wire:target="proceedToCheckout"><i class="fas fa-check"></i> تأیید انتخاب برای پیش‌فاکتور</span>
+                                    <span wire:loading wire:target="proceedToCheckout"><i class="fas fa-spinner fa-spin"></i> در حال ثبت…</span>
+                                @else
+                                    <span wire:loading.remove wire:target="proceedToCheckout"><i class="fas fa-lock"></i> ثبت سفارش و پرداخت</span>
+                                    <span wire:loading wire:target="proceedToCheckout"><i class="fas fa-spinner fa-spin"></i> در حال انتقال…</span>
+                                @endif
                             </button>
 
-                            <a href="{{ route('contact') }}" class="kp-mp-cta kp-mp-cta--outline">
-                                <i class="fas fa-headset"></i>
-                                درخواست مشاوره خرید
-                            </a>
+                            @if(($uiMode ?? 'public') !== 'phone_quote')
+                                <a href="{{ route('contact') }}" class="kp-mp-cta kp-mp-cta--outline">
+                                    <i class="fas fa-headset"></i>
+                                    درخواست مشاوره خرید
+                                </a>
+                            @endif
                         </div>
                     </div>
+
+                    @if(($uiMode ?? 'public') !== 'phone_quote')
+                        @include('livewire.public.partials.instant-proforma-form', ['variant' => 'module'])
+                    @endif
                 </div>
             </aside>
 

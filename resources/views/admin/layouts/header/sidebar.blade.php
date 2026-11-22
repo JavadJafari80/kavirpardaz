@@ -5,9 +5,19 @@
 
     $authUser = auth()->user();
     $currentFullUri = trim(request()->getRequestUri(), '/');
+
+    $activeSectionKeys = [];
+    foreach ($AdminSections as $section) {
+        foreach ($section->subsections as $sub) {
+            if (SideBar::matchesLink($sub->link, $currentFullUri)) {
+                $activeSectionKeys[] = 'sec-'.$section->id;
+                break;
+            }
+        }
+    }
 @endphp
 
-<div x-data="kpShell" class="kp-shell"
+<div x-data="kpShell(@js($activeSectionKeys))" class="kp-shell"
      :class="[collapsed && !isMobile ? 'is-collapsed' : '', mobileOpen ? 'is-mobile-open' : '']"
      id="kp-shell">
 
@@ -29,47 +39,59 @@
 
         <nav class="kp-sidebar__nav" aria-label="منوی اصلی">
             <ul class="kp-nav-list">
+                @php $previousGroup = null; @endphp
                 @foreach($AdminSections as $mainSection)
                     @php
-                        $hasChildren = $mainSection->subsections->isNotEmpty();
+                        $subs = $mainSection->subsections;
+                        $hasChildren = $subs->count() > 1;
+                        $isDirect = $subs->count() === 1;
                         $isMainActive = false;
-                        foreach ($mainSection->subsections as $sub) {
+                        foreach ($subs as $sub) {
                             if (SideBar::matchesLink($sub->link, $currentFullUri)) {
                                 $isMainActive = true;
                                 break;
                             }
                         }
                         $sectionKey = 'sec-'.$mainSection->id;
+                        $group = SideBar::sectionGroup($mainSection->name);
+                        $directLink = $isDirect ? url($subs->first()->link) : null;
                     @endphp
+
+                    @if($group && $group !== $previousGroup)
+                        <li class="kp-nav-group" aria-hidden="true">
+                            <span class="kp-nav-label">{{ $group }}</span>
+                        </li>
+                        @php $previousGroup = $group; @endphp
+                    @elseif(! $group)
+                        @php $previousGroup = null; @endphp
+                    @endif
+
                     <li class="kp-nav-item {{ $isMainActive ? 'is-active' : '' }}"
-                        :class="open.includes('{{ $sectionKey }}') ? 'is-open' : ''">
-                        @if($hasChildren)
-                            <button type="button" class="kp-nav-link" @click="toggleSection('{{ $sectionKey }}')">
-                                <i class="{{ $mainSection->icon }} kp-nav-icon"></i>
-                                <span class="kp-nav-text">{{ $mainSection->name }}</span>
-                                <i class="fas fa-chevron-down kp-nav-chevron"></i>
-                            </button>
-                        @else
-                            <a href="{{ url(optional($mainSection->subsections->first())->link ?: route('admin.dashboard')) }}" class="kp-nav-link">
+                        :class="open.includes('{{ $sectionKey }}') ? 'is-open' : ''"
+                        @if($isMainActive) data-active-section="1" @endif>
+                        @if($isDirect)
+                            <a href="{{ $directLink }}" class="kp-nav-link {{ $isMainActive ? 'is-current' : '' }}"
+                               @if($isMainActive) aria-current="page" @endif>
                                 <i class="{{ $mainSection->icon }} kp-nav-icon"></i>
                                 <span class="kp-nav-text">{{ $mainSection->name }}</span>
                             </a>
-                        @endif
-
-                        @if($hasChildren)
+                        @elseif($hasChildren)
+                            <button type="button" class="kp-nav-link" @click="toggleSection('{{ $sectionKey }}')"
+                                    :aria-expanded="open.includes('{{ $sectionKey }}').toString()">
+                                <i class="{{ $mainSection->icon }} kp-nav-icon"></i>
+                                <span class="kp-nav-text">{{ $mainSection->name }}</span>
+                                <span class="kp-nav-count">{{ $subs->count() }}</span>
+                                <i class="fas fa-chevron-down kp-nav-chevron"></i>
+                            </button>
                             <ul class="kp-nav-sub">
-                                @foreach($mainSection->subsections as $subSection)
+                                @foreach($subs as $subSection)
                                     @php
                                         $activeSub = SideBar::matchesLink($subSection->link, $currentFullUri);
-                                        $subLink = $subSection->link;
                                     @endphp
                                     <li>
-                                        <a href="{{ $subLink ? url($subLink) : '#' }}"
+                                        <a href="{{ $subSection->link ? url($subSection->link) : '#' }}"
                                            class="{{ $activeSub ? 'is-active' : '' }}"
                                            @if($activeSub) aria-current="page" @endif>
-                                            @if($subSection->icon)
-                                                <i class="{{ $subSection->icon }}"></i>
-                                            @endif
                                             <span>{{ $subSection->name }}</span>
                                         </a>
                                     </li>
@@ -82,9 +104,9 @@
         </nav>
 
         <div class="kp-sidebar__footer">
-            <a href="{{ route('contact') }}" target="_blank" rel="noopener" class="kp-nav-link">
-                <i class="fas fa-circle-question kp-nav-icon"></i>
-                <span class="kp-nav-text">راهنما و پشتیبانی</span>
+            <a href="{{ route('home') }}" target="_blank" rel="noopener" class="kp-nav-link">
+                <i class="fas fa-globe kp-nav-icon"></i>
+                <span class="kp-nav-text">مشاهده سایت</span>
             </a>
             <button type="button" class="kp-nav-link" @click="toggleCollapse()" x-show="!isMobile" aria-label="جمع‌کردن منو">
                 <i class="fas fa-bars-staggered kp-nav-icon"></i>
@@ -117,23 +139,21 @@
             </div>
 
             <div class="kp-topbar__actions">
-                {{-- جستجوی سراسری (موبایل: پنهان) --}}
                 <livewire:admin.components.global-search wire:key="global-search" />
 
-                {{-- اقدام سریع --}}
                 @php
                     $quickActions = [];
                     if ($authUser && $authUser->canAccessAdminPath('admin/crm/orders')) {
-                        $quickActions[] = ['label' => 'سفارش جدید', 'route' => route('admin.crm.orders'), 'icon' => 'fas fa-shopping-cart'];
+                        $quickActions[] = ['label' => 'سفارش نرم‌افزار', 'route' => route('admin.crm.orders'), 'icon' => 'fas fa-shopping-cart'];
+                    }
+                    if ($authUser && $authUser->canAccessAdminPath('admin/store/products')) {
+                        $quickActions[] = ['label' => 'محصول سخت‌افزار', 'route' => route('store.products.create'), 'icon' => 'fas fa-microchip'];
                     }
                     if ($authUser && $authUser->canAccessAdminPath('admin/crm/quotes')) {
                         $quickActions[] = ['label' => 'پیش‌فاکتور جدید', 'route' => route('admin.crm.quotes'), 'icon' => 'fas fa-file-invoice-dollar'];
                     }
                     if ($authUser && $authUser->canAccessAdminPath('admin/crm/customers/create')) {
                         $quickActions[] = ['label' => 'مشتری جدید', 'route' => route('admin.crm.customers.create'), 'icon' => 'fas fa-user-plus'];
-                    }
-                    if ($authUser && $authUser->canAccessAdminPath('admin/users/create')) {
-                        $quickActions[] = ['label' => 'کاربر جدید', 'route' => route('admin.users.create'), 'icon' => 'fas fa-user-shield'];
                     }
                 @endphp
                 @if(count($quickActions))
@@ -153,10 +173,8 @@
                     </div>
                 @endif
 
-                {{-- اعلان‌ها --}}
                 <livewire:admin.components.notifications-panel wire:key="notifications-panel" />
 
-                {{-- منوی کاربر --}}
                 @php $firstRole = $authUser->getAllRoles()->first()?->role_name ?? 'بدون نقش'; @endphp
                 <div class="kp-user-wrap" x-data="{ open: false }" @click.outside="open = false" @keydown.escape.window="open = false">
                     <button type="button" class="kp-user-btn" @click="open = !open">
@@ -190,7 +208,6 @@
             </div>
         </header>
 
-        {{-- محتوای صفحه — از master تزریق می‌شود --}}
         <main class="dashboard-content-box" style="flex:1 1 auto;">
             {{ $slot }}
         </main>
@@ -199,14 +216,62 @@
 
 <script>
     document.addEventListener('alpine:init', () => {
-        Alpine.data('kpShell', () => ({
+        Alpine.data('kpShell', (activeKeys = []) => ({
             collapsed: localStorage.getItem('kp-sidebar-collapsed') === '1',
             mobileOpen: false,
-            open: JSON.parse(localStorage.getItem('kp-menu-open') || '[]'),
+            open: [],
             isMobile: window.matchMedia('(max-width: 1023.98px)').matches,
             init() {
+                const saved = JSON.parse(localStorage.getItem('kp-menu-open') || '[]');
+                const actives = Array.isArray(activeKeys) ? activeKeys : [];
+                // فقط بخش فعال فعلی باز باشد تا منو شلوغ نشود
+                this.open = actives.length ? [actives[0]] : (saved.length ? [saved[0]] : []);
+
                 window.addEventListener('resize', () => {
                     this.isMobile = window.matchMedia('(max-width: 1023.98px)').matches;
+                });
+
+                // بعد از باز شدن زیرمنوی فعال، سایدبار را به آیتم جاری ببر
+                this.$nextTick(() => this.scrollToActive());
+            },
+            scrollToActive() {
+                const nav = this.$el.querySelector('.kp-sidebar__nav');
+                if (!nav || this.collapsed) {
+                    return;
+                }
+
+                const run = () => {
+                    const active = nav.querySelector('[aria-current="page"], .kp-nav-sub a.is-active, .kp-nav-link.is-current');
+                    if (!active) {
+                        return;
+                    }
+
+                    const navRect = nav.getBoundingClientRect();
+                    const activeRect = active.getBoundingClientRect();
+                    const padding = 18;
+                    const fullyVisible =
+                        activeRect.top >= navRect.top + padding &&
+                        activeRect.bottom <= navRect.bottom - padding;
+
+                    if (fullyVisible) {
+                        return;
+                    }
+
+                    const target =
+                        nav.scrollTop +
+                        (activeRect.top - navRect.top) -
+                        (nav.clientHeight / 2) +
+                        (activeRect.height / 2);
+
+                    nav.scrollTo({
+                        top: Math.max(0, target),
+                        behavior: 'smooth',
+                    });
+                };
+
+                // صبر برای اعمال is-open و باز شدن زیرمنو (max-height)
+                requestAnimationFrame(() => {
+                    setTimeout(run, 320);
                 });
             },
             toggleCollapse() {
@@ -214,12 +279,8 @@
                 localStorage.setItem('kp-sidebar-collapsed', this.collapsed ? '1' : '0');
             },
             toggleSection(key) {
-                const index = this.open.indexOf(key);
-                if (index >= 0) {
-                    this.open.splice(index, 1);
-                } else {
-                    this.open.push(key);
-                }
+                // آکاردئون: همزمان فقط یک بخش باز
+                this.open = this.open.includes(key) ? [] : [key];
                 localStorage.setItem('kp-menu-open', JSON.stringify(this.open));
             },
             closeMobile() {

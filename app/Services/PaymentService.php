@@ -94,6 +94,12 @@ class PaymentService
             if ($order->canTransitionTo(\App\Models\Order::STATUS_PAID)) {
                 $order->update(['status' => \App\Models\Order::STATUS_PAID]);
             }
+
+            try {
+                app(\App\Services\PhoneQuotes\PhoneQuoteService::class)->markPaidFromOrder($order->fresh());
+            } catch (\Throwable $e) {
+                report($e);
+            }
         }
 
         $this->notifyAdminsAfterCommit(

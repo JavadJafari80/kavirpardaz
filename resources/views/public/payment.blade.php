@@ -160,7 +160,7 @@
             </div>
 
             <div class="kpa-pay-actions">
-                <form method="POST" action="{{ route('payment.initiate', ['order' => $order->id]) }}">
+                <form method="POST" action="{{ route('payment.initiate', ['orderNumber' => $order->order_number, 'trackingCode' => $order->tracking_code]) }}">
                     @csrf
                     <button type="submit" class="kpa-pay-btn">
                         <i class="fas fa-shield-halved"></i> پرداخت آنلاین

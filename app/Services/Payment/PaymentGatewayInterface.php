@@ -2,7 +2,7 @@
 
 namespace App\Services\Payment;
 
-use App\Models\Payment;
+use App\Contracts\GatewayPayable;
 
 /**
  * Contract every payment gateway adapter implements.
@@ -16,13 +16,8 @@ interface PaymentGatewayInterface
 {
     /**
      * @return array{redirect_url: string, method: string, fields: array<string, string>}
-     *                                                                                    method is "GET" (redirect) or "POST" (auto-submitted form).
      */
-    public function createPaymentRequest(Payment $payment): array;
+    public function createPaymentRequest(GatewayPayable $payment, ?string $returnUrl = null): array;
 
-    /**
-     * Verifies the callback payload against the gateway. Implementations must
-     * never trust the payload without their own authoritative check.
-     */
-    public function verifyPayment(Payment $payment, array $callbackData): GatewayResult;
+    public function verifyPayment(GatewayPayable $payment, array $callbackData): GatewayResult;
 }

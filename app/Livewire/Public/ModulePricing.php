@@ -2,8 +2,11 @@
 
 namespace App\Livewire\Public;
 
+use App\Livewire\Concerns\DownloadsInstantProforma;
+use App\Livewire\Concerns\EmitsPhoneQuoteSelection;
 use App\Livewire\Concerns\InteractsWithPlanSelection;
 use App\Models\PricingPlan;
+use App\Models\Quote;
 use App\Services\CheckoutService;
 use App\Services\ModulePricingService;
 use Illuminate\Validation\ValidationException;
@@ -11,6 +14,8 @@ use Livewire\Component;
 
 class ModulePricing extends Component
 {
+    use DownloadsInstantProforma;
+    use EmitsPhoneQuoteSelection;
     use InteractsWithPlanSelection;
 
     public ?int $productId = null;
@@ -25,8 +30,9 @@ class ModulePricing extends Component
 
     public array $calculation = [];
 
-    public function mount(?int $productId = null, ?int $planId = null): void
+    public function mount(?int $productId = null, ?int $planId = null, string $uiMode = 'public'): void
     {
+        $this->uiMode = $uiMode;
         $this->productId = $productId;
         $this->planId = $planId;
 
@@ -40,7 +46,13 @@ class ModulePricing extends Component
             $this->planId = $plans->first()?->id;
         }
 
+        $this->bootProformaDefaults();
         $this->resetPlanState();
+    }
+
+    protected function resolveProformaPlan(): ?PricingPlan
+    {
+        return $this->plan;
     }
 
     public function getPlansProperty()
@@ -218,6 +230,12 @@ class ModulePricing extends Component
             return;
         }
 
+        if ($this->isPhoneQuoteMode()) {
+            $this->pushPhoneQuoteSelection();
+
+            return;
+        }
+
         try {
             $url = CheckoutService::checkoutUrl(
                 $plan,
@@ -254,6 +272,7 @@ class ModulePricing extends Component
             );
             $this->optionQuantities = $this->calculation['option_quantities'];
             $this->validationErrors = [];
+            $this->pushPhoneQuoteSelection();
         } catch (ValidationException $e) {
             $this->validationErrors = $e->errors();
             $this->prerequisiteMessage = $e->errors()['module_selection'][0] ?? $this->prerequisiteMessage;
@@ -262,6 +281,25 @@ class ModulePricing extends Component
             $this->validationErrors['general'] = 'خطا در محاسبه قیمت.';
             $this->calculation = [];
         }
+    }
+
+    protected function pushPhoneQuoteSelection(): void
+    {
+        $plan = $this->plan;
+
+        if (! $plan) {
+            return;
+        }
+
+        $this->emitPhoneQuoteSelection(
+            Quote::FAMILY_SEPIDAR,
+            $plan->slug,
+            array_keys($this->selectedModules),
+            $this->optionQuantities,
+            null,
+            $this->calculation,
+            $this->applyConcurrent
+        );
     }
 
     public function render()

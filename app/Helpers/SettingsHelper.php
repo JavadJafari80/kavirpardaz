@@ -77,6 +77,8 @@ class SettingsHelper
         }
 
         self::applyMailConfig();
+        \App\Services\Payment\PaymentSettings::applyToConfig();
+        \App\Services\Sms\SmsSettings::applyToConfig();
     }
 
     public static function applyMailConfig(): void

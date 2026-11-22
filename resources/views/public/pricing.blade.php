@@ -11,13 +11,15 @@
             <span class="current">پیکربندی قیمت</span>
         </nav>
 
-        <section class="kpa-hero">
-            <span class="kpa-hero-badge"><i class="fas fa-calculator"></i> محاسبه فوری و بدون نیاز به ثبت‌نام</span>
-            <h1>پیکربندی قیمت سفارشی</h1>
-            <p>نرم‌افزار، بسته‌ها، سیستم‌ها و ویژگی‌های اختیاری مورد نیاز خود را انتخاب کنید و قیمت را به‌صورت لحظه‌ای مشاهده کنید</p>
-        </section>
+        <x-public.software-banner
+            title="پیکربندی قیمت نرم‌افزار و دریافت پیش‌فاکتور آنلاین"
+            subtitle="نرم‌افزار، بسته‌ها، سیستم‌ها و ویژگی‌های اختیاری مورد نیاز خود را انتخاب کنید و قیمت را به‌صورت لحظه‌ای مشاهده کنید."
+            calc-href="#kpa-calculator"
+        />
 
-        <livewire:public.pricing-configurator />
+        <div id="kpa-calculator">
+            <livewire:public.pricing-configurator />
+        </div>
     </div>
 
 @endsection

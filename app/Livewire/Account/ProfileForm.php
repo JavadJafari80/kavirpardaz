@@ -3,6 +3,7 @@
 namespace App\Livewire\Account;
 
 use App\Helpers\FormatHelper;
+use App\Services\Account\PhoneOtpService;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Title;
@@ -26,15 +27,17 @@ class ProfileForm extends AccountPage
 
     public string $address = '';
 
-    // تغییر رمز
     public string $current_password = '';
 
     public string $new_password = '';
 
     public string $new_password_confirmation = '';
 
-    // تغییر موبایل نیازمند تأیید رمز
     public string $phone_change_password = '';
+
+    public string $phone_otp = '';
+
+    public bool $otpSent = false;
 
     public bool $phoneChanged = false;
 
@@ -55,9 +58,7 @@ class ProfileForm extends AccountPage
     {
         $user = auth()->user();
 
-        $phoneChanged = preg_replace('/\D+/', '', $this->phone) !== preg_replace('/\D+/', '', (string) $user->phone);
-
-        $rules = [
+        $this->validate([
             'name' => 'required|string|max:60',
             'last_name' => 'nullable|string|max:60',
             'email' => 'nullable|email|max:120|unique:users,email,'.$user->id,
@@ -65,35 +66,13 @@ class ProfileForm extends AccountPage
             'national_id' => 'nullable|string|max:20',
             'city' => 'nullable|string|max:60',
             'address' => 'nullable|string|max:500',
-        ];
-
-        // تغییر شماره موبایل فقط با تأیید رمز عبور — چون شماره، کلید اتصال سفارش‌ها و رزروهاست
-        if ($phoneChanged) {
-            $rules['phone'] = ['required', 'regex:/^09\d{9}$/'];
-            $rules['phone_change_password'] = 'required|string';
-
-            if (! Hash::check($this->phone_change_password, $user->password)) {
-                throw ValidationException::withMessages([
-                    'phone_change_password' => 'برای تغییر شماره موبایل، رمز عبور صحیح را وارد کنید.',
-                ]);
-            }
-
-            $exists = \App\Models\User::where('phone', preg_replace('/\D+/', '', $this->phone))->where('id', '!=', $user->id)->exists();
-            if ($exists) {
-                throw ValidationException::withMessages([
-                    'phone' => 'این شماره موبایل به حساب دیگری تعلق دارد.',
-                ]);
-            }
-        }
-
-        $this->validate($rules, [
+        ], [
             'name.required' => 'نام الزامی است.',
-            'phone.required' => 'شماره موبایل الزامی است.',
-            'phone.regex' => 'شماره موبایل معتبر نیست (نمونه: 09121234567).',
             'email.email' => 'فرمت ایمیل صحیح نیست.',
             'email.unique' => 'این ایمیل به حساب دیگری تعلق دارد.',
         ]);
 
+        // Phone is never changed here — only via OTP confirmation.
         $user->update([
             'name' => $this->name,
             'last_name' => $this->last_name ?: null,
@@ -104,13 +83,48 @@ class ProfileForm extends AccountPage
             'address' => $this->address ?: null,
         ]);
 
-        if ($phoneChanged) {
-            $user->update(['phone' => preg_replace('/\D+/', '', $this->phone)]);
-            $this->phone_change_password = '';
-            $this->phoneChanged = true;
-        }
+        $this->phone = (string) ($user->fresh()->phone ?? '');
 
         session()->flash('account_success', 'اطلاعات حساب ذخیره شد.');
+    }
+
+    public function requestPhoneOtp(PhoneOtpService $otp): void
+    {
+        $this->validate([
+            'phone' => ['required', 'regex:/^09\d{9}$/'],
+            'phone_change_password' => 'required|string',
+        ], [
+            'phone.required' => 'شماره موبایل الزامی است.',
+            'phone.regex' => 'شماره موبایل معتبر نیست (نمونه: 09121234567).',
+            'phone_change_password.required' => 'برای تغییر شماره موبایل، رمز عبور را وارد کنید.',
+        ]);
+
+        $otp->request(auth()->user(), $this->phone, $this->phone_change_password);
+
+        $this->otpSent = true;
+        $this->phone_otp = '';
+        session()->flash('account_success', 'کد تأیید به شماره واردشده ارسال شد.');
+    }
+
+    public function confirmPhoneOtp(PhoneOtpService $otp): void
+    {
+        $this->validate([
+            'phone' => ['required', 'regex:/^09\d{9}$/'],
+            'phone_otp' => ['required', 'digits:6'],
+        ], [
+            'phone_otp.required' => 'کد تأیید را وارد کنید.',
+            'phone_otp.digits' => 'کد تأیید باید ۶ رقم باشد.',
+        ]);
+
+        $mobile = $otp->confirm(auth()->user(), $this->phone, $this->phone_otp);
+
+        $this->phone = $mobile;
+        $this->phone_otp = '';
+        $this->phone_change_password = '';
+        $this->otpSent = false;
+        $this->phoneChanged = true;
+
+        session()->flash('account_success', 'شماره موبایل با موفقیت تأیید و ذخیره شد.');
     }
 
     public function changePassword(): void

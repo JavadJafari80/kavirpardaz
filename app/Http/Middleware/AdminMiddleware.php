@@ -9,13 +9,20 @@ use Illuminate\Support\Facades\Auth;
 class AdminMiddleware
 {
     /**
-     * Handle an incoming request.
+     * Only staff accounts (role_type != user) may enter the admin area.
+     * Customers, guests, and users without roles are denied.
      *
      * @return mixed
      */
     public function handle(Request $request, Closure $next)
     {
-        if (Auth::check() && (! Auth::user()->hasRole('user'))) {
+        if (! Auth::check()) {
+            return redirect()->route('login');
+        }
+
+        $user = Auth::user();
+
+        if ($user->isAdmin()) {
             return $next($request);
         }
 

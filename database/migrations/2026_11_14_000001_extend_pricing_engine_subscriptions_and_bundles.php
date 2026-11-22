@@ -109,7 +109,8 @@ return new class extends Migration
             $table->unsignedInteger('sort_order')->default(0);
             $table->timestamps();
 
-            $table->index(['pricing_question_option_id', 'action_type']);
+            // MySQL identifier limit is 64 chars; Laravel's auto name exceeds it.
+            $table->index(['pricing_question_option_id', 'action_type'], 'paa_option_action_type_idx');
         });
     }
 

@@ -78,6 +78,51 @@ class SiteSettingsTest extends TestCase
             ->assertHasErrors(['site_title' => 'required']);
     }
 
+    public function test_sms_settings_persist(): void
+    {
+        $user = $this->makeAdminWithSettingsAccess();
+
+        Livewire::actingAs($user)
+            ->test(SiteSettings::class)
+            ->set('site_title', 'عنوان')
+            ->set('sms_enabled', true)
+            ->set('sms_provider', 'smsir')
+            ->set('sms_smsir_api_key', 'sms-key-test')
+            ->set('sms_smsir_line_number', '30001234567890')
+            ->call('saveSettings')
+            ->assertHasNoErrors();
+
+        $this->assertTrue((bool) SettingsHelper::get('sms_enabled'));
+        $this->assertSame('smsir', SettingsHelper::get('sms_provider'));
+        $this->assertSame('sms-key-test', SettingsHelper::get('sms_smsir_api_key'));
+        $this->assertSame('30001234567890', SettingsHelper::get('sms_smsir_line_number'));
+        $this->assertTrue(config('sms.enabled'));
+        $this->assertSame('sms-key-test', config('sms.smsir.api_key'));
+    }
+
+    public function test_payment_gateway_settings_persist(): void
+    {
+        $user = $this->makeAdminWithSettingsAccess();
+
+        Livewire::actingAs($user)
+            ->test(SiteSettings::class)
+            ->set('site_title', 'عنوان')
+            ->set('payment_gateway_zarinpal_enabled', true)
+            ->set('payment_gateway_sandbox_enabled', true)
+            ->set('payment_active_gateway', 'zarinpal')
+            ->set('payment_zarinpal_merchant_id', '11111111-1111-1111-1111-111111111111')
+            ->set('payment_zarinpal_sandbox', true)
+            ->set('payment_zarinpal_currency', 'IRR')
+            ->call('saveSettings')
+            ->assertHasNoErrors();
+
+        $this->assertSame('zarinpal', SettingsHelper::get('payment_active_gateway'));
+        $this->assertTrue((bool) SettingsHelper::get('payment_gateway_zarinpal_enabled'));
+        $this->assertSame('11111111-1111-1111-1111-111111111111', SettingsHelper::get('payment_zarinpal_merchant_id'));
+        $this->assertSame('zarinpal', config('payment.default_gateway'));
+        $this->assertSame('11111111-1111-1111-1111-111111111111', config('payment.zarinpal.merchant_id'));
+    }
+
     public function test_favicon_ico_upload_is_accepted(): void
     {
         Storage::fake('public');

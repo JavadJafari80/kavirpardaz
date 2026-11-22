@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class UserRole extends Model
 {
-    protected $table = 'user_Role';
+    protected $table = 'user_role';
 
     protected $fillable = [
         'user_id',

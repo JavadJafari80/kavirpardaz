@@ -91,7 +91,7 @@ class ConsultationPaymentCoordinator
             return null;
         }
 
-        $gatewayName = (string) config('payment.default_gateway', 'sandbox');
+        $gatewayName = \App\Services\Payment\PaymentSettings::activeGateway();
         $reference = app(\App\Services\PaymentService::class)->generateReference();
 
         $payment = DB::transaction(function () use ($order, $gatewayName, $reference) {

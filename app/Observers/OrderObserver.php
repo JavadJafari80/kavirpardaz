@@ -8,10 +8,8 @@ use App\Services\Consultation\ConsultationReservationService;
 use Illuminate\Support\Facades\Log;
 
 /**
- * اتصال زیرساخت پرداخت موجود به ماژول مشاوره و پنل کاربری:
- * هر سفارشی که پرداختش موفق شود:
- *  ۱) رزرو مشاوره متصل قطعی می‌شود (Idempotent — کال‌بک تکراری رزرو تکراری نمی‌سازد)
- *  ۲) اعلان داخلی برای کاربر متصل به سفارش ثبت می‌شود
+ * اتصال زیرساخت پرداخت موجود به ماژول مشاوره و پنل کاربری.
+ * فروشگاه سخت‌افزار مستقل (store_*) از این Observer استفاده نمی‌کند.
  */
 class OrderObserver
 {
@@ -25,16 +23,17 @@ class OrderObserver
             return;
         }
 
-        try {
-            app(ConsultationReservationService::class)->confirmByOrder($order);
-        } catch (\Throwable $e) {
-            Log::warning('consultation reservation confirmation after payment failed', [
-                'order' => $order->order_number,
-                'error' => $e->getMessage(),
-            ]);
+        if ($order->source === Order::SOURCE_CONSULTATION) {
+            try {
+                app(ConsultationReservationService::class)->confirmByOrder($order);
+            } catch (\Throwable $e) {
+                Log::warning('consultation reservation confirmation after payment failed', [
+                    'order' => $order->order_number,
+                    'error' => $e->getMessage(),
+                ]);
+            }
         }
 
-        // پنل کاربری: اعلان پرداخت موفق برای کاربر متصل به سفارش
         if ($order->user_id) {
             try {
                 $user = User::find($order->user_id);
