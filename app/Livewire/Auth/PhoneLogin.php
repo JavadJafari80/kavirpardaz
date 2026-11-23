@@ -1,0 +1,85 @@
+<?php
+
+namespace App\Livewire\Auth;
+
+use App\Services\Auth\AuthOtpService;
+use Livewire\Attributes\Layout;
+use Livewire\Attributes\Title;
+use Livewire\Attributes\Validate;
+use Livewire\Component;
+
+#[Layout('theme.layouts.auth')]
+#[Title('ورود به حساب کاربری')]
+class PhoneLogin extends Component
+{
+    public string $step = 'phone'; // phone | otp
+
+    #[Validate('required|string|min:10|max:15')]
+    public string $phone = '';
+
+    public string $otp = '';
+
+    public bool $remember = true;
+
+    public int $resendIn = 0;
+
+    public function sendCode(AuthOtpService $otp)
+    {
+        $this->validate([
+            'phone' => ['required', 'string', 'min:10', 'max:15'],
+        ], [
+            'phone.required' => 'شماره موبایل را وارد کنید.',
+        ]);
+
+        $mobile = $otp->send(AuthOtpService::PURPOSE_LOGIN, $this->phone);
+        $this->phone = $mobile;
+        $this->otp = '';
+        $this->step = 'otp';
+        $this->resendIn = 60;
+        $this->resetErrorBag('otp');
+    }
+
+    public function resend(AuthOtpService $otp)
+    {
+        if ($this->resendIn > 0) {
+            return;
+        }
+
+        $otp->send(AuthOtpService::PURPOSE_LOGIN, $this->phone);
+        $this->resendIn = 60;
+        $this->dispatch('otp-resent');
+    }
+
+    public function tick(): void
+    {
+        if ($this->resendIn > 0) {
+            $this->resendIn--;
+        }
+    }
+
+    public function verify(AuthOtpService $otp)
+    {
+        $this->validate([
+            'otp' => ['required', 'digits:6'],
+        ], [
+            'otp.required' => 'کد پیامک‌شده را وارد کنید.',
+            'otp.digits' => 'کد باید ۶ رقم باشد.',
+        ]);
+
+        $user = $otp->login($this->phone, $this->otp, $this->remember);
+
+        return redirect()->intended($otp->redirectPath($user));
+    }
+
+    public function backToPhone(): void
+    {
+        $this->step = 'phone';
+        $this->otp = '';
+        $this->resetErrorBag();
+    }
+
+    public function render()
+    {
+        return view('livewire.auth.phone-login');
+    }
+}

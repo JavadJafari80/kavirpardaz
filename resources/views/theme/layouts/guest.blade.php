@@ -23,6 +23,7 @@
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @stack('styles')
+    <livewire:styles />
 </head>
 <body class="kpa-root kpa-guest antialiased" dir="rtl">
 
@@ -45,14 +46,17 @@
             </span>
         </a>
 
-        @yield('guest_nav')
-        @isset($slot)
-            {{ $slot }}
-        @endisset
+        @hasSection('guest_nav')
+            @yield('guest_nav')
+        @else
+            <a href="{{ route('home') }}" class="kpa-btn kpa-btn--ghost kpa-btn--sm">
+                <i class="fas fa-arrow-right"></i> بازگشت به سایت
+            </a>
+        @endif
     </header>
 
     <main class="kpa-guest-main">
-        @if (isset($slot) && trim($slot->toHtml()) !== '')
+        @isset($slot)
             {{ $slot }}
         @else
             @yield('content')
@@ -64,6 +68,7 @@
     </footer>
 
     @stack('scripts')
+    <livewire:scripts />
 </body>
 </html>
 
@@ -194,6 +199,10 @@
         animation: kpa-fade-in 0.3s var(--kpa-ease);
     }
 
+    .kpa-auth-shell--minimal {
+        max-width: 24rem;
+    }
+
     .kpa-auth-card {
         background: var(--kpa-surface);
         border: 1px solid var(--kpa-border);
@@ -202,13 +211,27 @@
         padding: 2.25rem 2rem;
     }
 
+    .kpa-auth-card--minimal {
+        border: 0;
+        box-shadow: 0 18px 50px -28px rgb(18 61 50 / 0.28);
+        padding: 2.4rem 1.85rem 1.85rem;
+        background:
+            linear-gradient(180deg, rgb(255 255 255 / 0.92), #fff 40%),
+            #fff;
+    }
+
     @media (max-width: 400px) {
         .kpa-auth-card { padding: 1.75rem 1.25rem; }
+        .kpa-auth-card--minimal { padding: 2rem 1.2rem 1.4rem; }
     }
 
     .kpa-auth-head {
         text-align: center;
         margin-bottom: 1.75rem;
+    }
+
+    .kpa-auth-head--minimal {
+        margin-bottom: 1.5rem;
     }
 
     .kpa-auth-icon {
@@ -225,6 +248,19 @@
         margin-bottom: 1rem;
     }
 
+    .kpa-auth-mark {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 3rem;
+        height: 3rem;
+        margin-bottom: 1rem;
+        border-radius: 999px;
+        background: #123D32;
+        color: #F6E7B8;
+        font-size: 1.05rem;
+    }
+
     .kpa-auth-head h1 {
         font-size: 1.2rem;
         font-weight: 800;
@@ -232,11 +268,74 @@
         margin: 0 0 0.4rem 0;
     }
 
+    .kpa-auth-head--minimal h1 {
+        font-size: 1.45rem;
+        letter-spacing: -0.02em;
+        color: #123D32;
+    }
+
     .kpa-auth-head p {
         font-size: 0.83rem;
         color: var(--kpa-muted);
         line-height: 1.8;
         margin: 0;
+    }
+
+    .kpa-auth-head--minimal p {
+        font-size: 0.84rem;
+        max-width: 18rem;
+        margin-inline: auto;
+    }
+
+    .kpa-auth-phone {
+        color: #123D32;
+        font-weight: 800;
+        letter-spacing: 0.02em;
+    }
+
+    .kpa-input--otp {
+        text-align: center;
+        font-size: 1.55rem;
+        font-weight: 800;
+        letter-spacing: 0.42em;
+        padding-inline: 0.75rem !important;
+        height: 3.4rem;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .kpa-auth-otp-meta {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 0.35rem;
+        margin-top: 1rem;
+        font-size: 0.8rem;
+    }
+
+    .kpa-auth-otp-meta .dot,
+    .kpa-auth-otp-meta .muted {
+        color: var(--kpa-faint);
+    }
+
+    .kpa-auth-otp-meta .kpa-link,
+    .kpa-auth-otp-meta button.kpa-link {
+        background: none;
+        border: 0;
+        padding: 0;
+        cursor: pointer;
+        color: var(--kpa-green);
+        font-weight: 700;
+        font-size: inherit;
+        font-family: inherit;
+    }
+
+    .kpa-auth-otp-meta .kpa-link:hover {
+        color: var(--kpa-gold-deep);
+    }
+
+    .kpa-auth-form .kpa-field:last-of-type {
+        margin-bottom: 1.15rem;
     }
 
     .kpa-auth-foot {

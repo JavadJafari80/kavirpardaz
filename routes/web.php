@@ -11,10 +11,17 @@ use App\Http\Controllers\Public\PhoneQuoteController;
 use App\Http\Controllers\Public\SandboxGatewayController;
 use App\Http\Controllers\Public\ConsultationController;
 use App\Http\Controllers\Public\ServicesController;
+use App\Livewire\Auth\PhoneLogin;
+use App\Livewire\Auth\PhoneRegister;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
-Auth::routes(['verify' => true]);
+Auth::routes(['verify' => true, 'login' => false, 'register' => false]);
+
+Route::middleware('guest')->group(function () {
+    Route::get('login', PhoneLogin::class)->name('login');
+    Route::get('register', PhoneRegister::class)->name('register');
+});
 
 // Public website routes
 Route::get('/', HomeController::class)->name('home');
