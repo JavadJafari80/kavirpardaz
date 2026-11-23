@@ -80,6 +80,8 @@ Route::middleware(['auth'])->prefix('account')->name('account.')->group(function
     Route::get('/consultations', \App\Livewire\Account\ConsultationsList::class)->name('consultations');
     Route::get('/consultations/{reservation}', \App\Livewire\Account\ConsultationDetail::class)->name('consultations.show');
     Route::get('/payments', \App\Livewire\Account\PaymentsList::class)->name('payments');
+    Route::get('/wallet', \App\Livewire\Account\WalletPage::class)->name('wallet');
+    Route::get('/wallet/charge', \App\Livewire\Account\WalletCharge::class)->name('wallet.charge');
     Route::get('/invoices', \App\Livewire\Account\InvoicesList::class)->name('invoices');
     Route::get('/invoices/{quote}', \App\Livewire\Account\InvoiceDetail::class)->name('invoices.show');
     Route::get('/invoices/{quote}/pdf', \App\Http\Controllers\Account\AccountInvoiceController::class)->name('invoices.pdf');

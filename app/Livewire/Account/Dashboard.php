@@ -6,6 +6,7 @@ use App\Helpers\FormatHelper;
 use App\Models\Consultation\ConsultationReservation;
 use App\Models\Payment;
 use App\Services\Account\AccountService;
+use App\Services\Wallet\WalletService;
 use Livewire\Attributes\Title;
 
 class Dashboard extends AccountPage
@@ -49,11 +50,14 @@ class Dashboard extends AccountPage
             ->limit(4)
             ->get();
 
+        $wallet = app(WalletService::class)->getOrCreateFor($user);
+
         return view('livewire.account.dashboard', [
             'stats' => $stats,
             'recentOrders' => $recentOrders,
             'upcomingSessions' => $upcomingSessions,
             'recentPayments' => $recentPayments,
+            'wallet' => $wallet,
             'userName' => trim($user->name.' '.($user->last_name ?? '')),
         ]);
     }

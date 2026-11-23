@@ -13,7 +13,6 @@
      *
      * همه لینک‌ها به صفحات واقعی پنل کاربری متصل‌اند.
      * بخش «مدیریت» فقط با نقش واقعی (role_type != user) نمایش داده می‌شود.
-     * سیستم کیف پول در پروژه وجود ندارد → کارت کیف پول رندر نمی‌شود.
      */
     $user = Auth::user();
     $unreadNotifications = 0;
@@ -47,6 +46,7 @@
         ['route' => 'account.consultations', 'icon' => 'far fa-calendar-check', 'label' => 'مشاوره‌های من'],
         ['route' => 'consultation.booking', 'icon' => 'far fa-calendar-plus', 'label' => 'رزرو مشاوره جدید'],
         ['route' => 'account.payments', 'icon' => 'fas fa-credit-card', 'label' => 'پرداخت‌ها و تراکنش‌ها'],
+        ['route' => 'account.wallet', 'icon' => 'fas fa-wallet', 'label' => 'کیف پول من'],
         ['route' => 'account.invoices', 'icon' => 'far fa-file-lines', 'label' => 'پیش‌فاکتورهای من'],
         ['route' => 'account.notifications', 'icon' => 'far fa-bell', 'label' => 'اعلان‌ها و پیام‌ها', 'badge' => $unreadNotifications],
         ['route' => 'account.profile', 'icon' => 'far fa-id-badge', 'label' => 'اطلاعات حساب کاربری'],

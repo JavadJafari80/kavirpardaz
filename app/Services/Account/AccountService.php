@@ -42,6 +42,27 @@ class AccountService
     }
 
     /**
+     * Ensure a CRM customer row exists for the user (needed for orders.customer_id NOT NULL).
+     */
+    public function ensureCustomerFor(User $user): Customer
+    {
+        if (! empty($user->phone)) {
+            $existing = Customer::query()->where('mobile', $user->phone)->first();
+            if ($existing) {
+                return $existing;
+            }
+        }
+
+        return Customer::query()->create([
+            'full_name' => trim($user->name.' '.($user->last_name ?? '')) ?: ($user->email ?: 'کاربر'),
+            'mobile' => $user->phone ?: ('09'.str_pad((string) $user->id, 9, '0', STR_PAD_LEFT)),
+            'email' => $user->email,
+            'type' => 'individual',
+            'status' => 'active',
+        ]);
+    }
+
+    /**
      * سفارش‌های قابل مشاهده کاربر
      */
     public function ordersQueryFor(User $user): Builder

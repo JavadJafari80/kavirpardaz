@@ -109,6 +109,9 @@
             <a href="{{ route('account.payments') }}" class="{{ request()->routeIs('account.payments') ? 'is-active' : '' }}">
                 <i class="fas fa-credit-card"></i> پرداخت‌ها و تراکنش‌ها
             </a>
+            <a href="{{ route('account.wallet') }}" class="{{ request()->routeIs('account.wallet*') ? 'is-active' : '' }}">
+                <i class="fas fa-wallet"></i> کیف پول من
+            </a>
             <a href="{{ route('account.invoices') }}" class="{{ request()->routeIs('account.invoices*') ? 'is-active' : '' }}">
                 <i class="far fa-file-lines"></i> پیش‌فاکتورها
             </a>

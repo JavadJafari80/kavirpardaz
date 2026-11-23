@@ -23,6 +23,9 @@ class Order extends Model
     /** سفارش فروشگاه سخت‌افزار */
     public const SOURCE_HARDWARE = 'hardware';
 
+    /** شارژ کیف پول کاربر */
+    public const SOURCE_WALLET_TOPUP = 'wallet_topup';
+
     public const STATUS_PENDING_PAYMENT = 'pending_payment';
 
     public const STATUS_PAYMENT_PROCESSING = 'payment_processing';

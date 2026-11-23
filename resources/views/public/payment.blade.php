@@ -155,15 +155,43 @@
 
                 <div class="kpa-pay-line kpa-pay-total">
                     <span>مبلغ قابل پرداخت</span>
-                    <strong>{{ number_format((float) $order->total_amount, 0) }} <small>{{ $order->getCurrency() }}</small></strong>
+                    <strong>{{ number_format((float) $order->getOutstandingAmount(), 0) }} <small>{{ $order->getCurrency() }}</small></strong>
                 </div>
             </div>
 
             <div class="kpa-pay-actions">
-                <form method="POST" action="{{ route('payment.initiate', ['orderNumber' => $order->order_number, 'trackingCode' => $order->tracking_code]) }}">
+                <form method="POST" action="{{ route('payment.initiate', ['orderNumber' => $order->order_number, 'trackingCode' => $order->tracking_code]) }}" id="kpa-pay-form">
                     @csrf
+                    @if(!empty($walletEligible) && auth()->check())
+                        <div style="margin-bottom:0.9rem;padding:0.85rem 1rem;border:1px solid var(--kpa-border,#E5E9E4);border-radius:0.7rem;background:#F7FBF8;">
+                            <label style="display:flex;align-items:flex-start;gap:0.6rem;cursor:pointer;font-size:0.85rem;color:var(--kpa-text,#202923);">
+                                <input type="checkbox" name="use_wallet" value="1" id="use_wallet" style="margin-top:0.2rem;"
+                                       @checked(old('use_wallet', bccomp((string) ($walletBalance ?? '0'), '0', 2) > 0))>
+                                <span>
+                                    استفاده از موجودی کیف پول
+                                    <span style="display:block;font-size:0.75rem;color:var(--kpa-muted,#758078);margin-top:0.2rem;">
+                                        موجودی قابل استفاده: <strong dir="ltr">{{ number_format((float) ($walletBalance ?? 0), 0) }}</strong> تومان
+                                    </span>
+                                </span>
+                            </label>
+                            <div style="margin-top:0.65rem;">
+                                <label for="wallet_amount" style="font-size:0.72rem;color:var(--kpa-muted,#758078);">مبلغ از کیف پول (اختیاری — خالی = حداکثر)</label>
+                                <input type="number" name="wallet_amount" id="wallet_amount" min="0" step="1000" dir="ltr"
+                                       value="{{ old('wallet_amount') }}"
+                                       placeholder="{{ number_format((float) min((float) ($walletBalance ?? 0), (float) $order->getOutstandingAmount()), 0, '.', '') }}"
+                                       style="width:100%;margin-top:0.25rem;padding:0.55rem 0.7rem;border:1px solid var(--kpa-border,#E5E9E4);border-radius:0.5rem;font-family:inherit;">
+                            </div>
+                            @error('wallet') <div style="color:#B84B42;font-size:0.75rem;margin-top:0.4rem;">{{ $message }}</div> @enderror
+                            @error('wallet_amount') <div style="color:#B84B42;font-size:0.75rem;margin-top:0.4rem;">{{ $message }}</div> @enderror
+                        </div>
+                    @endif
                     <button type="submit" class="kpa-pay-btn">
-                        <i class="fas fa-shield-halved"></i> پرداخت آنلاین
+                        <i class="fas fa-shield-halved"></i>
+                        @if($order->source === \App\Models\Order::SOURCE_WALLET_TOPUP)
+                            پرداخت و شارژ کیف پول
+                        @else
+                            پرداخت آنلاین
+                        @endif
                     </button>
                 </form>
             </div>

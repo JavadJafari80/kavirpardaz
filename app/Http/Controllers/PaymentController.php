@@ -49,6 +49,48 @@ class PaymentController extends Controller
                     ->withErrors(['payment' => 'این سفارش قابل پرداخت نیست.']);
         }
 
+        $useWallet = $request->boolean('use_wallet');
+        $walletAmount = $request->input('wallet_amount');
+        $gatewayAmount = (string) $order->getOutstandingAmount();
+
+        if ($useWallet && auth()->check() && $order->source !== Order::SOURCE_WALLET_TOPUP) {
+            try {
+                $walletResult = app(\App\Services\Wallet\WalletCheckoutService::class)->apply(
+                    auth()->user(),
+                    $order->fresh(),
+                    is_scalar($walletAmount) ? (string) $walletAmount : null
+                );
+                $gatewayAmount = (string) $walletResult['gateway_amount'];
+
+                if ($walletResult['fully_paid']) {
+                    if ($walletResult['purchase'] && auth()->user()->phone) {
+                        \App\Jobs\SendSmsPatternJob::dispatch(
+                            'customer.wallet_payment',
+                            (string) auth()->user()->phone,
+                            [
+                                'AMOUNT' => number_format((float) $walletResult['wallet_applied']),
+                                'ORDER_NUMBER' => $order->order_number,
+                            ],
+                            ['dedupe_key' => 'wallet_pay_sms:'.$walletResult['purchase']->id, 'dedupe_seconds' => 3600]
+                        );
+                    }
+
+                    return $this->isApiRequest($request)
+                        ? response()->json(['ok' => true, 'fully_paid_with_wallet' => true], 200)
+                        : $this->redirectToResult($order->fresh());
+                }
+            } catch (\Illuminate\Validation\ValidationException $e) {
+                return $this->isApiRequest($request)
+                    ? response()->json(['error' => collect($e->errors())->flatten()->first()], 422)
+                    : redirect()->route('checkout.payment', $this->trackingParams($order))
+                        ->withErrors($e->errors());
+            }
+        }
+
+        if (bccomp($gatewayAmount, '0', 2) <= 0) {
+            return $this->redirectToResult($order->fresh());
+        }
+
         $gatewayName = \App\Services\Payment\PaymentSettings::activeGateway();
 
         try {
@@ -66,7 +108,9 @@ class PaymentController extends Controller
                     ->withErrors(['payment' => $e->getMessage()]);
         }
 
-        $payment = DB::transaction(function () use ($order, $gatewayName) {
+        $payment = DB::transaction(function () use ($order, $gatewayName, $gatewayAmount) {
+            $order = Order::query()->whereKey($order->id)->lockForUpdate()->firstOrFail();
+
             $existing = Payment::query()
                 ->where('order_id', $order->id)
                 ->where('status', Payment::STATUS_PENDING)
@@ -75,7 +119,7 @@ class PaymentController extends Controller
                 ->lockForUpdate()
                 ->first();
 
-            if ($existing && bccomp((string) $existing->amount, (string) $order->total_amount, 2) === 0) {
+            if ($existing && bccomp((string) $existing->amount, $gatewayAmount, 2) === 0) {
                 if ($order->canTransitionTo(Order::STATUS_PAYMENT_PROCESSING)) {
                     $order->update([
                         'status' => Order::STATUS_PAYMENT_PROCESSING,
@@ -91,7 +135,7 @@ class PaymentController extends Controller
                 'order_id' => $order->id,
                 'customer_id' => $order->customer_id,
                 'gateway' => $gatewayName,
-                'amount' => $order->total_amount,
+                'amount' => $gatewayAmount,
                 'currency' => $order->getCurrency(),
                 'status' => Payment::STATUS_PENDING,
             ]);

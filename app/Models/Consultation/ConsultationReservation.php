@@ -45,6 +45,7 @@ class ConsultationReservation extends Model
         self::STATUS_IN_PROGRESS => [self::STATUS_COMPLETED, self::STATUS_CANCELLED, self::STATUS_NO_SHOW],
         self::STATUS_COMPLETED => [self::STATUS_REFUNDED],
         self::STATUS_NO_SHOW => [self::STATUS_REFUNDED],
+        self::STATUS_CANCELLED => [self::STATUS_REFUNDED],
     ];
 
     /** وضعیت‌هایی که بازه زمانی را اشغال می‌کنند */

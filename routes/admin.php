@@ -48,6 +48,8 @@ use App\Livewire\Admin\Crm\OrderList;
 use App\Livewire\Admin\Crm\PaymentList;
 use App\Livewire\Admin\Crm\QuoteDetail;
 use App\Livewire\Admin\Crm\QuoteList;
+use App\Livewire\Admin\Crm\WalletDetail;
+use App\Livewire\Admin\Crm\WalletList;
 use App\Livewire\Admin\PhoneQuotes\PhoneQuoteCreate;
 use App\Livewire\Admin\PhoneQuotes\PhoneQuoteDiscountGate;
 use App\Livewire\Admin\PhoneQuotes\PhoneQuoteList;
@@ -125,6 +127,8 @@ Route::middleware(['web', 'auth', 'verified', 'AdminMiddleware', 'CheckRoleAcces
             Route::get('/orders', OrderList::class)->name('orders');
             Route::get('/orders/{order}', OrderDetail::class)->name('orders.show');
             Route::get('/payments', PaymentList::class)->name('payments');
+            Route::get('/wallets', WalletList::class)->name('wallets');
+            Route::get('/wallets/{wallet}', WalletDetail::class)->name('wallets.show');
         });
 
         // ===== پیش‌فاکتور تلفنی نرم‌افزار (سپیدار/دشت) =====

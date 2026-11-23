@@ -271,7 +271,16 @@ class ConsultationReservationService
             $this->notify($reservation, $events[$toStatus]);
         }
 
-        return $reservation;
+        if ($toStatus === ConsultationReservation::STATUS_CANCELLED) {
+            try {
+                app(\App\Services\Wallet\ConsultationWalletRefundService::class)
+                    ->refundIfEligible($reservation->fresh(), $user);
+            } catch (\Throwable $e) {
+                report($e);
+            }
+        }
+
+        return $reservation->fresh();
     }
 
     /**

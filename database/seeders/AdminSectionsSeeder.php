@@ -53,6 +53,7 @@ class AdminSectionsSeeder extends Seeder
                     ['name' => 'سفارش‌های نرم‌افزار', 'link' => '/admin/crm/orders', 'icon' => 'fas fa-cart-shopping'],
                     ['name' => 'پیش‌فاکتورها', 'link' => '/admin/crm/quotes', 'icon' => 'fas fa-file-invoice-dollar'],
                     ['name' => 'پرداخت‌ها', 'link' => '/admin/crm/payments', 'icon' => 'fas fa-credit-card'],
+                    ['name' => 'کیف پول‌ها', 'link' => '/admin/crm/wallets', 'icon' => 'fas fa-wallet'],
                     ['name' => 'تخفیف‌ها', 'link' => '/admin/catalog/discounts', 'icon' => 'fas fa-ticket'],
                 ],
             ],

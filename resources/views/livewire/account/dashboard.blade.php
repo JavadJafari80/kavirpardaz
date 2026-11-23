@@ -9,6 +9,21 @@
                   <a href="'.route('consultation.booking').'" class="acc-btn acc-btn--gold"><i class="far fa-calendar-plus"></i> رزرو جلسه مشاوره</a>',
 ])
 
+{{-- موجودی کیف پول --}}
+<a href="{{ route('account.wallet') }}" class="acc-card" style="display:flex;align-items:center;justify-content:space-between;gap:14px;padding:15px 17px;margin-bottom:14px;text-decoration:none;color:inherit;">
+    <div style="flex:1;min-width:0;">
+        <div style="display:flex;align-items:center;justify-content:space-between;font-size:11px;color:#758078;">
+            موجودی کیف پول
+            <span style="display:grid;place-items:center;width:30px;height:30px;border-radius:8px;background:#E8F1EE;color:#245F4F;"><i class="fas fa-wallet"></i></span>
+        </div>
+        <div style="font-size:22px;font-weight:800;margin-top:8px;color:#123D32;">{{ FormatHelper::faMoney($wallet->available_balance) }}</div>
+        @if(bccomp((string) $wallet->held_balance, '0', 2) > 0)
+            <div style="font-size:10.5px;color:#92701F;margin-top:4px;">مسدودشده: {{ FormatHelper::faMoney($wallet->held_balance) }}</div>
+        @endif
+    </div>
+    <span class="acc-btn acc-btn--gold" style="pointer-events:none;flex-shrink:0;"><i class="fas fa-plus"></i> شارژ / تاریخچه</span>
+</a>
+
 {{-- کارت‌های آماری --}}
 <section style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px;">
     <a href="{{ route('account.orders') }}" class="acc-card" style="padding:15px 17px;text-decoration:none;color:inherit;">

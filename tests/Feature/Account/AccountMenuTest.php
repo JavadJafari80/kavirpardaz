@@ -83,12 +83,23 @@ class AccountMenuTest extends AccountTestCase
         }
     }
 
-    /** سناریو ۶: بدون کیف پول — کارت کیف پول رندر نمی‌شود (قابلیت موجود نیست) */
-    public function test_no_wallet_card_rendered(): void
+    /** سناریو ۶: لینک و صفحه کیف پول در دسترس است */
+    public function test_wallet_menu_and_page_available(): void
     {
+        $this->assertTrue(\Illuminate\Support\Facades\Route::has('account.wallet'));
+        $this->assertTrue(\Illuminate\Support\Facades\Route::has('account.wallet.charge'));
+
         $this->actingAs($this->userA)->get(route('home'))
             ->assertOk()
-            ->assertDontSee('موجودی کیف پول');
+            ->assertSee('کیف پول من');
+
+        $this->actingAs($this->userA)->get(route('account.wallet'))
+            ->assertOk()
+            ->assertSee('موجودی قابل استفاده');
+
+        $this->actingAs($this->userA)->get(route('account.dashboard'))
+            ->assertOk()
+            ->assertSee('موجودی کیف پول');
     }
 
     /** سناریو ۷: تعداد اعلان‌های خوانده‌نشده از سیستم واقعی */

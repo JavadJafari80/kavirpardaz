@@ -46,11 +46,25 @@ class CheckoutController extends Controller
 
         $order->load(['items', 'payments', 'customer']);
 
+        $walletBalance = null;
+        $walletEligible = false;
+        if (auth()->check() && $order->source !== \App\Models\Order::SOURCE_WALLET_TOPUP) {
+            $checkout = app(\App\Services\Wallet\WalletCheckoutService::class);
+            $walletEligible = $checkout->isEligibleOrder($order)
+                && $checkout->userOwnsOrder(auth()->user(), $order);
+            if ($walletEligible) {
+                $walletBalance = app(\App\Services\Wallet\WalletService::class)
+                    ->availableBalance(auth()->user());
+            }
+        }
+
         return view('public.payment', [
             'metaTitle' => 'پرداخت سفارش '.$order->order_number,
             'metaDescription' => 'پرداخت آنلاین سفارش '.$order->order_number,
             'canonicalUrl' => route('checkout.payment', ['orderNumber' => $orderNumber, 'trackingCode' => $trackingCode]),
             'order' => $order,
+            'walletEligible' => $walletEligible,
+            'walletBalance' => $walletBalance,
         ]);
     }
 

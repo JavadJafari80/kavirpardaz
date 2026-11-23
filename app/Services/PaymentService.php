@@ -53,65 +53,127 @@ class PaymentService
     }
 
     /**
-     * Authoritative confirmation. Idempotent: a repeated call on an already
-     * successful payment changes nothing. The order total is re-checked so a
-     * mismatched gateway amount can never mark an order paid.
+     * Authoritative confirmation. Idempotent under row lock.
+     * Supports full gateway pay, partial (wallet hold + gateway), and wallet top-up.
      */
     public function confirmPayment(Payment $payment, ?string $gatewayResponseCode = null, ?string $gatewayTransactionId = null, ?array $verifyResponse = null): void
     {
-        if ($payment->status === Payment::STATUS_SUCCESS) {
-            return;
-        }
+        DB::transaction(function () use ($payment, $gatewayResponseCode, $gatewayTransactionId, $verifyResponse) {
+            /** @var Payment $locked */
+            $locked = Payment::query()->whereKey($payment->id)->lockForUpdate()->firstOrFail();
 
-        $order = $payment->order;
+            if ($locked->status === Payment::STATUS_SUCCESS) {
+                return;
+            }
 
-        if ($order && bccomp((string) $payment->amount, (string) $order->total_amount, 2) !== 0) {
-            Log::error('payment amount mismatch — refusing confirmation', [
-                'payment' => $payment->transaction_reference,
-                'payment_amount' => (string) $payment->amount,
-                'order_total' => (string) $order->total_amount,
-            ]);
+            $order = $locked->order_id
+                ? \App\Models\Order::query()->whereKey($locked->order_id)->lockForUpdate()->first()
+                : null;
 
-            $this->failPayment($payment, 'مبلغ تراکنش با مبلغ سفارش مطابقت ندارد.');
+            if ($order) {
+                $outstanding = $order->getOutstandingAmount();
+                $held = (string) \App\Models\WalletHold::query()
+                    ->where('order_id', $order->id)
+                    ->where('status', \App\Models\WalletHold::STATUS_HELD)
+                    ->sum('amount');
+                $expectedGateway = bcsub($outstanding, $held, 2);
 
-            return;
-        }
+                if (bccomp((string) $locked->amount, $expectedGateway, 2) !== 0) {
+                    Log::error('payment amount mismatch — refusing confirmation', [
+                        'payment' => $locked->transaction_reference,
+                        'payment_amount' => (string) $locked->amount,
+                        'expected_gateway' => $expectedGateway,
+                        'order_total' => (string) $order->total_amount,
+                    ]);
 
-        $payment->update([
-            'status' => Payment::STATUS_SUCCESS,
-            'gateway_response_code' => $gatewayResponseCode,
-            'gateway_transaction_id' => $gatewayTransactionId,
-            'verify_response' => $verifyResponse,
-            'paid_at' => now(),
-        ]);
+                    $this->markFailedLocked($locked, $order, 'مبلغ تراکنش با مبلغ سفارش مطابقت ندارد.');
 
-        if ($order) {
-            $order->update([
-                'paid_amount' => $payment->amount,
-                'payment_status' => \App\Models\Order::PAYMENT_PAID,
+                    return;
+                }
+            }
+
+            $locked->update([
+                'status' => Payment::STATUS_SUCCESS,
+                'gateway_response_code' => $gatewayResponseCode,
+                'gateway_transaction_id' => $gatewayTransactionId,
+                'verify_response' => $verifyResponse,
                 'paid_at' => now(),
             ]);
-            if ($order->canTransitionTo(\App\Models\Order::STATUS_PAID)) {
-                $order->update(['status' => \App\Models\Order::STATUS_PAID]);
+
+            if ($order) {
+                $newPaid = bcadd((string) $order->paid_amount, (string) $locked->amount, 2);
+                $order->update([
+                    'paid_amount' => $newPaid,
+                    'paid_at' => now(),
+                ]);
+
+                try {
+                    app(\App\Services\Wallet\WalletCheckoutService::class)->captureHoldsForOrder($order->fresh());
+                } catch (\Throwable $e) {
+                    report($e);
+                }
+
+                $order->refresh();
+                if ($order->isFullyPaid()) {
+                    $order->update(['payment_status' => \App\Models\Order::PAYMENT_PAID]);
+                    if ($order->canTransitionTo(\App\Models\Order::STATUS_PAID)) {
+                        $order->update(['status' => \App\Models\Order::STATUS_PAID]);
+                    }
+                }
+
+                if ($order->source === \App\Models\Order::SOURCE_WALLET_TOPUP) {
+                    try {
+                        $tx = app(\App\Services\Wallet\WalletTopUpService::class)->creditFromSuccessfulPayment($locked->fresh());
+                        if ($tx && $order->user?->phone) {
+                            \App\Jobs\SendSmsPatternJob::dispatch(
+                                'customer.wallet_charge',
+                                (string) $order->user->phone,
+                                ['AMOUNT' => number_format((float) $locked->amount)],
+                                ['dedupe_key' => 'wallet_deposit_sms:'.$tx->id, 'dedupe_seconds' => 3600]
+                            );
+                            app(\App\Services\Account\AccountService::class)->notifyUser(
+                                $order->user,
+                                'wallet_deposit',
+                                'شارژ کیف پول موفق',
+                                'مبلغ '.$locked->amount.' تومان به کیف پول شما اضافه شد.',
+                                ['transaction_uuid' => $tx->uuid]
+                            );
+                        }
+                    } catch (\Throwable $e) {
+                        report($e);
+                    }
+                }
+
+                try {
+                    app(\App\Services\PhoneQuotes\PhoneQuoteService::class)->markPaidFromOrder($order->fresh());
+                } catch (\Throwable $e) {
+                    report($e);
+                }
             }
 
-            try {
-                app(\App\Services\PhoneQuotes\PhoneQuoteService::class)->markPaidFromOrder($order->fresh());
-            } catch (\Throwable $e) {
-                report($e);
-            }
-        }
-
-        $this->notifyAdminsAfterCommit(
-            'payment_confirmed',
-            PaymentConfirmedNotification::class,
-            $order,
-            'پرداخت تایید شد: '.($order?->order_number ?? $payment->transaction_reference),
-            'مبلغ '.$payment->amount.' برای سفارش '.($order?->order_number ?? '-').' پرداخت شد.'
-        );
+            $this->notifyAdminsAfterCommit(
+                'payment_confirmed',
+                PaymentConfirmedNotification::class,
+                $order,
+                'پرداخت تایید شد: '.($order?->order_number ?? $locked->transaction_reference),
+                'مبلغ '.$locked->amount.' برای سفارش '.($order?->order_number ?? '-').' پرداخت شد.'
+            );
+        });
     }
 
     public function failPayment(Payment $payment, ?string $reason = null): void
+    {
+        DB::transaction(function () use ($payment, $reason) {
+            /** @var Payment $locked */
+            $locked = Payment::query()->whereKey($payment->id)->lockForUpdate()->firstOrFail();
+            $order = $locked->order_id
+                ? \App\Models\Order::query()->whereKey($locked->order_id)->lockForUpdate()->first()
+                : null;
+            $this->markFailedLocked($locked, $order, $reason);
+        });
+    }
+
+    private function markFailedLocked(Payment $payment, ?\App\Models\Order $order, ?string $reason = null): void
     {
         if ($payment->status === Payment::STATUS_SUCCESS) {
             return;
@@ -122,12 +184,15 @@ class PaymentService
             'gateway_response' => $reason,
         ]);
 
-        $order = $payment->order;
         if ($order) {
+            try {
+                app(\App\Services\Wallet\WalletCheckoutService::class)->releaseHoldsForOrder($order);
+            } catch (\Throwable $e) {
+                report($e);
+            }
+
             $order->update(['payment_status' => \App\Models\Order::PAYMENT_FAILED]);
 
-            // A failed attempt returns the order to awaiting-payment so the
-            // customer can start a new attempt.
             if ($order->status === \App\Models\Order::STATUS_PAYMENT_PROCESSING
                 && $order->canTransitionTo(\App\Models\Order::STATUS_PENDING_PAYMENT)) {
                 $order->update(['status' => \App\Models\Order::STATUS_PENDING_PAYMENT]);
@@ -160,6 +225,12 @@ class PaymentService
 
         $order = $payment->order;
         if ($order) {
+            try {
+                app(\App\Services\Wallet\WalletCheckoutService::class)->releaseHoldsForOrder($order);
+            } catch (\Throwable $e) {
+                report($e);
+            }
+
             $order->update(['payment_status' => \App\Models\Order::PAYMENT_UNPAID]);
 
             if ($order->status === \App\Models\Order::STATUS_PAYMENT_PROCESSING
