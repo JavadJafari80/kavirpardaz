@@ -7,13 +7,16 @@ use App\Models\ProductAttribute;
 use App\Models\ProductCategory;
 use App\Models\ProductPackage;
 use App\Services\ActivityLogger;
+use App\Services\Content\RahkaranPageContent;
 use App\Services\ProductCatalogService;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Component;
+use Livewire\WithFileUploads;
 use Livewire\WithPagination;
 
 class ProductList extends Component
 {
+    use WithFileUploads;
     use WithPagination;
 
     public $search = '';
@@ -35,6 +38,8 @@ class ProductList extends Component
     public ?int $editingId = null;
 
     public string $name = '';
+
+    public string $nameEn = '';
 
     public string $slug = '';
 
@@ -62,9 +67,25 @@ class ProductList extends Component
 
     public bool $isActive = true;
 
+    public string $publishStatus = Product::PUBLISH_PUBLISHED;
+
     public bool $isFeatured = false;
 
     public string $sortOrder = '0';
+
+    public string $ctaLabel = '';
+
+    public string $contactPhone = '';
+
+    public string $metaTitle = '';
+
+    public string $metaDescription = '';
+
+    public $heroUpload = null;
+
+    public bool $removeHero = false;
+
+    public ?string $existingHeroUrl = null;
 
     /** attribute_id => value */
     public array $attributeValues = [];
@@ -141,6 +162,7 @@ class ProductList extends Component
         if ($productId) {
             $product = Product::with(['images', 'attributeValues', 'packages'])->findOrFail($productId);
             $this->name = $product->name;
+            $this->nameEn = $product->name_en ?? '';
             $this->slug = $product->slug;
             $this->type = $product->type;
             $this->categoryId = $product->category_id;
@@ -154,8 +176,16 @@ class ProductList extends Component
             $this->menuTitle = $product->menu_title ?? '';
             $this->showInMenu = (bool) $product->show_in_menu;
             $this->isActive = (bool) $product->is_active;
+            $this->publishStatus = $product->publish_status ?: Product::PUBLISH_PUBLISHED;
             $this->isFeatured = (bool) $product->is_featured;
             $this->sortOrder = (string) $product->sort_order;
+            $this->ctaLabel = $product->cta_label ?? '';
+            $this->contactPhone = $product->contact_phone ?? '';
+            $this->metaTitle = $product->meta_title ?? '';
+            $this->metaDescription = $product->meta_description ?? '';
+            $this->existingHeroUrl = $product->heroImageUrl();
+            $this->removeHero = false;
+            $this->heroUpload = null;
 
             $this->attributeValues = [];
             foreach ($product->attributeValues as $av) {
@@ -180,6 +210,7 @@ class ProductList extends Component
             ])->toArray();
         } else {
             $this->name = '';
+            $this->nameEn = '';
             $this->slug = '';
             $this->type = Product::TYPE_MAIN;
             $this->categoryId = null;
@@ -193,8 +224,16 @@ class ProductList extends Component
             $this->menuTitle = '';
             $this->showInMenu = true;
             $this->isActive = true;
+            $this->publishStatus = Product::PUBLISH_PUBLISHED;
             $this->isFeatured = false;
             $this->sortOrder = '0';
+            $this->ctaLabel = '';
+            $this->contactPhone = '';
+            $this->metaTitle = '';
+            $this->metaDescription = '';
+            $this->existingHeroUrl = null;
+            $this->removeHero = false;
+            $this->heroUpload = null;
             $this->attributeValues = [];
             $this->packageSelected = [];
             $this->packageQuantities = [];
@@ -214,16 +253,33 @@ class ProductList extends Component
         $this->dispatch('body-class-toggle', class: 'admin-modal-open', add: false);
     }
 
+    public function updatedCalculatorType(string $value): void
+    {
+        if ($value === Product::CALCULATOR_INQUIRY) {
+            $this->priceType = Product::PRICE_INQUIRY;
+            $this->basePrice = 0;
+        }
+    }
+
     public function rules(): array
     {
         return [
             'name' => 'required|string|max:200',
+            'nameEn' => 'nullable|string|max:200',
             'slug' => 'required|string|max:200|regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/|unique:products,slug,'.($this->editingId ?? 'NULL').',id',
             'type' => 'required|in:'.implode(',', array_keys(Product::TYPES)),
-            'category_id' => 'nullable|exists:product_categories,id',
+            'categoryId' => 'nullable|exists:product_categories,id',
             'sku' => 'nullable|string|max:100|unique:products,sku,'.($this->editingId ?? 'NULL').',id',
-            'base_price' => 'nullable|numeric|min:0',
-            'sort_order' => 'nullable|integer|min:0',
+            'basePrice' => 'nullable|numeric|min:0',
+            'priceType' => 'required|in:'.implode(',', array_keys(Product::PRICE_TYPES)),
+            'calculatorType' => 'required|in:'.implode(',', array_keys(Product::CALCULATOR_TYPES)),
+            'publishStatus' => 'required|in:'.implode(',', array_keys(Product::PUBLISH_STATUSES)),
+            'ctaLabel' => 'nullable|string|max:120',
+            'contactPhone' => 'nullable|string|max:40',
+            'metaTitle' => 'nullable|string|max:200',
+            'metaDescription' => 'nullable|string|max:500',
+            'sortOrder' => 'nullable|integer|min:0',
+            'heroUpload' => 'nullable|image|max:4096',
         ];
     }
 
@@ -233,7 +289,7 @@ class ProductList extends Component
         'slug.regex' => 'نامک فقط می‌تواند شامل حروف کوچک انگلیسی، عدد و خط تیره باشد.',
         'slug.unique' => 'این نامک قبلاً برای یک محصول استفاده شده است.',
         'sku.unique' => 'کد کالا قبلاً ثبت شده است.',
-        'base_price.numeric' => 'قیمت پایه باید عدد باشد.',
+        'basePrice.numeric' => 'قیمت پایه باید عدد باشد.',
     ];
 
     public function updatedImageUpload(): void
@@ -283,9 +339,14 @@ class ProductList extends Component
         $this->imagesToDelete[] = $imageId;
     }
 
-    public function saveProduct(ProductCatalogService $catalog): void
+    public function saveProduct(ProductCatalogService $catalog, RahkaranPageContent $rahkaranContent): void
     {
         $this->validate();
+
+        if ($this->calculatorType === Product::CALCULATOR_INQUIRY) {
+            $this->priceType = Product::PRICE_INQUIRY;
+            $this->basePrice = 0;
+        }
 
         try {
             $images = [];
@@ -310,54 +371,53 @@ class ProductList extends Component
                 ];
             }
 
+            $payload = [
+                'category_id' => $this->categoryId,
+                'type' => $this->type,
+                'sku' => $this->sku ?: null,
+                'name' => $this->name,
+                'name_en' => $this->nameEn ?: null,
+                'slug' => $this->slug,
+                'short_description' => $this->shortDescription,
+                'description' => $this->description,
+                'specifications' => trim($this->specifications) === '' ? [] : json_decode($this->specifications, true) ?? [],
+                'base_price' => $this->basePrice,
+                'price_type' => $this->priceType,
+                'menu_title' => $this->menuTitle ?: null,
+                'show_in_menu' => $this->showInMenu,
+                'calculator_type' => $this->calculatorType,
+                'is_active' => $this->isActive,
+                'publish_status' => $this->publishStatus,
+                'is_featured' => $this->isFeatured,
+                'sort_order' => (int) $this->sortOrder,
+                'cta_label' => $this->ctaLabel ?: null,
+                'contact_phone' => $this->contactPhone ?: null,
+                'meta_title' => $this->metaTitle ?: null,
+                'meta_description' => $this->metaDescription ?: null,
+            ];
+
             if ($this->editingId) {
-                $product = $catalog->updateProduct(Product::findOrFail($this->editingId), [
-                    'category_id' => $this->categoryId,
-                    'type' => $this->type,
-                    'sku' => $this->sku ?: null,
-                    'name' => $this->name,
-                    'slug' => $this->slug,
-                    'short_description' => $this->shortDescription,
-                    'description' => $this->description,
-                    'specifications' => trim($this->specifications) === '' ? [] : json_decode($this->specifications, true) ?? [],
-                    'base_price' => $this->basePrice,
-                    'price_type' => $this->priceType,
-                    'menu_title' => $this->menuTitle ?: null,
-                    'show_in_menu' => $this->showInMenu,
-                    'calculator_type' => $this->calculatorType,
-                    'is_active' => $this->isActive,
-                    'is_featured' => $this->isFeatured,
-                    'sort_order' => (int) $this->sortOrder,
-                ], $this->attributeValues, $images);
+                $existing = Product::findOrFail($this->editingId);
+                $payload['hero_image'] = $this->resolveHeroPath($existing->hero_image);
+                $product = $catalog->updateProduct($existing, $payload, $this->attributeValues, $images);
 
                 ActivityLogger::log('update', 'ویرایش محصول: '.$this->name, 'catalog', $product);
                 session()->flash('success', 'محصول بروزرسانی شد.');
-                $catalog->syncPackages($product, $this->packageSelected);
             } else {
-                $product = $catalog->createProduct([
-                    'category_id' => $this->categoryId,
-                    'type' => $this->type,
-                    'sku' => $this->sku ?: null,
-                    'name' => $this->name,
-                    'slug' => $this->slug,
-                    'short_description' => $this->shortDescription,
-                    'description' => $this->description,
-                    'specifications' => trim($this->specifications) === '' ? [] : json_decode($this->specifications, true) ?? [],
-                    'base_price' => $this->basePrice,
-                    'price_type' => $this->priceType,
-                    'menu_title' => $this->menuTitle ?: null,
-                    'show_in_menu' => $this->showInMenu,
-                    'calculator_type' => $this->calculatorType,
-                    'is_active' => $this->isActive,
-                    'is_featured' => $this->isFeatured,
-                    'sort_order' => (int) $this->sortOrder,
-                ], $this->attributeValues, $images);
+                $payload['hero_image'] = $this->resolveHeroPath(null);
+                $product = $catalog->createProduct($payload, $this->attributeValues, $images);
 
                 ActivityLogger::log('create', 'ایجاد محصول: '.$this->name, 'catalog', $product);
                 session()->flash('success', 'محصول جدید ایجاد شد.');
             }
 
             $catalog->syncPackages($product, $this->packageSelected);
+
+            if (isset(Product::LANDING_ROUTES[$product->slug])) {
+                $rahkaranContent->flushCache(
+                    $product->slug === 'rahkaran-cloud' ? 'cloud' : 'on-premise'
+                );
+            }
 
             $this->closeForm();
             $this->loadProducts();
@@ -366,20 +426,50 @@ class ProductList extends Component
         }
     }
 
-    public function toggleProduct(ProductCatalogService $catalog, int $productId): void
+    private function resolveHeroPath(?string $current): ?string
+    {
+        if ($this->heroUpload) {
+            $path = $this->heroUpload->store('products/rahkaran', 'public');
+            if ($current && Storage::disk('public')->exists($current)) {
+                Storage::disk('public')->delete($current);
+            }
+
+            return $path;
+        }
+
+        if ($this->removeHero) {
+            if ($current && Storage::disk('public')->exists($current)) {
+                Storage::disk('public')->delete($current);
+            }
+
+            return null;
+        }
+
+        return $current;
+    }
+
+    public function toggleProduct(ProductCatalogService $catalog, RahkaranPageContent $rahkaranContent, int $productId): void
     {
         $product = Product::findOrFail($productId);
         $catalog->toggleProduct($product);
-        ActivityLogger::log('update', 'تغییر وضعیت محصول: '.$product->name.' -> '.($product->fresh()->is_active ? 'فعال' : 'غیرفعال'), 'catalog', $product);
+        $fresh = $product->fresh();
+        if (isset(Product::LANDING_ROUTES[$fresh->slug])) {
+            $rahkaranContent->flushCache($fresh->slug === 'rahkaran-cloud' ? 'cloud' : 'on-premise');
+        }
+        ActivityLogger::log('update', 'تغییر وضعیت محصول: '.$product->name.' -> '.($fresh->is_active ? 'فعال' : 'غیرفعال'), 'catalog', $product);
         session()->flash('success', 'وضعیت محصول تغییر کرد.');
         $this->loadProducts();
     }
 
-    public function deleteProduct(ProductCatalogService $catalog, int $productId): void
+    public function deleteProduct(ProductCatalogService $catalog, RahkaranPageContent $rahkaranContent, int $productId): void
     {
         $product = Product::findOrFail($productId);
         $name = $product->name;
+        $slug = $product->slug;
         $catalog->deleteProduct($product);
+        if (isset(Product::LANDING_ROUTES[$slug])) {
+            $rahkaranContent->flushCache($slug === 'rahkaran-cloud' ? 'cloud' : 'on-premise');
+        }
         ActivityLogger::log('delete', 'حذف محصول: '.$name, 'catalog');
         session()->flash('success', 'محصول حذف شد.');
         $this->loadProducts();
@@ -389,6 +479,8 @@ class ProductList extends Component
     {
         return view('livewire.admin.catalog.product-list', [
             'types' => Product::TYPES,
+            'priceTypes' => Product::PRICE_TYPES,
+            'publishStatuses' => Product::PUBLISH_STATUSES,
             'products' => $this->productsQuery()->paginate(15),
         ])->layout('admin.layouts.master');
     }

@@ -24,6 +24,8 @@ class PhoneRegister extends Component
 
     public int $resendIn = 0;
 
+    public ?string $devOtpHint = null;
+
     public function mount(): void
     {
         if (! SettingsHelper::get('allow_registration', true)) {
@@ -44,6 +46,7 @@ class PhoneRegister extends Component
         $this->otp = '';
         $this->step = 'otp';
         $this->resendIn = 60;
+        $this->devOtpHint = $otp->localDevCode();
         $this->resetErrorBag('otp');
     }
 
@@ -55,6 +58,7 @@ class PhoneRegister extends Component
 
         $otp->send(AuthOtpService::PURPOSE_REGISTER, $this->phone);
         $this->resendIn = 60;
+        $this->devOtpHint = $otp->localDevCode();
     }
 
     public function tick(): void

@@ -1,0 +1,89 @@
+/* Fallback brand utilities — Sepidar green palette */
+:root,
+.kpa-root,
+.kpa-page-home {
+    --brand-dark: #042530;
+    --brand-primary: #076E57;
+    --brand-gold: #93B029;
+    --brand-gold-light: #B2D235;
+    --brand-bg: #F7FBF9;
+    --brand-cream: #EDFAF3;
+    --brand-text: #13141C;
+    --brand-muted: #454C59;
+}
+
+.bg-brand-dark { background-color: #042530 !important; }
+.bg-brand-primary { background-color: #076E57 !important; }
+.bg-brand-gold { background-color: #93B029 !important; }
+.bg-brand-goldLight,
+.bg-brand-gold-light { background-color: #B2D235 !important; }
+.bg-brand-bg { background-color: #F7FBF9 !important; }
+.bg-brand-cream { background-color: #EDFAF3 !important; }
+.bg-brand-cream\/80 { background-color: rgb(237 250 243 / 0.8) !important; }
+.bg-brand-dark\/6 { background-color: rgb(4 37 48 / 0.06) !important; }
+.bg-brand-dark\/20 { background-color: rgb(4 37 48 / 0.2) !important; }
+.bg-brand-primary\/10 { background-color: rgb(7 110 87 / 0.1) !important; }
+.bg-brand-primary\/12 { background-color: rgb(7 110 87 / 0.12) !important; }
+.bg-brand-gold\/10 { background-color: rgb(147 176 41 / 0.1) !important; }
+.bg-brand-gold\/20 { background-color: rgb(147 176 41 / 0.2) !important; }
+.bg-brand-gold\/30 { background-color: rgb(147 176 41 / 0.3) !important; }
+.bg-brand-dark\/5 { background-color: rgb(4 37 48 / 0.05) !important; }
+.bg-brand-dark\/8 { background-color: rgb(4 37 48 / 0.08) !important; }
+.bg-brand-dark\/10 { background-color: rgb(4 37 48 / 0.1) !important; }
+.bg-white\/8 { background-color: rgb(255 255 255 / 0.08) !important; }
+.bg-white\/10 { background-color: rgb(255 255 255 / 0.1) !important; }
+
+.text-brand-dark { color: #042530 !important; }
+.text-brand-primary { color: #076E57 !important; }
+.text-brand-gold { color: #93B029 !important; }
+.text-brand-goldLight,
+.text-brand-gold-light { color: #B2D235 !important; }
+.text-brand-bg { color: #F7FBF9 !important; }
+.text-brand-cream { color: #EDFAF3 !important; }
+.text-brand-text { color: #13141C !important; }
+.text-brand-muted { color: #454C59 !important; }
+
+.border-brand-dark { border-color: #042530 !important; }
+.border-brand-primary { border-color: #076E57 !important; }
+.border-brand-gold { border-color: #93B029 !important; }
+.border-brand-dark\/5 { border-color: rgb(4 37 48 / 0.05) !important; }
+.border-brand-dark\/8 { border-color: rgb(4 37 48 / 0.08) !important; }
+.border-brand-dark\/10 { border-color: rgb(4 37 48 / 0.1) !important; }
+.border-brand-dark\/15 { border-color: rgb(4 37 48 / 0.15) !important; }
+.border-brand-gold\/30 { border-color: rgb(147 176 41 / 0.3) !important; }
+.border-brand-gold\/35 { border-color: rgb(147 176 41 / 0.35) !important; }
+.border-brand-gold\/40 { border-color: rgb(147 176 41 / 0.4) !important; }
+.border-brand-gold\/60 { border-color: rgb(147 176 41 / 0.6) !important; }
+.border-2.border-brand-gold\/60 { border-color: rgb(147 176 41 / 0.6) !important; }
+
+.hover\:bg-brand-dark:hover { background-color: #042530 !important; }
+.hover\:bg-brand-primary:hover { background-color: #076E57 !important; }
+.hover\:bg-brand-gold\/10:hover { background-color: rgb(147 176 41 / 0.1) !important; }
+.hover\:text-brand-gold:hover { color: #93B029 !important; }
+.hover\:text-brand-goldLight:hover,
+.hover\:text-brand-gold-light:hover { color: #B2D235 !important; }
+.hover\:text-brand-primary:hover { color: #076E57 !important; }
+.hover\:text-brand-dark:hover { color: #042530 !important; }
+.hover\:border-brand-dark:hover { border-color: #042530 !important; }
+.hover\:border-brand-primary:hover { border-color: #076E57 !important; }
+.hover\:border-brand-primary\/40:hover { border-color: rgb(7 110 87 / 0.4) !important; }
+
+.from-white { --tw-gradient-from: #fff; }
+.via-brand-bg { --tw-gradient-via: #F7FBF9; }
+.to-brand-bg { --tw-gradient-to: #F7FBF9; }
+
+.shadow-soft { box-shadow: 0 8px 30px -6px rgba(4, 37, 48, 0.08) !important; }
+.shadow-shop { box-shadow: 0 14px 34px -10px rgba(4, 37, 48, 0.12) !important; }
+.shadow-gold { box-shadow: 0 10px 25px -8px rgba(147, 176, 41, 0.35) !important; }
+
+/* Hero blobs — Sepidar green tones */
+.kpa-page-home .kab-blob-green,
+.kpa-page-home [data-blob="green"] {
+    fill: #076E57;
+    fill-opacity: 0.10;
+}
+.kpa-page-home .kab-blob-gold,
+.kpa-page-home [data-blob="gold"] {
+    fill: #93B029;
+    fill-opacity: 0.16;
+}

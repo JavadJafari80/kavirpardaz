@@ -7,6 +7,7 @@
     <meta charset="UTF-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
 
     @if(SettingsHelper::get('favicon') && \Illuminate\Support\Facades\Storage::disk('public')->exists(SettingsHelper::get('favicon')))
         <link rel="icon" type="image/x-icon" href="{{ \Illuminate\Support\Facades\Storage::url(SettingsHelper::get('favicon')) }}">
@@ -19,15 +20,15 @@
     {{-- استایل صفحات داخلی قدیمی (فرم‌ها، سوییچ‌ها، ماتریس دسترسی) — قبل از Design System تا بازنویسی شود --}}
     <link rel="stylesheet" href="{{ asset('admin/style.css') }}">
 
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @vite(['resources/css/app.css', 'resources/css/public/sgkara.css', 'resources/js/app.js'])
     <title>@yield('title', SettingsHelper::get('site_title', 'پنل مدیریت'))</title>
     @stack('styles')
     <livewire:styles />
 
     <style>
-        /* فونت پایه پنل — همیشه Vazirmatn */
+        /* فونت پایه پنل — همیشه SG Kara */
         body, .dashboard-content-box {
-            font-family: 'Vazirmatn', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            font-family: 'SG Kara', sgkara, Tahoma, ui-sans-serif, system-ui, sans-serif;
         }
         .dashboard-content-box { direction: rtl; text-align: right; }
         .dashboard-content-box input,

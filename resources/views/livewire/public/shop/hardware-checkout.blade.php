@@ -1,6 +1,13 @@
 @include('livewire.public.shop.partials.shop-assets')
 
-<div class="kpa-container kps-page">
+<div class="kpa-page">
+    <x-public.ui.page-hero
+        eyebrow="تسویه حساب"
+        title="ثبت سفارش سخت‌افزار"
+        lead="اطلاعات خریدار و ارسال را وارد کنید؛ مبلغ نهایی پس از اعمال ارسال و کوپن محاسبه می‌شود."
+    />
+
+    <div class="kpa-container kps-page">
     <nav class="kpa-breadcrumb" aria-label="مسیر صفحه">
         <a href="{{ route('home') }}">خانه</a>
         <span class="sep">/</span>
@@ -12,12 +19,6 @@
     </nav>
 
     @include('livewire.public.shop.partials.shop-toolbar', ['current' => 'cart'])
-
-    <section class="kpa-hero" style="margin-bottom:1.5rem;padding:2.25rem 1.5rem">
-        <span class="kpa-hero-badge"><i class="fas fa-file-invoice-dollar"></i> تسویه حساب</span>
-        <h1>ثبت سفارش سخت‌افزار</h1>
-        <p>اطلاعات خریدار و ارسال را وارد کنید؛ مبلغ نهایی پس از اعمال ارسال و کوپن محاسبه می‌شود.</p>
-    </section>
 
     @if (session('success'))
         <div class="kps-flash ok">{{ session('success') }}</div>
@@ -97,5 +98,6 @@
                 بازگشت به سبد
             </a>
         </aside>
+    </div>
     </div>
 </div>

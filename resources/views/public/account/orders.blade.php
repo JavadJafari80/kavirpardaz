@@ -3,18 +3,18 @@
 @section('title_suffix', ' - سفارش‌های من')
 
 @section('content')
-    <div class="kpa-container kpa-section">
-        <nav class="kpa-breadcrumb" aria-label="مسیر صفحه">
-            <a href="{{ route('home') }}">صفحه اصلی</a>
-            <span class="sep">/</span>
-            <span class="current">سفارش‌های من</span>
-        </nav>
+    <div class="kpa-page">
+        <x-public.ui.page-hero
+            eyebrow="سفارش‌های من"
+            title="سفارش‌های من"
+            lead="وضعیت سفارش‌ها، پرداخت‌ها و رسیدها را در یک نگاه ببینید."
+        />
 
-        <section class="kpa-hero">
-            <span class="kpa-hero-badge"><i class="fas fa-box-archive"></i> سفارش‌های من</span>
-            <h1>سفارش‌های من</h1>
-            <p>وضعیت سفارش‌ها، پرداخت‌ها و رسیدها را در یک نگاه ببینید.</p>
-        </section>
+        <div class="kpa-page-wrap pb-16">
+            <x-public.ui.breadcrumb :items="[
+                ['label' => 'صفحه اصلی', 'url' => route('home')],
+                ['label' => 'سفارش‌های من'],
+            ]" />
 
         <div class="kpa-ao" dir="rtl">
             <style>
@@ -23,7 +23,7 @@
                     display: flex;
                     flex-direction: column;
                     gap: 1rem;
-                    font-family: var(--kpa-font, 'Vazirmatn', sans-serif);
+                    font-family: var(--kpa-font, 'SG Kara', sans-serif);
                 }
 
                 .kpa-ao-card {
@@ -43,14 +43,14 @@
 
                 .kpa-ao-title {
                     font-weight: 800;
-                    color: var(--kpa-green-dark, #123D32);
+                    color: var(--kpa-green-dark, #042530);
                     display: flex;
                     align-items: center;
                     gap: 0.5rem;
                 }
 
                 .kpa-ao-title small {
-                    color: var(--kpa-muted, #758078);
+                    color: var(--kpa-muted, #454C59);
                     font-weight: 500;
                 }
 
@@ -62,13 +62,13 @@
                     white-space: nowrap;
                 }
 
-                .kpa-ao-badge--paid { background: var(--kpa-green-soft, #EDF4F0); color: var(--kpa-green-dark, #123D32); }
+                .kpa-ao-badge--paid { background: var(--kpa-green-soft, #EDF4F0); color: var(--kpa-green-dark, #042530); }
                 .kpa-ao-badge--failed { background: #FDF1F0; color: var(--kpa-danger, #B3261E); }
                 .kpa-ao-badge--unpaid { background: var(--kpa-gold-soft, #FBF4E3); color: var(--kpa-gold-deep, #8A6B2E); }
 
                 .kpa-ao-meta {
                     font-size: 0.8rem;
-                    color: var(--kpa-muted, #758078);
+                    color: var(--kpa-muted, #454C59);
                     margin-top: 0.6rem;
                     display: flex;
                     flex-wrap: wrap;
@@ -76,7 +76,7 @@
                 }
 
                 .kpa-ao-meta strong {
-                    color: var(--kpa-text, #202923);
+                    color: var(--kpa-text, #13141C);
                     direction: ltr;
                 }
 
@@ -97,19 +97,19 @@
                     padding: 0.5rem 1rem;
                     text-decoration: none;
                     border: 1px solid var(--kpa-border-strong, #D3DACF);
-                    color: var(--kpa-text, #202923);
+                    color: var(--kpa-text, #13141C);
                     background: #fff;
                 }
 
                 .kpa-ao-btn--pay {
-                    background: var(--kpa-gold, #C8A24A);
-                    border-color: var(--kpa-gold, #C8A24A);
+                    background: var(--kpa-gold, #93B029);
+                    border-color: var(--kpa-gold, #93B029);
                     color: #fff;
                 }
 
                 .kpa-ao-btn--pay:hover { background: var(--kpa-gold-deep, #8A6B2E); color: #fff; }
 
-                .kpa-ao-btn:hover { border-color: var(--kpa-green, #1D5948); color: var(--kpa-green-dark, #123D32); }
+                .kpa-ao-btn:hover { border-color: var(--kpa-green, #076E57); color: var(--kpa-green-dark, #042530); }
 
                 .kpa-ao-items {
                     margin-top: 0.8rem;
@@ -122,11 +122,11 @@
                     justify-content: space-between;
                     gap: 0.6rem;
                     font-size: 0.8rem;
-                    color: var(--kpa-muted, #758078);
+                    color: var(--kpa-muted, #454C59);
                     padding: 0.25rem 0;
                 }
 
-                .kpa-ao-item strong { color: var(--kpa-text, #202923); direction: ltr; }
+                .kpa-ao-item strong { color: var(--kpa-text, #13141C); direction: ltr; }
                 .kpa-ao-item strong small { direction: rtl; display: inline-block; }
 
                 .kpa-ao-tx {
@@ -139,7 +139,7 @@
                 .kpa-ao-tx-title {
                     font-size: 0.72rem;
                     font-weight: 700;
-                    color: var(--kpa-green-dark, #123D32);
+                    color: var(--kpa-green-dark, #042530);
                     margin-bottom: 0.4rem;
                 }
 
@@ -148,11 +148,11 @@
                     justify-content: space-between;
                     gap: 0.6rem;
                     font-size: 0.72rem;
-                    color: var(--kpa-muted, #758078);
+                    color: var(--kpa-muted, #454C59);
                     padding: 0.15rem 0;
                 }
 
-                .kpa-ao-tx-row strong { color: var(--kpa-text, #202923); direction: ltr; font-weight: 600; }
+                .kpa-ao-tx-row strong { color: var(--kpa-text, #13141C); direction: ltr; font-weight: 600; }
 
                 .kpa-ao-empty {
                     text-align: center;
@@ -160,19 +160,21 @@
                     background: #fff;
                     border: 1px dashed var(--kpa-border-strong, #D3DACF);
                     border-radius: 1rem;
-                    color: var(--kpa-muted, #758078);
+                    color: var(--kpa-muted, #454C59);
                 }
 
                 .kpa-ao-empty a {
                     display: inline-block;
                     margin-top: 0.8rem;
-                    background: var(--kpa-green, #1D5948);
+                    background: var(--kpa-green, #076E57);
                     color: #fff;
                     padding: 0.6rem 1.4rem;
                     border-radius: 0.6rem;
                     text-decoration: none;
                     font-weight: 700;
                 }
+
+                .kpa-ao-empty a:hover { background: var(--kpa-green-dark, #042530); }
             </style>
 
             @if ($orders->isEmpty())
@@ -185,7 +187,7 @@
                     <div class="kpa-ao-card" wire:key="order-{{ $order->id }}">
                         <div class="kpa-ao-head">
                             <div class="kpa-ao-title">
-                                <i class="fas fa-file-invoice" style="color: var(--kpa-gold, #C8A24A);"></i>
+                                <i class="fas fa-file-invoice" style="color: var(--kpa-gold, #93B029);"></i>
                                 سفارش {{ $order->order_number }}
                                 <small dir="ltr">{{ $order->created_at?->format('Y-m-d') }}</small>
                             </div>
@@ -243,6 +245,7 @@
 
                 <div>{{ $orders->links() }}</div>
             @endif
+        </div>
         </div>
     </div>
 @endsection

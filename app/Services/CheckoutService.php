@@ -209,8 +209,11 @@ class CheckoutService
 
     /**
      * Immutable snapshot of the selection and every unit price at order time.
+     *
+     * @param  array<string, mixed>  $calculation
+     * @return array<string, mixed>
      */
-    private function buildSnapshot(PricingPlan $plan, ?PricingPeriod $period, array $calculation): array
+    public function buildSnapshot(PricingPlan $plan, ?PricingPeriod $period, array $calculation): array
     {
         return [
             'product_name' => $plan->product?->name,

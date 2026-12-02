@@ -3,15 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <title>{{ $isPaid ? 'رسید پرداخت' : 'پیش‌فاکتور' }} — سفارش {{ $order->order_number }}</title>
-    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=SG Kara:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         @page { size: A4; margin: 12mm; }
 
         * { box-sizing: border-box; }
 
         body {
-            font-family: 'Vazirmatn', sans-serif;
-            color: #202923;
+            font-family: 'SG Kara', sans-serif;
+            color: #13141C;
             background: #f5f6f4;
             margin: 0;
             padding: 1rem;
@@ -31,7 +31,7 @@
             justify-content: space-between;
             align-items: flex-start;
             gap: 1rem;
-            border-bottom: 2px solid #123D32;
+            border-bottom: 2px solid #042530;
             padding-bottom: 1rem;
             margin-bottom: 1.2rem;
         }
@@ -39,7 +39,7 @@
         .kp-brand h1 {
             font-size: 1.15rem;
             font-weight: 800;
-            color: #123D32;
+            color: #042530;
             margin: 0 0 0.3rem;
         }
 
@@ -56,7 +56,7 @@
         .kp-doc-type h2 {
             font-size: 1rem;
             font-weight: 800;
-            color: #C8A24A;
+            color: #93B029;
             margin: 0 0 0.3rem;
         }
 
@@ -68,7 +68,7 @@
             padding: 0.25rem 0.8rem;
         }
 
-        .kp-state--paid { background: #EDF4F0; color: #123D32; }
+        .kp-state--paid { background: #EDF4F0; color: #042530; }
         .kp-state--pending { background: #FBF4E3; color: #8A6B2E; }
 
         .kp-meta {
@@ -88,7 +88,7 @@
             color: #758078;
         }
 
-        .kp-meta strong { color: #202923; direction: ltr; }
+        .kp-meta strong { color: #13141C; direction: ltr; }
         .kp-meta strong.rtl { direction: rtl; }
 
         .kp-table {
@@ -99,7 +99,7 @@
         }
 
         .kp-table th {
-            background: #123D32;
+            background: #042530;
             color: #fff;
             font-weight: 700;
             padding: 0.5rem;
@@ -127,18 +127,18 @@
         }
 
         .kp-totals div.kp-grand {
-            border-top: 1px solid #123D32;
+            border-top: 1px solid #042530;
             margin-top: 0.4rem;
             padding-top: 0.6rem;
             font-weight: 800;
             font-size: 0.95rem;
-            color: #123D32;
+            color: #042530;
         }
 
         .kp-track {
             margin-top: 1.2rem;
             background: #FBF4E3;
-            border: 1px solid #E2C778;
+            border: 1px solid #B2D235;
             border-radius: 8px;
             padding: 0.7rem 1rem;
             font-size: 0.75rem;
@@ -165,7 +165,7 @@
         }
 
         .kp-print button {
-            background: #1D5948;
+            background: #076E57;
             color: #fff;
             border: 0;
             border-radius: 8px;

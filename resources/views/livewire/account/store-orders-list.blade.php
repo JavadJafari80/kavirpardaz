@@ -7,8 +7,8 @@
 
 <div class="acc-card">
     @if($orders->isEmpty())
-        <div style="padding:28px 18px;text-align:center;color:#758078">
-            <div style="font-size:1.5rem;margin-bottom:.65rem;color:#C8A24A"><i class="fas fa-receipt"></i></div>
+        <div style="padding:28px 18px;text-align:center;color:#454C59">
+            <div style="font-size:1.5rem;margin-bottom:.65rem;color:#93B029"><i class="fas fa-receipt"></i></div>
             سفارشی ثبت نشده.
             <div style="margin-top:12px">
                 <a href="{{ route('shop.index') }}" class="acc-btn acc-btn--primary">مشاهده سخت‌افزار</a>

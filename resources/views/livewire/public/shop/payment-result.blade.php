@@ -4,7 +4,14 @@
     $paid = $order->payment_status === \App\Models\Store\StoreOrder::PAYMENT_PAID;
 @endphp
 
-<div class="kpa-container kps-page">
+<div class="kpa-page">
+    <x-public.ui.page-hero
+        eyebrow="نتیجه سفارش"
+        :title="'سفارش '.$order->order_number"
+        :lead="$paid ? 'پرداخت با موفقیت انجام شد.' : 'در انتظار تکمیل پرداخت یا تأیید سفارش.'"
+    />
+
+    <div class="kpa-container kps-page">
     <nav class="kpa-breadcrumb" aria-label="مسیر صفحه">
         <a href="{{ route('home') }}">خانه</a>
         <span class="sep">/</span>
@@ -20,14 +27,14 @@
     @endforeach
 
     <div class="kps-panel" style="max-width:42rem;margin-inline:auto;text-align:center">
-        <div style="width:4rem;height:4rem;border-radius:9999px;display:grid;place-items:center;margin:0 auto 1rem;background:{{ $paid ? 'var(--kpa-green-soft)' : 'var(--kpa-gold-soft)' }};color:{{ $paid ? 'var(--kpa-green)' : 'var(--kpa-gold-deep)' }};font-size:1.5rem">
+        <div style="width:4rem;height:4rem;border-radius:9999px;display:grid;place-items:center;margin:0 auto 1rem;background:{{ $paid ? 'var(--kps-primary-soft)' : 'var(--kps-gold-soft)' }};color:{{ $paid ? 'var(--kps-primary)' : 'var(--kps-gold-deep)' }};font-size:1.5rem">
             <i class="fas {{ $paid ? 'fa-check' : 'fa-clock' }}"></i>
         </div>
-        <h1 style="font-size:1.45rem;font-weight:800;margin:0 0 .75rem">نتیجه سفارش {{ $order->order_number }}</h1>
-        <p style="color:var(--kpa-muted);margin:0 0 1.25rem;line-height:1.8">
-            وضعیت سفارش: <strong style="color:var(--kpa-text)">{{ $order->status }}</strong><br>
-            وضعیت پرداخت: <strong style="color:var(--kpa-text)">{{ $order->payment_status }}</strong><br>
-            مبلغ: <strong style="color:var(--kpa-green)">{{ number_format((float) $order->total_amount) }} تومان</strong>
+        <h2 style="font-size:1.45rem;font-weight:800;margin:0 0 .75rem">جزئیات وضعیت</h2>
+        <p style="color:var(--kps-muted);margin:0 0 1.25rem;line-height:1.8">
+            وضعیت سفارش: <strong style="color:var(--kps-text)">{{ $order->status }}</strong><br>
+            وضعیت پرداخت: <strong style="color:var(--kps-text)">{{ $order->payment_status }}</strong><br>
+            مبلغ: <strong style="color:var(--kps-primary)">{{ number_format((float) $order->total_amount) }} تومان</strong>
         </p>
 
         <div style="display:flex;gap:.65rem;justify-content:center;flex-wrap:wrap">
@@ -41,5 +48,6 @@
             @endauth
             <a class="kpa-btn kpa-btn--ghost" href="{{ route('shop.index') }}">بازگشت به سخت‌افزار</a>
         </div>
+    </div>
     </div>
 </div>

@@ -19,6 +19,10 @@ class ProductController extends Controller
             ->with(['images', 'category', 'currentPrice'])
             ->firstOrFail();
 
+        if ($product->isInquiryOnly() || isset(Product::LANDING_ROUTES[$product->slug])) {
+            return redirect()->to($product->publicUrl());
+        }
+
         $plans = $product->pricingPlans()
             ->where('is_active', true)
             ->orderBy('is_featured', 'desc')
@@ -49,8 +53,14 @@ class ProductController extends Controller
     {
         $product = Product::active()->where('slug', $slug)->first();
 
-        if ($product && $product->activePricingPlan) {
-            return redirect()->to(route('products.price', ['slug' => $product->slug]), 301);
+        if ($product) {
+            if ($product->isInquiryOnly() || isset(Product::LANDING_ROUTES[$product->slug])) {
+                return redirect()->to($product->publicUrl(), 301);
+            }
+
+            if ($product->activePricingPlan) {
+                return redirect()->to(route('products.price', ['slug' => $product->slug]), 301);
+            }
         }
 
         return $this->redirectToHome();

@@ -23,6 +23,8 @@ class PhoneLogin extends Component
 
     public int $resendIn = 0;
 
+    public ?string $devOtpHint = null;
+
     public function sendCode(AuthOtpService $otp)
     {
         $this->validate([
@@ -36,6 +38,7 @@ class PhoneLogin extends Component
         $this->otp = '';
         $this->step = 'otp';
         $this->resendIn = 60;
+        $this->devOtpHint = $otp->localDevCode();
         $this->resetErrorBag('otp');
     }
 
@@ -47,6 +50,7 @@ class PhoneLogin extends Component
 
         $otp->send(AuthOtpService::PURPOSE_LOGIN, $this->phone);
         $this->resendIn = 60;
+        $this->devOtpHint = $otp->localDevCode();
         $this->dispatch('otp-resent');
     }
 

@@ -112,4 +112,20 @@ return [
 
     'password_timeout' => env('AUTH_PASSWORD_TIMEOUT', 10800),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Phone OTP (local development)
+    |--------------------------------------------------------------------------
+    |
+    | On local, SMS delivery is often unavailable. When bypass is enabled,
+    | codes are still issued (fixed local code) without requiring a real SMS.
+    | Never enable bypass outside local/testing.
+    |
+    */
+
+    'otp' => [
+        'bypass_sms' => filter_var(env('AUTH_OTP_BYPASS_SMS', true), FILTER_VALIDATE_BOOLEAN),
+        'local_code' => env('AUTH_OTP_LOCAL_CODE', '123456'),
+    ],
+
 ];

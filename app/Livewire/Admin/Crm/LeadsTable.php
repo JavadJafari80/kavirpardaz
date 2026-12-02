@@ -25,36 +25,52 @@ class LeadsTable extends PowerGridComponent
         'status' => '',
         'priority' => '',
         'assigned' => '',
+        'product' => '',
     ];
 
     public function datasource()
     {
         return Lead::query()
             ->with(['assignedUser', 'product'])
-            ->when($this->filters['search'], function ($query) {
+            ->when($this->filters['search'] ?? null, function ($query) {
                 $search = $this->filters['search'];
                 $query->where(function ($q) use ($search) {
                     $q->where('full_name', 'like', "%{$search}%")
                         ->orWhere('company_name', 'like', "%{$search}%")
                         ->orWhere('mobile', 'like', "%{$search}%")
-                        ->orWhere('email', 'like', "%{$search}%");
+                        ->orWhere('email', 'like', "%{$search}%")
+                        ->orWhere('interested_service', 'like', "%{$search}%")
+                        ->orWhere('internal_notes', 'like', "%{$search}%");
                 });
             })
-            ->when($this->filters['source'], fn ($q) => $q->where('source', $this->filters['source']))
-            ->when($this->filters['status'], fn ($q) => $q->where('status', $this->filters['status']))
-            ->when($this->filters['priority'], fn ($q) => $q->where('priority', $this->filters['priority']))
-            ->when($this->filters['assigned'], fn ($q) => $q->where('assigned_user_id', $this->filters['assigned']));
+            ->when($this->filters['source'] ?? null, fn ($q) => $q->where('source', $this->filters['source']))
+            ->when($this->filters['status'] ?? null, fn ($q) => $q->where('status', $this->filters['status']))
+            ->when($this->filters['priority'] ?? null, fn ($q) => $q->where('priority', $this->filters['priority']))
+            ->when($this->filters['assigned'] ?? null, fn ($q) => $q->where('assigned_user_id', $this->filters['assigned']))
+            ->when($this->filters['product'] ?? null, fn ($q) => $q->where('product_id', $this->filters['product']));
     }
 
     public function fields(): PowerGridFields
     {
         return PowerGrid::fields()
             ->add('id')
-            ->add('full_name')
+            ->add('full_name', function ($lead) {
+                $company = $lead->company_name ? ' · '.$lead->company_name : '';
+
+                return e($lead->full_name).e($company);
+            })
             ->add('company_name')
             ->add('mobile')
             ->add('product_name', function ($lead) {
-                return $lead->product?->name ?? '—';
+                $name = $lead->product?->name;
+                if ($name) {
+                    return e($name);
+                }
+
+                return e($lead->interested_service ?: '—');
+            })
+            ->add('created_label', function ($lead) {
+                return FormatHelper::faDateTime($lead->created_at);
             })
             ->add('source_label', function ($lead) {
                 return $lead->getSourceLabel();
@@ -96,10 +112,11 @@ class LeadsTable extends PowerGridComponent
             Column::make('ID', 'id')->sortable(),
             Column::make('نام و شرکت', 'full_name'),
             Column::make('موبایل', 'mobile'),
-            Column::make('محصول', 'product_name'),
+            Column::make('محصول / علاقه', 'product_name'),
             Column::make('منبع', 'source_label'),
-            Column::make('وضعیت', 'status_label'),
+            Column::make('وضعیت پیگیری', 'status_label'),
             Column::make('اولویت', 'priority_label'),
+            Column::make('تاریخ ثبت', 'created_label'),
             Column::make('تاریخ پیگیری', 'follow_up_label'),
             Column::make('نماینده', 'assigned_name'),
             Column::action('عملیات'),

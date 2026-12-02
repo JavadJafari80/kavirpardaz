@@ -7,8 +7,8 @@
 
 <div class="acc-card">
     @if($items->isEmpty())
-        <div style="padding:28px 18px;text-align:center;color:#758078">
-            <div style="font-size:1.5rem;margin-bottom:.65rem;color:#C8A24A"><i class="far fa-heart"></i></div>
+        <div style="padding:28px 18px;text-align:center;color:#454C59">
+            <div style="font-size:1.5rem;margin-bottom:.65rem;color:#93B029"><i class="far fa-heart"></i></div>
             لیست علاقه‌مندی خالی است.
             <div style="margin-top:12px">
                 <a href="{{ route('shop.index') }}" class="acc-btn acc-btn--primary">مشاهده سخت‌افزار</a>
@@ -23,7 +23,7 @@
                     @endif
                     <div style="flex:1;min-width:0">
                         <a href="{{ route('shop.product', $item->product->slug) }}" class="acc-link">{{ $item->product->name }}</a>
-                        <div style="font-size:12px;color:#758078">{{ $item->product->brand?->name }}</div>
+                        <div style="font-size:12px;color:#454C59">{{ $item->product->brand?->name }}</div>
                     </div>
                     <div style="font-weight:700;white-space:nowrap">{{ number_format((float)$item->product->effectiveUnitPrice()) }}</div>
                     <button type="button" class="acc-btn acc-btn--ghost" wire:click="remove({{ $item->product_id }})">حذف</button>

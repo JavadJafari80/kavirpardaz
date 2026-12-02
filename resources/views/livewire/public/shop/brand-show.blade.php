@@ -1,6 +1,13 @@
 @include('livewire.public.shop.partials.shop-assets')
 
-<div class="kpa-container kps-page">
+<div class="kpa-page">
+    <x-public.ui.page-hero
+        eyebrow="برند"
+        :title="$brand->name"
+        :lead="$brand->description"
+    />
+
+    <div class="kpa-container kps-page">
     <nav class="kpa-breadcrumb" aria-label="مسیر صفحه">
         <a href="{{ route('home') }}">خانه</a>
         <span class="sep">/</span>
@@ -10,14 +17,6 @@
     </nav>
 
     @include('livewire.public.shop.partials.shop-toolbar', ['current' => 'shop'])
-
-    <section class="kpa-hero" style="margin-bottom:1.5rem;padding:2.25rem 1.5rem">
-        <span class="kpa-hero-badge"><i class="fas fa-trademark"></i> برند</span>
-        <h1>{{ $brand->name }}</h1>
-        @if ($brand->description)
-            <p>{{ $brand->description }}</p>
-        @endif
-    </section>
 
     <div class="kps-results-head">
         <h2>محصولات {{ $brand->name }}</h2>
@@ -47,4 +46,5 @@
         </div>
         <div class="mt-6">{{ $products->links('vendor.pagination.kpa') }}</div>
     @endif
+    </div>
 </div>

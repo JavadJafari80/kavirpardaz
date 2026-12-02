@@ -13,15 +13,10 @@
     <link rel="icon" type="image/x-icon"
           href="{{ SettingsHelper::getLogoUrl('favicon', 'img/logo/logo11.png') }}">
 
-    <!-- Vazirmatn Persian font -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap&subset=arabic" rel="stylesheet">
-
     <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
 
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @vite(['resources/css/app.css', 'resources/css/public/sgkara.css', 'resources/js/app.js'])
     @stack('styles')
     <livewire:styles />
 </head>
@@ -256,8 +251,8 @@
         height: 3rem;
         margin-bottom: 1rem;
         border-radius: 999px;
-        background: #123D32;
-        color: #F6E7B8;
+        background: #042530;
+        color: #B2D235;
         font-size: 1.05rem;
     }
 
@@ -271,7 +266,7 @@
     .kpa-auth-head--minimal h1 {
         font-size: 1.45rem;
         letter-spacing: -0.02em;
-        color: #123D32;
+        color: #042530;
     }
 
     .kpa-auth-head p {
@@ -288,7 +283,7 @@
     }
 
     .kpa-auth-phone {
-        color: #123D32;
+        color: #042530;
         font-weight: 800;
         letter-spacing: 0.02em;
     }

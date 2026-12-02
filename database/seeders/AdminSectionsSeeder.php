@@ -82,6 +82,7 @@ class AdminSectionsSeeder extends Seeder
                 'group' => 'کاتالوگ',
                 'subsections' => [
                     ['name' => 'محصولات', 'link' => '/admin/catalog/products', 'icon' => 'fas fa-box-open'],
+                    ['name' => 'محتوای راهکاران', 'link' => '/admin/catalog/rahkaran-pages', 'icon' => 'fas fa-building-columns'],
                     ['name' => 'دسته‌بندی‌ها', 'link' => '/admin/catalog/categories', 'icon' => 'fas fa-sitemap'],
                     ['name' => 'ویژگی‌ها', 'link' => '/admin/catalog/attributes', 'icon' => 'fas fa-tags'],
                     ['name' => 'بسته‌ها', 'link' => '/admin/catalog/packages', 'icon' => 'fas fa-layer-group'],
@@ -125,6 +126,16 @@ class AdminSectionsSeeder extends Seeder
                     ['name' => 'تنظیمات', 'link' => '/admin/consultation/settings', 'icon' => 'fas fa-gear'],
                 ],
             ],
+            'مقالات و اخبار' => [
+                'icon' => 'fas fa-newspaper',
+                'group' => 'کاتالوگ',
+                'subsections' => [
+                    ['name' => 'همه مقالات', 'link' => '/admin/articles', 'icon' => 'fas fa-list'],
+                    ['name' => 'افزودن مقاله جدید', 'link' => '/admin/articles/create', 'icon' => 'fas fa-pen-to-square'],
+                    ['name' => 'دسته‌بندی‌ها', 'link' => '/admin/articles/categories', 'icon' => 'fas fa-folder'],
+                    ['name' => 'برچسب‌ها', 'link' => '/admin/articles/tags', 'icon' => 'fas fa-tags'],
+                ],
+            ],
             'کاربران' => [
                 'icon' => 'fas fa-user-shield',
                 'group' => 'سیستم',
@@ -139,6 +150,7 @@ class AdminSectionsSeeder extends Seeder
                 'group' => 'سیستم',
                 'subsections' => [
                     ['name' => 'منوها', 'link' => '/admin/menus', 'icon' => 'fas fa-list-ul'],
+                    ['name' => 'صفحه درباره ما', 'link' => '/admin/about-page', 'icon' => 'fas fa-building'],
                     ['name' => 'برندینگ', 'link' => '/admin/settings?tab=branding', 'icon' => 'fas fa-copyright'],
                     ['name' => 'اطلاعات تماس', 'link' => '/admin/settings?tab=contact', 'icon' => 'fas fa-address-book'],
                     ['name' => 'تنظیمات سایت', 'link' => '/admin/settings', 'icon' => 'fas fa-cog'],

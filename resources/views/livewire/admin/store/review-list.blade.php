@@ -54,7 +54,7 @@
                                 <tr>
                                     <td style="font-weight:600;">{{ $r->product?->name }}</td>
                                     <td>
-                                        <span style="color:#C8A24A">
+                                        <span style="color:#93B029">
                                             @for ($i = 1; $i <= 5; $i++)
                                                 <i class="{{ $i <= $r->rating ? 'fas' : 'far' }} fa-star" style="font-size:.7rem"></i>
                                             @endfor

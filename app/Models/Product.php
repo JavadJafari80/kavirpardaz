@@ -51,6 +51,12 @@ class Product extends Model
 
     public const PRICE_INQUIRY = 'inquiry';
 
+    public const PRICE_TYPES = [
+        self::PRICE_FIXED => 'قیمت ثابت',
+        self::PRICE_FROM => 'شروع از',
+        self::PRICE_INQUIRY => 'فقط استعلام / مشاوره',
+    ];
+
     public const FULFILLMENT_COMPANY = 'company_stock';
 
     public const FULFILLMENT_SUPPLIER = 'supplier';
@@ -61,16 +67,30 @@ class Product extends Model
 
     public const PUBLISH_PUBLISHED = 'published';
 
+    public const PUBLISH_STATUSES = [
+        self::PUBLISH_DRAFT => 'پیش‌نویس',
+        self::PUBLISH_PUBLISHED => 'منتشرشده',
+    ];
+
     public const CALCULATOR_MODULE = 'module';
 
     public const CALCULATOR_DASHT = 'dasht';
 
     public const CALCULATOR_CLOUD = 'cloud';
 
+    /** صفحات معرفی بدون ماشین‌حساب قیمت (مثل راهکاران) */
+    public const CALCULATOR_INQUIRY = 'inquiry';
+
     public const CALCULATOR_TYPES = [
         self::CALCULATOR_MODULE => 'ماشین‌حساب ماژولی (سپیدار)',
         self::CALCULATOR_DASHT => 'ماشین‌حساب دشت',
         self::CALCULATOR_CLOUD => 'ماشین‌حساب اشتراکی (سپیدار ابری)',
+        self::CALCULATOR_INQUIRY => 'صفحه معرفی / درخواست مشاوره (بدون قیمت‌گذاری آنلاین)',
+    ];
+
+    public const LANDING_ROUTES = [
+        'rahkaran-cloud' => 'products.rahkaran.cloud',
+        'rahkaran-on-premise' => 'products.rahkaran.on-premise',
     ];
 
     protected $fillable = [
@@ -78,6 +98,7 @@ class Product extends Model
         'type',
         'sku',
         'name',
+        'name_en',
         'menu_title',
         'show_in_menu',
         'slug',
@@ -88,10 +109,14 @@ class Product extends Model
         'price_type',
         'calculator_type',
         'is_active',
+        'publish_status',
         'is_featured',
         'sort_order',
         'meta_title',
         'meta_description',
+        'cta_label',
+        'contact_phone',
+        'hero_image',
     ];
 
     protected $casts = [
@@ -103,6 +128,13 @@ class Product extends Model
         'specifications' => 'array',
         'deleted_at' => 'datetime',
     ];
+
+    protected static function booted(): void
+    {
+        static::saved(fn () => app(\App\Services\Catalog\SoftwareHubService::class)->forgetCache());
+        static::deleted(fn () => app(\App\Services\Catalog\SoftwareHubService::class)->forgetCache());
+        static::restored(fn () => app(\App\Services\Catalog\SoftwareHubService::class)->forgetCache());
+    }
 
     public function menuLabel(): string
     {
@@ -194,6 +226,12 @@ class Product extends Model
         return $query->where('is_active', true);
     }
 
+    public function scopePublished(Builder $query): Builder
+    {
+        return $query->where('is_active', true)
+            ->where('publish_status', self::PUBLISH_PUBLISHED);
+    }
+
     public function scopeOfType(Builder $query, string $type): Builder
     {
         return $query->where('type', $type);
@@ -204,13 +242,88 @@ class Product extends Model
         return $query->where('is_featured', true);
     }
 
+    public function leads(): HasMany
+    {
+        return $this->hasMany(Lead::class);
+    }
+
+    public function rahkaranLanding(): \Illuminate\Database\Eloquent\Relations\HasOne
+    {
+        return $this->hasOne(\App\Models\Content\RahkaranLanding::class);
+    }
+
+    public function isPublished(): bool
+    {
+        return $this->is_active && $this->publish_status === self::PUBLISH_PUBLISHED;
+    }
+
     public function getTypeLabel(): string
     {
         return self::TYPE_LABELS[$this->type] ?? $this->type;
     }
 
+    public function getPriceTypeLabel(): string
+    {
+        return self::PRICE_TYPES[$this->price_type] ?? $this->price_type;
+    }
+
+    public function getCalculatorTypeLabel(): string
+    {
+        return self::CALCULATOR_TYPES[$this->calculator_type] ?? ($this->calculator_type ?: '—');
+    }
+
+    public function getPublishStatusLabel(): string
+    {
+        if (! $this->is_active) {
+            return 'غیرفعال';
+        }
+
+        return self::PUBLISH_STATUSES[$this->publish_status] ?? $this->publish_status;
+    }
+
+    public function heroImageUrl(?string $fallback = null): ?string
+    {
+        if ($this->hero_image) {
+            if (str_starts_with($this->hero_image, 'http://') || str_starts_with($this->hero_image, 'https://') || str_starts_with($this->hero_image, '/')) {
+                return $this->hero_image;
+            }
+
+            return asset('storage/'.$this->hero_image);
+        }
+
+        return $fallback;
+    }
+
     public function getFormattedBasePrice(): string
     {
         return GeneralHelper::formatEnglishNumber($this->base_price, 2);
+    }
+
+    public function isInquiryOnly(): bool
+    {
+        return $this->calculator_type === self::CALCULATOR_INQUIRY
+            || $this->price_type === self::PRICE_INQUIRY;
+    }
+
+    /**
+     * Public landing URL: inquiry products go to intro pages; others to the calculator.
+     */
+    public function publicUrl(): string
+    {
+        $routeName = self::LANDING_ROUTES[$this->slug] ?? null;
+
+        if ($routeName && \Illuminate\Support\Facades\Route::has($routeName)) {
+            return route($routeName);
+        }
+
+        if ($this->isInquiryOnly()) {
+            return route('consultation.booking');
+        }
+
+        if ($this->activePricingPlan) {
+            return route('products.price', ['slug' => $this->slug]);
+        }
+
+        return route('home');
     }
 }

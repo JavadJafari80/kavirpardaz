@@ -7,19 +7,43 @@ use Illuminate\Contracts\View\View;
 use Illuminate\View\Component;
 
 /**
- * Renders the database-driven product menu. The same data feeds three
- * presentations:
- *  - mega:   the desktop header mega menu
- *  - mobile: the expandable accordion inside the mobile menu
- *  - footer: the compact footer product links
+ * Renders a database-driven mega menu. Same data feeds:
+ *  - mega:   desktop full-width panel under the header
+ *  - mobile: accordion inside the burger menu
+ *  - footer: compact links
+ *
+ * $type: software (catalog products) | hardware (store categories)
  */
 class MegaMenu extends Component
 {
+    /** @var array<int, array{title: string, icon: string, items: array<int, array{label: string, url: string, description: string|null}>}> */
     public array $groups;
 
-    public function __construct(PublicMenuService $menu, public string $variant = 'mega')
-    {
-        $this->groups = $menu->megaMenuGroups();
+    public string $menuId;
+
+    public string $panelId;
+
+    public string $ctaUrl;
+
+    public string $ctaLabel;
+
+    public function __construct(
+        PublicMenuService $menu,
+        public string $variant = 'mega',
+        public string $type = 'software',
+        public string $label = 'نرم‌افزار',
+    ) {
+        $isHardware = $this->type === 'hardware';
+
+        $this->groups = $isHardware
+            ? $menu->hardwareMegaMenuGroups()
+            : $menu->megaMenuGroups();
+
+        $suffix = $isHardware ? 'Hardware' : 'Software';
+        $this->menuId = 'kpaMega'.$suffix;
+        $this->panelId = 'kpaMegaPanel'.$suffix;
+        $this->ctaUrl = $isHardware ? route('shop.index') : route('pricing');
+        $this->ctaLabel = $isHardware ? 'مشاهده همه سخت‌افزار' : 'مشاهده همه نرم‌افزارها';
     }
 
     public function render(): View

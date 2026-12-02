@@ -30,18 +30,18 @@
                                 <div></div>
                             @else
                                 <button type="button"
-                                        style="position:relative;height:46px;border-radius:9px;border:1px solid {{ $selectedDate === $cell['date'] ? '#1D5948' : '#E6EBE7' }};background:{{ $selectedDate === $cell['date'] ? '#1D5948' : ($cell['blocked'] ? '#FAE9E7' : '#fff') }};color:{{ $selectedDate === $cell['date'] ? '#fff' : '#202923' }};cursor:pointer;font-size:12px;font-weight:600;"
+                                        style="position:relative;height:46px;border-radius:9px;border:1px solid {{ $selectedDate === $cell['date'] ? '#076E57' : '#E6EBE7' }};background:{{ $selectedDate === $cell['date'] ? '#076E57' : ($cell['blocked'] ? '#FAE9E7' : '#fff') }};color:{{ $selectedDate === $cell['date'] ? '#fff' : '#13141C' }};cursor:pointer;font-size:12px;font-weight:600;"
                                         wire:click="selectDay('{{ $cell['date'] }}')"
                                         wire:key="cal-{{ $cell['date'] }}">
                                     {{ FormatHelper::faNum($cell['jday']) }}
                                     @if($cell['count'] > 0)
-                                        <span style="position:absolute;bottom:3px;left:50%;transform:translateX(-50%);font-size:9px;background:#C8A24A;color:#fff;border-radius:99px;padding:0 5px;line-height:1.5;">{{ FormatHelper::faNum($cell['count']) }}</span>
+                                        <span style="position:absolute;bottom:3px;left:50%;transform:translateX(-50%);font-size:9px;background:#93B029;color:#fff;border-radius:99px;padding:0 5px;line-height:1.5;">{{ FormatHelper::faNum($cell['count']) }}</span>
                                     @endif
                                     @if($cell['blocked'])
                                         <span style="position:absolute;top:2px;inset-inline-end:3px;font-size:8px;color:#AD443C;"><i class="fas fa-ban"></i></span>
                                     @endif
                                     @if($cell['isToday'] && $selectedDate !== $cell['date'])
-                                        <span style="position:absolute;bottom:4px;left:50%;transform:translateX(-50%);width:4px;height:4px;border-radius:99px;background:#C8A24A;"></span>
+                                        <span style="position:absolute;bottom:4px;left:50%;transform:translateX(-50%);width:4px;height:4px;border-radius:99px;background:#93B029;"></span>
                                     @endif
                                 </button>
                             @endif
@@ -74,9 +74,9 @@
 
                 @forelse($dayReservations as $res)
                     <div style="display:flex;align-items:center;gap:9px;padding:9px 0;border-bottom:1px dashed #EFF2EF;">
-                        <span style="display:grid;place-items:center;width:34px;height:34px;border-radius:9px;background:#DCE9E3;color:#123D32;font-size:11px;font-weight:700;">{{ FormatHelper::initialLetter($res['first_name']) }}</span>
+                        <span style="display:grid;place-items:center;width:34px;height:34px;border-radius:9px;background:#DCE9E3;color:#042530;font-size:11px;font-weight:700;">{{ FormatHelper::initialLetter($res['first_name']) }}</span>
                         <span style="flex:1;min-width:0;">
-                            <a href="{{ route('consultation.admin.reservations.show', ['reservation' => $res['id']]) }}" style="font-size:12px;font-weight:700;color:#1D5948;text-decoration:none;">{{ $res['first_name'].' '.$res['last_name'] }}</a>
+                            <a href="{{ route('consultation.admin.reservations.show', ['reservation' => $res['id']]) }}" style="font-size:12px;font-weight:700;color:#076E57;text-decoration:none;">{{ $res['first_name'].' '.$res['last_name'] }}</a>
                             <span style="display:block;font-size:10.5px;color:#758078;">{{ \Illuminate\Support\Str::limit(collect($res['topics'])->pluck('title_snapshot')->implode('، '), 40) }} — {{ FormatHelper::faNum($res['starts_at'] ? substr($res['starts_at'], 11, 5) : '') }}</span>
                         </span>
                     </div>

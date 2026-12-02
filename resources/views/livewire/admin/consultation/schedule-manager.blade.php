@@ -18,7 +18,7 @@
             @foreach([6, 0, 1, 2, 3, 4, 5] as $day)
                 @php $dayHours = $hoursByDay->get($day, collect()); @endphp
                 <div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px dashed #EFF2EF;flex-wrap:wrap;">
-                    <div style="min-width:80px;font-size:12.5px;font-weight:800;color:{{ $day == 5 ? '#AD443C' : '#202923' }};">
+                    <div style="min-width:80px;font-size:12.5px;font-weight:800;color:{{ $day == 5 ? '#AD443C' : '#13141C' }};">
                         {{ $dayLabels[$day] }}
                         @if($day == 5)
                             <span style="font-size:9.5px;color:#758078;font-weight:500;">(پیش‌فرض تعطیل)</span>

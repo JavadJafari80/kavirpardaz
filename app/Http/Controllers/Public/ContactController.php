@@ -22,7 +22,14 @@ class ContactController extends Controller
             'canonicalUrl' => route('contact'),
             'contactEmail' => SettingsHelper::get('contact_email', 'info@kavirpardazarg.ir'),
             'contactPhone' => SettingsHelper::get('contact_phone', '۰۲۱-۸۸۸۸۱۲۳۴'),
+            'contactPhone2' => SettingsHelper::get('contact_phone_2', ''),
+            'contactWhatsapp' => SettingsHelper::get('contact_whatsapp', ''),
+            'contactBale' => SettingsHelper::get('contact_bale', ''),
             'address' => SettingsHelper::get('address', 'تهران، خیابان شریعتی، پلاک ۱۲۳'),
+            'workingHours' => SettingsHelper::get('working_hours', ''),
+            'socialInstagram' => SettingsHelper::get('social_instagram', ''),
+            'socialTelegram' => SettingsHelper::get('social_telegram', ''),
+            'socialLinkedin' => SettingsHelper::get('social_linkedin', ''),
         ]);
     }
 

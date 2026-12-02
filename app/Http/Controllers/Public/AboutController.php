@@ -2,53 +2,31 @@
 
 namespace App\Http\Controllers\Public;
 
+use App\Helpers\SettingsHelper;
 use App\Http\Controllers\Controller;
+use App\Services\Content\AboutPageService;
 
 class AboutController extends Controller
 {
-    public function __invoke()
+    public function __invoke(AboutPageService $about)
     {
-        $metaTitle = 'درباره شرکت کویر پرداز ارگ';
-        $metaDescription = 'معرفی شرکت کویر پرداز ارگ، ارائه‌دهنده نرم‌افزارهای حسابداری، پیاده‌سازی، آموزش و پشتیبانی فنی';
-
-        $companyInfo = collect([
-            'title' => 'کویـر پرداز ارگ',
-            'subtitle' => 'ارائه‌دهنده راه‌حل‌های حسابداری',
-            'description' => 'شرکت کویر پرداز ارگ فعالیت در صنعت نرم‌افزارهای حسابداری را آغاز نموده و با بهره‌گیری از تیم متخصص و تجربه عملیاتی، خدمات با کیفیت را به مشتریان ارائه می‌دهد.',
-            'mission' => 'ارائه راه‌حل‌های حسابداری پیشرفته، قابل‌اعتماد و با هزینه منطقی برای سازمان‌ها و کسب‌وکارها.',
-            'vision' => 'تبوّؤ مقام پیشرو در صنعت نرم‌افزارهای حسابداری کشور و ارائه خدمات با کیفیت جهانی.',
-            'values' => [
-                'اعتماد و امانت',
-                'کیفیت و دقت',
-                'پشتیبانی مستمر',
-                'نوآوری و توسعه',
-            ],
-        ]);
-
-        $teamMembers = collect([
-            [
-                'name' => 'مدیر عامل',
-                'role' => 'راهبری استراتژیک',
-                'bio' => 'مسئول راهبری کلان و توسعه استراتژیک شرکت.',
-            ],
-            [
-                'name' => 'مدیر فنی',
-                'role' => 'توسعه نرم‌افزار',
-                'bio' => 'مسئول طراحی و پیاده‌سازی سیستم‌های حسابداری.',
-            ],
-            [
-                'name' => 'مدیر پشتیبانی',
-                'role' => 'خدمات مشتری',
-                'bio' => 'مسئول ارائه پشتیبانی فنی و خدمات پس از فروش.',
-            ],
-        ]);
+        $payload = $about->publicPayload();
+        $settings = $payload['settings'];
+        $siteTitle = SettingsHelper::get('site_title', 'کویر پرداز ارگ');
 
         return view('public.about', [
-            'metaTitle' => $metaTitle,
-            'metaDescription' => $metaDescription,
+            'settings' => $settings,
+            'stats' => $payload['stats'],
+            'values' => $payload['values'],
+            'partners' => $payload['partners'],
+            'chartRoots' => $payload['chartRoots'],
+            'milestones' => $payload['milestones'],
+            'metaTitle' => $settings->meta_title ?: ('درباره ما | '.$siteTitle),
+            'metaDescription' => $settings->meta_description
+                ?: SettingsHelper::get('site_description', 'معرفی شرکت کویر پرداز ارگ'),
             'canonicalUrl' => route('about'),
-            'companyInfo' => $companyInfo,
-            'teamMembers' => $teamMembers,
+            'ogImage' => $settings->introImageUrl(),
+            'bodyClass' => 'kpa-page-about',
         ]);
     }
 }

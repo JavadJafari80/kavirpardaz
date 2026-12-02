@@ -1,6 +1,13 @@
 @include('livewire.public.shop.partials.shop-assets')
 
-<div class="kpa-container kps-page">
+<div class="kpa-page">
+    <x-public.ui.page-hero
+        eyebrow="مقایسه"
+        title="مقایسه محصولات سخت‌افزاری"
+        lead="مشخصات فنی و قیمت را کنار هم ببینید و انتخاب دقیق‌تری داشته باشید."
+    />
+
+    <div class="kpa-container kps-page">
     <nav class="kpa-breadcrumb" aria-label="مسیر صفحه">
         <a href="{{ route('home') }}">خانه</a>
         <span class="sep">/</span>
@@ -10,12 +17,6 @@
     </nav>
 
     @include('livewire.public.shop.partials.shop-toolbar', ['current' => 'compare'])
-
-    <section class="kpa-hero" style="margin-bottom:1.5rem;padding:2.25rem 1.5rem">
-        <span class="kpa-hero-badge"><i class="fas fa-balance-scale"></i> مقایسه</span>
-        <h1>مقایسه محصولات سخت‌افزاری</h1>
-        <p>مشخصات فنی و قیمت را کنار هم ببینید و انتخاب دقیق‌تری داشته باشید.</p>
-    </section>
 
     @if (session('error'))
         <div class="kps-flash err">{{ session('error') }}</div>
@@ -73,4 +74,5 @@
             </table>
         </div>
     @endif
+    </div>
 </div>

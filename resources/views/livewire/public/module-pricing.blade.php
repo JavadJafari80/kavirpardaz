@@ -2,21 +2,21 @@
     <style>
         /* ===== Module pricing calculator — scoped (kpa-mp) ===== */
         .kpa-mp {
-            --mp-green: #1D5948;
-            --mp-green-dark: #123D32;
+            --mp-green: #076E57;
+            --mp-green-dark: #042530;
             --mp-green-soft: #EDF4F0;
-            --mp-gold: #C8A24A;
-            --mp-gold-light: #E2C778;
+            --mp-gold: #93B029;
+            --mp-gold-light: #B2D235;
             --mp-gold-deep: #8A6B2E;
             --mp-line: #E5E9E4;
             --mp-line-strong: #D3DACF;
-            --mp-bg: #F7F8F5;
-            --mp-text: #202923;
-            --mp-muted: #758078;
+            --mp-bg: #F7FBF9;
+            --mp-text: #13141C;
+            --mp-muted: #454C59;
             --mp-radius: 0.75rem;
             direction: rtl;
             color: var(--mp-text);
-            font-family: var(--kpa-font, 'Vazirmatn', sans-serif);
+            font-family: var(--kpa-font, 'SG Kara', sans-serif);
         }
 
         .kpa-mp * { box-sizing: border-box; }
@@ -397,13 +397,13 @@
 
         .kp-mp-cta--outline {
             background: #fff;
-            color: var(--mp-green-dark, #123D32);
-            border: 1.5px solid var(--mp-green, #1D5948);
+            color: var(--mp-green-dark, #042530);
+            border: 1.5px solid var(--mp-green, #076E57);
         }
 
         .kp-mp-cta--outline:hover {
             background: var(--mp-green-soft, #EDF4F0);
-            color: var(--mp-green-dark, #123D32);
+            color: var(--mp-green-dark, #042530);
         }
 
         button.kp-mp-cta {

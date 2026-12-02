@@ -26,6 +26,8 @@ class LeadList extends Component
 
     public $assignedFilter = '';
 
+    public $productFilter = '';
+
     public $sources = [];
 
     public $statuses = [];
@@ -42,6 +44,7 @@ class LeadList extends Component
         'status' => '',
         'priority' => '',
         'assigned' => '',
+        'product' => '',
     ];
 
     public bool $showForm = false;
@@ -109,6 +112,7 @@ class LeadList extends Component
             'status' => $this->statusFilter,
             'priority' => $this->priorityFilter,
             'assigned' => $this->assignedFilter,
+            'product' => $this->productFilter,
         ];
         $this->loadLeads();
     }
@@ -121,6 +125,7 @@ class LeadList extends Component
             'status' => $this->statusFilter,
             'priority' => $this->priorityFilter,
             'assigned' => $this->assignedFilter,
+            'product' => $this->productFilter,
         ];
 
         $query = Lead::with(['assignedUser', 'product', 'convertedCustomer', 'convertedQuote'])
@@ -128,12 +133,14 @@ class LeadList extends Component
                 $query->where('full_name', 'like', "%{$this->search}%")
                     ->orWhere('company_name', 'like', "%{$this->search}%")
                     ->orWhere('mobile', 'like', "%{$this->search}%")
-                    ->orWhere('email', 'like', "%{$this->search}%");
+                    ->orWhere('email', 'like', "%{$this->search}%")
+                    ->orWhere('interested_service', 'like', "%{$this->search}%");
             }))
             ->when($this->sourceFilter, fn ($q) => $q->where('source', $this->sourceFilter))
             ->when($this->statusFilter, fn ($q) => $q->where('status', $this->statusFilter))
             ->when($this->priorityFilter, fn ($q) => $q->where('priority', $this->priorityFilter))
             ->when($this->assignedFilter, fn ($q) => $q->where('assigned_user_id', $this->assignedFilter))
+            ->when($this->productFilter, fn ($q) => $q->where('product_id', $this->productFilter))
             ->orderByDesc('updated_at');
 
         $perPage = 15;
@@ -171,6 +178,12 @@ class LeadList extends Component
     public function updatedAssignedFilter(): void
     {
         $this->filters['assigned'] = $this->assignedFilter;
+        $this->loadLeads();
+    }
+
+    public function updatedProductFilter(): void
+    {
+        $this->filters['product'] = $this->productFilter;
         $this->loadLeads();
     }
 

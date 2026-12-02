@@ -1,10 +1,10 @@
 <div class="kpa-co" dir="rtl">
     <style>
         .kpa-co {
-            --co-green: var(--kpa-green, #1D5948);
-            --co-green-dark: var(--kpa-green-dark, #123D32);
+            --co-green: var(--kpa-green, #076E57);
+            --co-green-dark: var(--kpa-green-dark, #042530);
             --co-green-soft: var(--kpa-green-soft, #EDF4F0);
-            --co-gold: var(--kpa-gold, #C8A24A);
+            --co-gold: var(--kpa-gold, #93B029);
             --co-gold-soft: var(--kpa-gold-soft, #FBF4E3);
             --co-border: var(--kpa-border, #E5E9E4);
             --co-muted: var(--kpa-muted, #758078);
@@ -14,8 +14,8 @@
             gap: 1.5rem;
             align-items: start;
             margin-top: 1.5rem;
-            color: var(--kpa-text, #202923);
-            font-family: var(--kpa-font, 'Vazirmatn', sans-serif);
+            color: var(--kpa-text, #13141C);
+            font-family: var(--kpa-font, 'SG Kara', sans-serif);
         }
 
         .kpa-co-card {
@@ -52,7 +52,7 @@
             display: block;
             font-size: 0.82rem;
             font-weight: 700;
-            color: var(--kpa-text, #202923);
+            color: var(--kpa-text, #13141C);
             margin-bottom: 0.4rem;
         }
 
@@ -113,7 +113,7 @@
         }
 
         .kpa-co-line strong {
-            color: var(--kpa-text, #202923);
+            color: var(--kpa-text, #13141C);
             direction: ltr;
             white-space: nowrap;
         }

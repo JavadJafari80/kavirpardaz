@@ -59,6 +59,13 @@
                 @error('otp') <div class="kpa-error">{{ $message }}</div> @enderror
             </div>
 
+            @if($devOtpHint)
+                <div class="kpa-auth-alert kpa-auth-alert--warn" role="status">
+                    حالت توسعه لوکال — کد تأیید:
+                    <strong dir="ltr">{{ $devOtpHint }}</strong>
+                </div>
+            @endif
+
             <button type="submit" class="kpa-btn" wire:loading.attr="disabled">
                 <span wire:loading.remove wire:target="verify">تأیید و ورود</span>
                 <span wire:loading wire:target="verify">در حال بررسی…</span>

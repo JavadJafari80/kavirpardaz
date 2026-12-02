@@ -1,7 +1,7 @@
 <div class="kpa-cb" wire:ignore.self="{{ false }}">
     <style>
         /* ===== رزرو مشاوره — طراحی scoped هماهنگ با هویت سایت ===== */
-        .kpa-cb { --cb-green:#1D5948; --cb-green-dark:#123D32; --cb-green-soft:#E8F0EC; --cb-gold:#C8A24A; --cb-gold-light:#E2C778; --cb-bg:#F7F8F5; --cb-text:#202923; --cb-muted:#758078; --cb-line:#E6EBE7; direction:rtl; font-family:inherit; color:var(--cb-text); }
+        .kpa-cb { --cb-green:#076E57; --cb-green-dark:#042530; --cb-green-soft:#E8F0EC; --cb-gold:#93B029; --cb-gold-light:#B2D235; --cb-bg:#F7FBF9; --cb-text:#13141C; --cb-muted:#758078; --cb-line:#E6EBE7; direction:rtl; font-family:inherit; color:var(--cb-text); }
         .kpa-cb * { box-sizing:border-box; }
         .kpa-cb .cb-steps { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:22px; }
         .kpa-cb .cb-step { display:flex; align-items:center; gap:7px; padding:7px 14px; border-radius:99px; border:1px solid var(--cb-line); background:#fff; font-size:12px; color:var(--cb-muted); }

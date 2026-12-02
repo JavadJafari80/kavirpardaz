@@ -18,8 +18,8 @@
 {{-- اتصال رزرو مهمان --}}
 <div class="acc-card" style="margin-bottom:14px;">
     <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 18px;flex-wrap:wrap;">
-        <div style="font-size:12.5px;color:#758078;display:flex;align-items:center;gap:9px;">
-            <i class="fas fa-link" style="color:#C8A24A;"></i>
+        <div style="font-size:12.5px;color:#454C59;display:flex;align-items:center;gap:9px;">
+            <i class="fas fa-link" style="color:#93B029;"></i>
             رزروی به‌صورت مهمان ثبت کرده‌اید؟ با شماره رزرو آن را به حساب خود متصل کنید.
         </div>
         <button type="button" wire:click="toggleClaim" class="acc-btn acc-btn--ghost" style="padding:7px 14px;">{{ $showClaim ? 'بستن' : 'اتصال رزرو' }}</button>
@@ -40,13 +40,13 @@
     <div style="display:flex;gap:2px;border-bottom:1px solid #EFF2EF;padding:0 12px;overflow-x:auto;">
         @foreach(['upcoming' => 'آینده', 'pending' => 'در انتظار پرداخت', 'completed' => 'برگزارشده', 'cancelled' => 'لغوشده/منقضی'] as $key => $label)
             <button type="button" wire:click="switchTab('{{ $key }}')"
-                    style="border:none;background:none;font-family:inherit;font-size:12.5px;font-weight:700;color:{{ $tab === $key ? '#1D5948' : '#758078' }};padding:13px 15px;cursor:pointer;border-bottom:2px solid {{ $tab === $key ? '#C8A24A' : 'transparent' }};white-space:nowrap;">
+                    style="border:none;background:none;font-family:inherit;font-size:12.5px;font-weight:700;color:{{ $tab === $key ? '#076E57' : '#454C59' }};padding:13px 15px;cursor:pointer;border-bottom:2px solid {{ $tab === $key ? '#93B029' : 'transparent' }};white-space:nowrap;">
                 {{ $label }}
             </button>
         @endforeach
     </div>
 
-        <div style="display:grid;place-items:center;padding:18px;color:#1D5948;font-size:12px;"><i class="fas fa-spinner fa-spin" style="margin-inline-end:8px;"></i> در حال بارگذاری…</div>
+        <div style="display:grid;place-items:center;padding:18px;color:#076E57;font-size:12px;"><i class="fas fa-spinner fa-spin" style="margin-inline-end:8px;"></i> در حال بارگذاری…</div>
 
     @if($reservations->isEmpty())
         <div class="acc-empty">
@@ -76,7 +76,7 @@
                         <span class="acc-badge {{ $badge }}"><i class="{{ $bIcon }}" style="font-size:9px;"></i> {{ $label }}</span>
                     </div>
                     <div style="font-size:12px;font-weight:700;margin-top:9px;line-height:1.9;">{{ $reservation->topics->pluck('title_snapshot')->implode('، ') ?: 'جلسه مشاوره' }}</div>
-                    <div style="font-size:11px;color:#758078;margin-top:5px;line-height:2;">
+                    <div style="font-size:11px;color:#454C59;margin-top:5px;line-height:2;">
                         {{ FormatHelper::faDate($reservation->starts_at) }} — {{ FormatHelper::faNum($reservation->starts_at->format('H:i')) }} تا {{ FormatHelper::faNum($reservation->ends_at->format('H:i')) }}
                         <br>{{ $reservation->meetingType?->title }} · {{ FormatHelper::faNum($reservation->duration_minutes) }} دقیقه
                     </div>
@@ -101,9 +101,9 @@
         </div>
     @endif
 
-    <div style="padding:10px 18px 14px;border-top:1px solid #EFF2EF;font-size:11px;color:#758078;line-height:2;background:#FDFBF4;">
-        <i class="fas fa-rotate-left" style="color:#C8A24A;margin-inline-end:4px;"></i> {{ $cancellationPolicy }}
-        <br><i class="fas fa-clock-rotate-left" style="color:#C8A24A;margin-inline-end:4px;"></i> {{ $reschedulePolicy }}
+    <div style="padding:10px 18px 14px;border-top:1px solid #EFF2EF;font-size:11px;color:#454C59;line-height:2;background:#FDFBF4;">
+        <i class="fas fa-rotate-left" style="color:#93B029;margin-inline-end:4px;"></i> {{ $cancellationPolicy }}
+        <br><i class="fas fa-clock-rotate-left" style="color:#93B029;margin-inline-end:4px;"></i> {{ $reschedulePolicy }}
     </div>
 </div>
 

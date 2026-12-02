@@ -7,6 +7,7 @@
     wire:ignore
     data-editor-id="{{ $editorId }}"
     data-model="{{ $model }}"
+    @if (! empty($uploadUrl)) data-upload-url="{{ $uploadUrl }}" @endif
 >
     <textarea id="{{ $editorId }}" class="kp-rich-editor__textarea">{{ $value ?? '' }}</textarea>
 </div>

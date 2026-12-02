@@ -15,37 +15,37 @@ export default {
     theme: {
         extend: {
             fontFamily: {
-                sans: ['Vazirmatn', ...defaultTheme.fontFamily.sans],
+                sans: ['SG Kara', 'sgkara', 'Tahoma', ...defaultTheme.fontFamily.sans],
             },
             colors: {
                 kp: {
-                    // Brand — کویر پرداز ارگ (مطابق طرح مرجع)
+                    // Brand — سبز سپیدار (مطابق sepidarsystem.com)
                     green: {
-                        950: '#123D32', // سبز تیره سایدبار
-                        900: '#1D5948', // سبز اصلی
-                        800: '#286653', // سبز ثانویه
-                        700: '#2F7A63', // هاور سبز روشن‌تر
-                        100: '#E8F0EC', // سطح سبز خیلی روشن
-                        50:  '#EDF3F0',
+                        950: '#042530', // تیره‌تیل سپیدار
+                        900: '#076E57', // سبز اصلی سپیدار
+                        800: '#0A8570', // سبز ثانویه
+                        700: '#0D9A7F', // هاور سبز روشن‌تر
+                        100: '#EDFAF3', // سطح سبز خیلی روشن
+                        50:  '#F2F9F6',
                     },
                     gold: {
-                        600: '#92701F', // طلایی تیره (متن روی سطح طلایی)
-                        500: '#C8A24A', // طلایی اصلی — فقط تأکید ظریف
-                        400: '#E2C778', // طلایی روشن
-                        soft: '#F6F0E0',
+                        600: '#556C11', // اکسنت سبز تیره سپیدار
+                        500: '#93B029', // اکسنت لایم سپیدار
+                        400: '#B2D235', // لایم روشن
+                        soft: '#EDFAF3',
                     },
-                    bg: '#F7F8F5', // پس‌زمینه اصلی
+                    bg: '#F7FBF9', // پس‌زمینه اصلی
                     text: {
-                        900: '#202923', // متن اصلی
-                        500: '#758078', // متن ثانویه
+                        900: '#13141C', // متن اصلی
+                        500: '#454C59', // متن ثانویه
                     },
                     border: {
-                        DEFAULT: '#E6EBE7', // خطوط و Border
-                        strong: '#D3DAD5',
+                        DEFAULT: '#DCE8E3', // خطوط و Border
+                        strong: '#C5D6CF',
                     },
                     danger: '#B84B42',
-                    warning: '#A66F1F',
-                    success: '#267152',
+                    warning: '#748E1D',
+                    success: '#076E57',
                     white: '#FFFFFF',
                 },
             },
@@ -54,9 +54,9 @@ export default {
                 kpXL: '1rem',
             },
             boxShadow: {
-                kp: '0 8px 30px rgba(18, 61, 50, 0.06)',
-                kpXL: '0 12px 40px rgba(18, 61, 50, 0.10)',
-                'kp-sm': '0 1px 2px rgba(18, 61, 50, 0.05)',
+                kp: '0 8px 30px rgba(4, 37, 48, 0.08)',
+                kpXL: '0 12px 40px rgba(4, 37, 48, 0.12)',
+                'kp-sm': '0 1px 2px rgba(4, 37, 48, 0.05)',
             },
             animation: {
                 'kp-fade-in': 'fadeIn 220ms ease-out forwards',

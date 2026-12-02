@@ -130,7 +130,8 @@ class ProductCatalogTest extends TestCase
 
         $catalog->deleteProduct($product);
         $this->assertNull(Product::find($product->id));
-        $this->assertDatabaseMissing('products', ['id' => $product->id]);
+        $this->assertNotNull(Product::withTrashed()->find($product->id));
+        $this->assertSoftDeleted('products', ['id' => $product->id]);
     }
 
     public function test_product_slug_must_be_unique(): void

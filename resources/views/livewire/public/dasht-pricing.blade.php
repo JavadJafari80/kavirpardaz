@@ -1,21 +1,21 @@
 <div class="kpa-ds" dir="rtl">
     <style>
         .kpa-ds {
-            --ds-green: var(--kpa-green, #1D5948);
-            --ds-green-dark: var(--kpa-green-dark, #123D32);
-            --ds-green-soft: var(--kpa-green-soft, #EDF4F0);
-            --ds-gold: var(--kpa-gold, #C8A24A);
+            --ds-green: #1A7AB8;
+            --ds-green-dark: #15639A;
+            --ds-green-soft: #E8F4FB;
+            --ds-gold: var(--kpa-gold, #93B029);
             --ds-gold-soft: var(--kpa-gold-soft, #FBF4E3);
             --ds-border: var(--kpa-border, #E5E9E4);
-            --ds-muted: var(--kpa-muted, #758078);
-            --ds-text: var(--kpa-text, #202923);
+            --ds-muted: #454C59;
+            --ds-text: var(--kpa-text, #13141C);
             --ds-danger: var(--kpa-danger, #B3261E);
             --ds-radius: 0.75rem;
             display: flex;
             flex-direction: column;
             gap: 1.5rem;
             color: var(--ds-text);
-            font-family: var(--kpa-font, 'Vazirmatn', sans-serif);
+            font-family: var(--kpa-font, 'SG Kara', sans-serif);
         }
 
         .kpa-ds-steps {
@@ -547,7 +547,7 @@
         .kpa-ds-modal-backdrop {
             position: fixed;
             inset: 0;
-            background: rgba(18, 61, 50, .55);
+            background: rgba(4, 37, 48, .55);
             z-index: 90;
             display: flex;
             align-items: center;
@@ -616,7 +616,7 @@
                 z-index: 60;
                 background: #fff;
                 border-top: 1px solid var(--ds-border);
-                box-shadow: 0 -8px 24px rgba(18, 61, 50, .12);
+                box-shadow: 0 -8px 24px rgba(4, 37, 48, .12);
                 padding-bottom: calc(0.9rem + env(safe-area-inset-bottom));
                 margin: 0;
             }
@@ -728,13 +728,13 @@
     </style>
 
     <div class="kpa-ds-steps">
-        <span class="kpa-ds-step {{ $version ? 'is-done' : '' }}"><i>۱</i> انتخاب نسخه</span>
+        <span class="kpa-ds-step {{ $version ? 'is-done' : '' }}"><i>?</i> ?????? ????</span>
         <span class="kpa-ds-step-sep"><i class="fas fa-angle-left"></i></span>
-        <span class="kpa-ds-step {{ $plan ? 'is-done' : '' }}"><i>۲</i> انتخاب سطح</span>
+        <span class="kpa-ds-step {{ $plan ? 'is-done' : '' }}"><i>?</i> ?????? ???</span>
         <span class="kpa-ds-step-sep"><i class="fas fa-angle-left"></i></span>
-        <span class="kpa-ds-step {{ !empty($calculation['module_ids']) ? 'is-done' : '' }}"><i>۳</i> زیرسیستم‌ها</span>
+        <span class="kpa-ds-step {{ !empty($calculation['module_ids']) ? 'is-done' : '' }}"><i>?</i> ???????????</span>
         <span class="kpa-ds-step-sep"><i class="fas fa-angle-left"></i></span>
-        <span class="kpa-ds-step"><i>۴</i> امکانات و خدمات</span>
+        <span class="kpa-ds-step"><i>?</i> ??????? ? ?????</span>
     </div>
 
     @if(isset($validationErrors['general']))
@@ -746,8 +746,8 @@
             @if ($versions->count() > 0)
                 <section class="kpa-ds-panel">
                     <div class="kpa-ds-panel-head">
-                        <span class="kpa-ds-panel-title"><i class="fas fa-store"></i> نسخه نرم‌افزار</span>
-                        <span class="kpa-ds-panel-hint">نسخه متناسب با حوزه کسب‌وکار خود را انتخاب کنید</span>
+                        <span class="kpa-ds-panel-title"><i class="fas fa-store"></i> ???? ?????????</span>
+                        <span class="kpa-ds-panel-hint">???? ?????? ?? ???? ???????? ??? ?? ?????? ????</span>
                     </div>
                     <div class="kpa-ds-panel-body">
                         <div class="kpa-ds-versions">
@@ -768,7 +768,7 @@
             @if ($plans->count() > 0)
                 <section class="kpa-ds-panel">
                     <div class="kpa-ds-panel-head">
-                        <span class="kpa-ds-panel-title"><i class="fas fa-layer-group"></i> سطح نرم‌افزار</span>
+                        <span class="kpa-ds-panel-title"><i class="fas fa-layer-group"></i> ??? ?????????</span>
                         <span class="kpa-ds-panel-hint">{{ $version?->name }}</span>
                     </div>
                     <div class="kpa-ds-panel-body">
@@ -782,7 +782,7 @@
                                         <span>{{ $levelPlan->level ?: $levelPlan->name }}</span>
                                         <span class="kpa-ds-level-check"><i class="fas fa-check"></i></span>
                                     </span>
-                                    <span class="kpa-ds-level-desc">{{ $levelPlan->description ?: ($levelPlan->badge ?: 'نسخه '.$version?->name) }}</span>
+                                    <span class="kpa-ds-level-desc">{{ $levelPlan->description ?: ($levelPlan->badge ?: '???? '.$version?->name) }}</span>
                                     <span class="kpa-ds-level-price">
                                         {{ number_format((float) $levelPlan->base_price, 0) }}
                                         <small>{{ $levelPlan->currency }}</small>
@@ -803,9 +803,9 @@
                     <div class="kpa-ds-panel-head">
                         <span class="kpa-ds-panel-title">
                             <i class="fas {{ $category === 'addon' ? 'fa-screwdriver-wrench' : 'fa-puzzle-piece' }}"></i>
-                            {{ $category === 'addon' ? 'خدمات نصب و آموزش' : ($category === 'system' ? 'سیستم‌ها' : 'زیرسیستم‌های تکمیلی') }}
+                            {{ $category === 'addon' ? '????? ??? ? ?????' : ($category === 'system' ? '????????' : '???????????? ??????') }}
                         </span>
-                        <span class="kpa-ds-panel-hint">{{ count($categoryModules) }} مورد</span>
+                        <span class="kpa-ds-panel-hint">{{ count($categoryModules) }} ????</span>
                     </div>
                     <div class="kpa-ds-panel-body">
                         <div class="kpa-ds-items">
@@ -830,7 +830,7 @@
                                         @endif
                                     </span>
                                     @if ($isRequired)
-                                        <span class="kpa-ds-item-note">موجود در این سطح</span>
+                                        <span class="kpa-ds-item-note">????? ?? ??? ???</span>
                                     @endif
                                     <span class="kpa-ds-item-price">
                                         {{ number_format((float) $module->price, 0) }}
@@ -846,8 +846,8 @@
             @if ($options->count() > 0)
                 <section class="kpa-ds-panel">
                     <div class="kpa-ds-panel-head">
-                        <span class="kpa-ds-panel-title"><i class="fas fa-sliders"></i> امکانات قابل افزایش</span>
-                        <span class="kpa-ds-panel-hint">مبالغ به‌صورت خودکار محاسبه می‌شوند</span>
+                        <span class="kpa-ds-panel-title"><i class="fas fa-sliders"></i> ??????? ???? ??????</span>
+                        <span class="kpa-ds-panel-hint">????? ??????? ?????? ?????? ???????</span>
                     </div>
                     <div class="kpa-ds-panel-body">
                         <div class="kpa-ds-option-list">
@@ -874,19 +874,19 @@
                                         </span>
                                         @if (! $available)
                                             <span class="kpa-ds-item-note">
-                                                نیازمند: {{ $modulesById->get($option->required_module_id)?->name }}
+                                                ???????: {{ $modulesById->get($option->required_module_id)?->name }}
                                             </span>
                                         @else
                                             <span class="kpa-ds-qty">
                                                 <button type="button"
                                                         wire:click="decrementOption({{ $option->id }})"
                                                         wire:loading.attr="disabled"
-                                                        @disabled($qty <= (int) $option->min_quantity) aria-label="کاهش">−</button>
+                                                        @disabled($qty <= (int) $option->min_quantity) aria-label="????">-</button>
                                                 <output>{{ $qty }}</output>
                                                 <button type="button"
                                                         wire:click="incrementOption({{ $option->id }})"
                                                         wire:loading.attr="disabled"
-                                                        @disabled($qty >= (int) $option->max_quantity) aria-label="افزایش">+</button>
+                                                        @disabled($qty >= (int) $option->max_quantity) aria-label="??????">+</button>
                                             </span>
                                         @endif
                                     </div>
@@ -899,14 +899,14 @@
         </div>
 
         <aside class="kpa-ds-summary">
-            <div class="kpa-ds-summary-head"><i class="fas fa-receipt"></i> خلاصه و جمع کل</div>
+            <div class="kpa-ds-summary-head"><i class="fas fa-receipt"></i> ????? ? ??? ??</div>
             <div class="kpa-ds-summary-body">
                 @if (empty($calculation))
-                    <p class="kpa-ds-empty">برای مشاهده قیمت، نسخه و سطح را انتخاب کنید.</p>
+                    <p class="kpa-ds-empty">???? ?????? ????? ???? ? ??? ?? ?????? ????.</p>
                 @else
                     @foreach ($calculation['items'] as $item)
                         <div class="kpa-ds-line" wire:key="line-{{ $loop->index }}-{{ $item['type'] }}-{{ $item['id'] ?? 0 }}">
-                            <span>{{ $item['name'] }}@if((int) $item['quantity'] > 1) <small style="color:var(--ds-muted)">× {{ $item['quantity'] }}</small>@endif</span>
+                            <span>{{ $item['name'] }}@if((int) $item['quantity'] > 1) <small style="color:var(--ds-muted)">� {{ $item['quantity'] }}</small>@endif</span>
                             <strong>{{ number_format((float) $item['line_total'], 0) }} <small>{{ $calculation['currency'] }}</small></strong>
                         </div>
                     @endforeach
@@ -917,29 +917,29 @@
                 @if (!empty($calculation))
                     @if ((float) ($calculation['promotion_discount'] ?? 0) > 0)
                         <div class="kpa-ds-line">
-                            <span>تخفیف پروموشن</span>
-                            <strong style="color: var(--ds-danger)">−{{ number_format((float) $calculation['promotion_discount'], 0) }} <small>{{ $calculation['currency'] }}</small></strong>
+                            <span>????? ???????</span>
+                            <strong style="color: var(--ds-danger)">-{{ number_format((float) $calculation['promotion_discount'], 0) }} <small>{{ $calculation['currency'] }}</small></strong>
                         </div>
                     @endif
                     @if ((float) ($calculation['concurrent_discount'] ?? 0) > 0)
                         <div class="kpa-ds-line">
-                            <span>{{ $plan?->concurrent_discount_label ?: 'تخفیف خرید همزمان' }}</span>
-                            <strong style="color: var(--ds-danger)">−{{ number_format((float) $calculation['concurrent_discount'], 0) }} <small>{{ $calculation['currency'] }}</small></strong>
+                            <span>{{ $plan?->concurrent_discount_label ?: '????? ???? ??????' }}</span>
+                            <strong style="color: var(--ds-danger)">-{{ number_format((float) $calculation['concurrent_discount'], 0) }} <small>{{ $calculation['currency'] }}</small></strong>
                         </div>
                     @endif
                     <div class="kpa-ds-line">
-                        <span>مالیات و عوارض@if(isset($calculation['tax_rate'])) <small>({{ $calculation['tax_rate']['name'] }})</small>@endif</span>
+                        <span>?????? ? ?????@if(isset($calculation['tax_rate'])) <small>({{ $calculation['tax_rate']['name'] }})</small>@endif</span>
                         <strong>{{ number_format((float) $calculation['tax_amount'], 0) }} <small>{{ $calculation['currency'] }}</small></strong>
                     </div>
                     <div class="kpa-ds-grand">
-                        <span>جمع کل قابل پرداخت</span>
+                        <span>??? ?? ???? ??????</span>
                         <strong>{{ number_format((float) $calculation['total'], 0) }} <small>{{ $calculation['currency'] }}</small></strong>
                     </div>
                 @else
-                    <div class="kpa-ds-empty">—</div>
+                    <div class="kpa-ds-empty">�</div>
                 @endif
                 <p class="kpa-ds-note">
-                    قیمت‌ها بر اساس تعرفه‌های اعلامی شرکت محاسبه می‌شوند. هزینه دریافت سایر خدمات از نماینده به‌ازای هر ساعت مطابق تعرفه نمایندگی است و هزینه ایاب و ذهاب خارج از شهر بر عهده مشتری است.
+                    ??????? ?? ???? ????????? ?????? ???? ?????? ???????. ????? ?????? ???? ????? ?? ??????? ??????? ?? ???? ????? ????? ???????? ??? ? ????? ???? ? ???? ???? ?? ??? ?? ???? ????? ???.
                 </p>
                 <button type="button"
                         class="kpa-ds-cta"
@@ -947,17 +947,17 @@
                         wire:loading.attr="disabled"
                         wire:target="proceedToCheckout">
                     @if(($uiMode ?? 'public') === 'phone_quote')
-                        <span wire:loading.remove wire:target="proceedToCheckout"><i class="fas fa-check"></i> تأیید انتخاب برای پیش‌فاکتور</span>
-                        <span wire:loading wire:target="proceedToCheckout"><i class="fas fa-spinner fa-spin"></i> در حال ثبت…</span>
+                        <span wire:loading.remove wire:target="proceedToCheckout"><i class="fas fa-check"></i> ????? ?????? ???? ??????????</span>
+                        <span wire:loading wire:target="proceedToCheckout"><i class="fas fa-spinner fa-spin"></i> ?? ??? ???�</span>
                     @else
-                        <span wire:loading.remove wire:target="proceedToCheckout"><i class="fas fa-lock"></i> ثبت سفارش و پرداخت</span>
-                        <span wire:loading wire:target="proceedToCheckout"><i class="fas fa-spinner fa-spin"></i> در حال انتقال…</span>
+                        <span wire:loading.remove wire:target="proceedToCheckout"><i class="fas fa-lock"></i> ??? ????? ? ??????</span>
+                        <span wire:loading wire:target="proceedToCheckout"><i class="fas fa-spinner fa-spin"></i> ?? ??? ??????�</span>
                     @endif
                 </button>
 
                 @if(($uiMode ?? 'public') !== 'phone_quote')
                     <a href="{{ route('contact') }}" class="kpa-ds-cta kpa-ds-cta--outline">
-                        <i class="fas fa-headset"></i> درخواست مشاوره خرید
+                        <i class="fas fa-headset"></i> ??????? ?????? ????
                     </a>
 
                     @include('livewire.public.partials.instant-proforma-form', ['variant' => 'dasht'])
@@ -973,7 +973,7 @@
             <div class="kpa-ds-modal" wire:click.stop role="dialog" aria-modal="true">
                 <h4>{{ $prerequisiteModalTitle }}</h4>
                 <p>{{ $prerequisiteMessage }}</p>
-                <button type="button" wire:click="closePrerequisiteModal">متوجه شدم</button>
+                <button type="button" wire:click="closePrerequisiteModal">????? ???</button>
             </div>
         </div>
     @endif

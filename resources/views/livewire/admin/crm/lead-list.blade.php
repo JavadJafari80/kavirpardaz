@@ -21,16 +21,16 @@
                 <div class="kp-flash-item error mb-4">{{ session('error') }}</div>
             @endif
 
-            <div class="grid grid-cols-1 gap-3 md:grid-cols-6 border-b border-slate-100 pb-4 mb-4">
+            <div class="grid grid-cols-1 gap-3 md:grid-cols-7 border-b border-slate-100 pb-4 mb-4">
                 <div>
                     <label class="mb-1 block text-xs font-medium text-kp-text-500">جستجو</label>
                     <input type="text" wire:model.live.debounce.400ms="search"
-                           placeholder="نام، شرکت، موبایل، ایمیل..."
+                           placeholder="نام، شرکت، موبایل، علاقه..."
                            class="w-full input-kp">
                 </div>
                 <div>
                     <label class="mb-1 block text-xs font-medium text-kp-text-500">منبع</label>
-                    <select wire:model="sourceFilter" class="w-full input-kp select-kp">
+                    <select wire:model.live="sourceFilter" class="w-full input-kp select-kp">
                         <option value="">همه منابع</option>
                         @foreach($sources as $value => $label)
                             <option value="{{ $value }}">{{ $label }}</option>
@@ -39,7 +39,7 @@
                 </div>
                 <div>
                     <label class="mb-1 block text-xs font-medium text-kp-text-500">وضعیت</label>
-                    <select wire:model="statusFilter" class="w-full input-kp select-kp">
+                    <select wire:model.live="statusFilter" class="w-full input-kp select-kp">
                         <option value="">همه وضعیت‌ها</option>
                         @foreach($statuses as $value => $label)
                             <option value="{{ $value }}">{{ $label }}</option>
@@ -48,7 +48,7 @@
                 </div>
                 <div>
                     <label class="mb-1 block text-xs font-medium text-kp-text-500">اولویت</label>
-                    <select wire:model="priorityFilter" class="w-full input-kp select-kp">
+                    <select wire:model.live="priorityFilter" class="w-full input-kp select-kp">
                         <option value="">همه اولویت‌ها</option>
                         @foreach($priorities as $value => $label)
                             <option value="{{ $value }}">{{ $label }}</option>
@@ -56,8 +56,17 @@
                     </select>
                 </div>
                 <div>
+                    <label class="mb-1 block text-xs font-medium text-kp-text-500">محصول</label>
+                    <select wire:model.live="productFilter" class="w-full input-kp select-kp">
+                        <option value="">همه محصولات</option>
+                        @foreach($products as $product)
+                            <option value="{{ $product->id }}">{{ $product->name }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div>
                     <label class="mb-1 block text-xs font-medium text-kp-text-500">نماینده فروش</label>
-                    <select wire:model="assignedFilter" class="w-full input-kp select-kp">
+                    <select wire:model.live="assignedFilter" class="w-full input-kp select-kp">
                         <option value="">همه نمایندگان</option>
                         @foreach($users as $user)
                             <option value="{{ $user->id }}">{{ $user->name }}</option>

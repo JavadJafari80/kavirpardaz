@@ -10,7 +10,7 @@
 <div class="acc-card">
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:14px 18px;border-bottom:1px solid #EFF2EF;">
         <div>
-            <label style="display:block;font-size:10.5px;color:#758078;margin-bottom:5px;">وضعیت تراکنش</label>
+            <label style="display:block;font-size:10.5px;color:#454C59;margin-bottom:5px;">وضعیت تراکنش</label>
             <select class="acc-input" wire:model="statusFilter">
                 <option value="">همه</option>
                 @foreach($statuses as $key => $label)
@@ -19,7 +19,7 @@
             </select>
         </div>
         <div>
-            <label style="display:block;font-size:10.5px;color:#758078;margin-bottom:5px;">نوع</label>
+            <label style="display:block;font-size:10.5px;color:#454C59;margin-bottom:5px;">نوع</label>
             <select class="acc-input" wire:model="kindFilter">
                 <option value="">همه</option>
                 @foreach($kindLabels as $key => $label)
@@ -46,7 +46,7 @@
                         $badgeMap = ['success' => 'acc-badge--success', 'failed' => 'acc-badge--danger', 'pending' => 'acc-badge--warning', 'cancelled' => 'acc-badge--neutral', 'refunded' => 'acc-badge--neutral'];
                     @endphp
                     <tr>
-                        <td style="direction:ltr;text-align:right;font-size:10.5px;color:#758078;">{{ $payment->transaction_reference }}</td>
+                        <td style="direction:ltr;text-align:right;font-size:10.5px;color:#454C59;">{{ $payment->transaction_reference }}</td>
                         <td><span class="acc-badge {{ $payment->order?->source === 'consultation' ? 'acc-badge--gold' : 'acc-badge--info' }}">{{ $kindLabels[$payment->order?->source] ?? 'خرید' }}</span></td>
                         <td style="direction:ltr;text-align:right;">
                             @if($payment->order)
@@ -57,7 +57,7 @@
                         <td style="white-space:nowrap;">{{ FormatHelper::faDate($payment->created_at) }}</td>
                         <td>{{ $payment->gateway === 'sandbox' ? 'آزمایشی' : 'درگاه سداد' }}</td>
                         <td><span class="acc-badge {{ $badgeMap[$payment->status] ?? 'acc-badge--neutral' }}">{{ $statuses[$payment->status] ?? $payment->status }}</span></td>
-                        <td style="direction:ltr;text-align:right;font-size:10.5px;color:#758078;">{{ $payment->gateway_transaction_id ?? '—' }}</td>
+                        <td style="direction:ltr;text-align:right;font-size:10.5px;color:#454C59;">{{ $payment->gateway_transaction_id ?? '—' }}</td>
                     </tr>
                 @endforeach
                 </tbody>

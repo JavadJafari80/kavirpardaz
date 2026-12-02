@@ -43,7 +43,7 @@
     <title>{{ $labels['document_title'] ?? 'سند' }}</title>
     <style>
         body {
-            font-family: vazirmatn, dejavusans, sans-serif;
+            font-family: SG Kara, dejavusans, sans-serif;
             font-size: {{ $baseSize }}pt;
             color: {{ $text }};
             line-height: {{ $lineHeight }};

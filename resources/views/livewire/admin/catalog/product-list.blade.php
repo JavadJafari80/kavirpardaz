@@ -79,12 +79,11 @@
                     <tr>
                         <th class="kp-col-id">#</th>
                         <th>محصول</th>
-                        <th style="width: 120px;">کد کالا</th>
-                        <th style="width: 120px;">نوع</th>
-                        <th style="width: 150px;">دسته‌بندی</th>
-                        <th style="width: 140px;">قیمت</th>
-                        <th style="width: 100px;">وضعیت</th>
-                        <th style="width: 80px;">ترتیب</th>
+                        <th style="width: 130px;">دسته‌بندی</th>
+                        <th style="width: 110px;">نوع فروش</th>
+                        <th style="width: 120px;">قیمت‌گذاری</th>
+                        <th style="width: 110px;">انتشار</th>
+                        <th style="width: 120px;">ایجاد / ویرایش</th>
                         <th class="kp-col-actions">عملیات</th>
                     </tr>
                     </thead>
@@ -96,7 +95,7 @@
                                 <div class="kp-product-cell">
                                     @php
                                         $image = $product->images->sortByDesc(fn ($i) => $i->is_primary)->first();
-                                        $imageUrl = $image ? $image->getUrl() : null;
+                                        $imageUrl = $product->heroImageUrl($image ? $image->getUrl() : null);
                                     @endphp
                                     <div class="kp-product-thumb">
                                         @if($imageUrl)
@@ -107,29 +106,54 @@
                                     </div>
                                     <div>
                                         <div class="kp-cell-title">{{ $product->name }}</div>
-                                        <span class="kp-cell-sub">{{ $product->slug }}</span>
+                                        <span class="kp-cell-sub">{{ $product->slug }}@if($product->name_en) · {{ $product->name_en }}@endif</span>
                                     </div>
                                 </div>
                             </td>
-                            <td class="kp-cell-muted"><span dir="ltr">{{ $product->sku ?? '—' }}</span></td>
-                            <td class="kp-cell-muted">{{ $typeLabels[$product->type] ?? $product->type }}</td>
                             <td class="kp-cell-muted">{{ $product->category?->name ?? '—' }}</td>
-                            <td class="kp-cell-num">{{ number_format($product->currentPrice?->amount ?? $product->base_price, 2) }} <small>تومان</small></td>
+                            <td class="kp-cell-muted">
+                                @if($product->isInquiryOnly())
+                                    <span class="badge-kp badge-kp-info">Inquiry Only</span>
+                                @else
+                                    {{ $typeLabels[$product->type] ?? $product->type }}
+                                @endif
+                            </td>
+                            <td class="kp-cell-muted">
+                                @if($product->isInquiryOnly())
+                                    استعلام / مشاوره
+                                @else
+                                    {{ number_format($product->currentPrice?->amount ?? $product->base_price, 0) }}
+                                    <small>تومان</small>
+                                @endif
+                            </td>
                             <td>
-                                <span class="badge-kp {{ $product->is_active ? 'badge-kp-active' : 'badge-kp-inactive' }}">
-                                    {{ $product->is_active ? 'فعال' : 'غیرفعال' }}
+                                <span class="badge-kp {{ $product->isPublished() ? 'badge-kp-active' : 'badge-kp-inactive' }}">
+                                    {{ $product->getPublishStatusLabel() }}
                                 </span>
                             </td>
-                            <td class="kp-cell-id">{{ $product->sort_order }}</td>
+                            <td class="kp-cell-muted text-xs">
+                                <div>{{ $product->created_at?->format('Y/m/d') }}</div>
+                                <div class="text-kp-text-500">{{ $product->updated_at?->format('Y/m/d H:i') }}</div>
+                            </td>
                             <td>
                                 <div class="kp-row-actions">
+                                    @if(isset(\App\Models\Product::LANDING_ROUTES[$product->slug]))
+                                        <a href="{{ $product->publicUrl() }}" target="_blank" rel="noopener"
+                                           class="kp-icon-btn" title="مشاهده صفحه عمومی">
+                                            <i class="fas fa-external-link-alt"></i>
+                                        </a>
+                                        <a href="{{ route('catalog.rahkaran-pages', ['variant' => $product->slug === 'rahkaran-cloud' ? 'cloud' : 'on-premise']) }}"
+                                           class="kp-icon-btn kp-icon-btn--edit" title="محتوای صفحه معرفی">
+                                            <i class="fas fa-file-alt"></i>
+                                        </a>
+                                    @endif
                                     <button type="button" wire:click="openForm({{ $product->id }})"
                                             class="kp-icon-btn kp-icon-btn--edit" title="ویرایش">
                                         <i class="fas fa-pen"></i>
                                     </button>
                                     <button type="button" wire:click="toggleProduct({{ $product->id }})"
                                             class="kp-icon-btn kp-icon-btn--toggle" title="{{ $product->is_active ? 'غیرفعال‌سازی' : 'فعال‌سازی' }}">
-                                        <i class="fas fa-{{ $product->is_active ? 'fa-toggle-on' : 'fa-toggle-off' }}"></i>
+                                        <i class="fas fa-{{ $product->is_active ? 'toggle-on' : 'toggle-off' }}"></i>
                                     </button>
                                     <button type="button" onclick="return confirm('آیا از حذف این محصول مطمئن هستید؟')" wire:click="deleteProduct({{ $product->id }})"
                                             class="kp-icon-btn kp-icon-btn--delete" title="حذف">
@@ -162,18 +186,35 @@
             <div class="kp-modal-body">
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
                 <div>
-                    <label class="form-label">نام محصول <span class="text-red-500">*</span></label>
-                    <input type="text" wire:model="name" placeholder="مثال: حسابداری Sepidar سازمانی"
+                    <label class="form-label">نام فارسی محصول <span class="text-red-500">*</span></label>
+                    <input type="text" wire:model="name" placeholder="مثال: راهکاران ابری"
                            class="input-kp @error('name') field-error @enderror">
                     @error('name') <p class="error-text">{{ $message }}</p> @enderror
                 </div>
 
                 <div>
+                    <label class="form-label">نام انگلیسی</label>
+                    <input type="text" wire:model="nameEn" placeholder="Rahkaran Cloud"
+                           class="input-kp @error('nameEn') field-error @enderror">
+                    @error('nameEn') <p class="error-text">{{ $message }}</p> @enderror
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                <div>
                     <label class="form-label">نامک (Slug) <span class="text-red-500">*</span></label>
                     <input type="text" wire:model.lazy="slug"
-                           placeholder="sepidar-accounting"
+                           placeholder="rahkaran-cloud"
                            class="input-kp @error('slug') field-error @enderror">
                     @error('slug') <p class="error-text">{{ $message }}</p> @enderror
+                </div>
+                <div>
+                    <label class="form-label">وضعیت انتشار</label>
+                    <select wire:model="publishStatus" class="input-kp select-kp">
+                        @foreach($publishStatuses as $value => $label)
+                            <option value="{{ $value }}">{{ $label }}</option>
+                        @endforeach
+                    </select>
                 </div>
             </div>
 
@@ -205,44 +246,83 @@
                     @error('sku') <p class="error-text">{{ $message }}</p> @enderror
                 </div>
                 <div>
-                    <label class="form-label">قیمت پایه <span class="text-red-500">*</span></label>
-                    <div class="relative">
-                        <input type="number" wire:model="basePrice" min="0" step="0.01"
-                               placeholder="0.00"
-                               class="input-kp pl-10 pr-32 @error('base_price') field-error @enderror">
-                        <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-kp-text-500 text-xs">تومان</span>
-                    </div>
-                    @error('base_price') <p class="error-text">{{ $message }}</p> @enderror
+                    <label class="form-label">ترتیب نمایش</label>
+                    <input type="number" wire:model="sortOrder" min="0" class="input-kp">
                 </div>
             </div>
 
-            <div class="mb-4">
-                <label class="form-label">نوع قیمت</label>
-                <select wire:model="priceType" class="input-kp select-kp w-auto max-w-xs inline-block">
-                    <option value="fixed">ثابت</option>
-                    <option value="from">از(price from)</option>
-                </select>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                <div>
+                    <label class="form-label">نوع ماشین‌حساب / فروش</label>
+                    <select wire:model.live="calculatorType" class="input-kp select-kp">
+                        @foreach(\App\Models\Product::CALCULATOR_TYPES as $calculatorKey => $calculatorLabel)
+                            <option value="{{ $calculatorKey }}">{{ $calculatorLabel }}</option>
+                        @endforeach
+                    </select>
+                    <p class="form-hint">برای راهکاران گزینه «صفحه معرفی / درخواست مشاوره» را انتخاب کنید.</p>
+                </div>
+                <div>
+                    <label class="form-label">نوع قیمت‌گذاری</label>
+                    <select wire:model="priceType" class="input-kp select-kp" @disabled($calculatorType === 'inquiry')>
+                        @foreach($priceTypes as $value => $label)
+                            <option value="{{ $value }}">{{ $label }}</option>
+                        @endforeach
+                    </select>
+                </div>
             </div>
 
-            <div class="mb-4">
-                <label class="form-label">نوع ماشین‌حساب قیمت</label>
-                <select wire:model="calculatorType" class="input-kp select-kp w-auto max-w-xs inline-block">
-                    @foreach(\App\Models\Product::CALCULATOR_TYPES as $calculatorKey => $calculatorLabel)
-                        <option value="{{ $calculatorKey }}">{{ $calculatorLabel }}</option>
-                    @endforeach
-                </select>
-                <p class="form-hint">نوع ماشین‌حسابی که در صفحه «قیمت و خرید» این محصول نمایش داده می‌شود.</p>
-            </div>
+            @if($calculatorType !== 'inquiry')
+                <div class="mb-4">
+                    <label class="form-label">قیمت پایه</label>
+                    <div class="relative">
+                        <input type="number" wire:model="basePrice" min="0" step="0.01"
+                               placeholder="0.00"
+                               class="input-kp pl-10 pr-32 @error('basePrice') field-error @enderror">
+                        <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-kp-text-500 text-xs">تومان</span>
+                    </div>
+                    @error('basePrice') <p class="error-text">{{ $message }}</p> @enderror
+                </div>
+            @else
+                <div class="mb-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+                    این محصول Inquiry Only است؛ قیمت آنلاین و ماشین‌حساب قیمت ندارد. مسیر تبدیل، مشاوره و تماس است.
+                    @if($editingId && isset(\App\Models\Product::LANDING_ROUTES[\App\Models\Product::find($editingId)?->slug]))
+                        <a href="{{ route('catalog.rahkaran-pages', ['variant' => str_contains(\App\Models\Product::find($editingId)?->slug, 'on-premise') ? 'on-premise' : 'cloud']) }}"
+                           class="font-bold underline ms-1">ویرایش محتوای صفحه معرفی</a>
+                    @endif
+                </div>
+            @endif
 
             <div class="mb-4 grid grid-cols-1 md:grid-cols-2 gap-4 items-end">
                 <div>
                     <label class="form-label">عنوان نمایشی در منوی محصولات</label>
                     <input type="text" wire:model="menuTitle" placeholder="خالی = نام محصول" class="input-kp">
                 </div>
-                <label class="flex items-center gap-2 cursor-pointer mb-2">
-                    <input type="checkbox" wire:model="showInMenu" class="rounded border-slate-200 text-kp-green-900 focus:ring-kp-green-900">
-                    نمایش در مگامنوی سایت
-                </label>
+                <div class="flex flex-col gap-2 mb-2">
+                    <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" wire:model="showInMenu" class="rounded border-slate-200 text-kp-green-900 focus:ring-kp-green-900">
+                        نمایش در مگامنوی سایت
+                    </label>
+                    <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" wire:model="isActive" class="rounded border-slate-200 text-kp-green-900 focus:ring-kp-green-900">
+                        محصول فعال
+                    </label>
+                    <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" wire:model="isFeatured" class="rounded border-slate-200 text-kp-green-900 focus:ring-kp-green-900">
+                        محصول ویژه
+                    </label>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                <div>
+                    <label class="form-label">عنوان دکمه اصلی (CTA)</label>
+                    <input type="text" wire:model="ctaLabel" placeholder="درخواست مشاوره" class="input-kp">
+                </div>
+                <div>
+                    <label class="form-label">شماره تماس اختصاصی محصول</label>
+                    <input type="text" wire:model="contactPhone" placeholder="خالی = شماره رسمی سایت" class="input-kp" dir="ltr">
+                    <p class="form-hint">در صورت خالی بودن، شماره تنظیمات سایت استفاده می‌شود.</p>
+                </div>
             </div>
 
             <div class="mb-4">
@@ -253,6 +333,32 @@
             <div class="mb-4">
                 <label class="form-label">توضیحات کامل</label>
                 <textarea wire:model="description" rows="4" class="input-kp kp-textarea"></textarea>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                <div>
+                    <label class="form-label">Meta Title</label>
+                    <input type="text" wire:model="metaTitle" class="input-kp">
+                </div>
+                <div>
+                    <label class="form-label">Meta Description</label>
+                    <input type="text" wire:model="metaDescription" class="input-kp">
+                </div>
+            </div>
+
+            <div class="border border-slate-200 rounded-xl bg-slate-50 p-4 mb-4">
+                <h5 class="text-sm font-semibold text-kp-text-900 mb-3">تصویر Hero صفحه معرفی</h5>
+                @if($existingHeroUrl && !$removeHero)
+                    <div class="mb-3">
+                        <img src="{{ $existingHeroUrl }}" alt="Hero" class="h-28 rounded-lg border border-slate-200 object-cover">
+                        <label class="mt-2 flex items-center gap-2 text-xs cursor-pointer">
+                            <input type="checkbox" wire:model="removeHero" class="rounded border-slate-200 text-kp-green-900">
+                            حذف تصویر فعلی
+                        </label>
+                    </div>
+                @endif
+                <input type="file" wire:model="heroUpload" accept="image/*" class="input-kp">
+                @error('heroUpload') <p class="error-text">{{ $message }}</p> @enderror
             </div>
 
             <div class="mb-4">

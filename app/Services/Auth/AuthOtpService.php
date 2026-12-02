@@ -10,6 +10,7 @@ use App\Services\Sms\SmsPatternDispatcher;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
@@ -85,9 +86,7 @@ class AuthOtpService
             ]);
         }
 
-        $code = app()->runningUnitTests()
-            ? '123456'
-            : (string) random_int(100000, 999999);
+        $code = $this->generateCode();
 
         Cache::put($this->otpKey($purpose, $mobile), [
             'hash' => Hash::make($code),
@@ -98,24 +97,74 @@ class AuthOtpService
 
         Cache::put($sendKey, $sends + 1, now()->addHour());
 
-        if (! app()->runningUnitTests()) {
-            $event = $purpose === self::PURPOSE_LOGIN ? 'auth.login_otp' : 'auth.register_otp';
-            $result = $this->sms->send(
-                $event,
-                $mobile,
-                ['CODE' => $code],
-                ['dedupe_key' => 'auth_otp:'.$purpose.':'.$mobile, 'dedupe_seconds' => 30]
-            );
+        if ($this->shouldBypassSmsDelivery()) {
+            Log::info('auth otp local bypass', [
+                'purpose' => $purpose,
+                'mobile' => $mobile,
+                'code' => $code,
+            ]);
 
-            if (! $result->success) {
-                Cache::forget($this->otpKey($purpose, $mobile));
-                throw ValidationException::withMessages([
-                    'phone' => 'ارسال پیامک ناموفق بود. لطفاً دوباره تلاش کنید.',
-                ]);
-            }
+            return $mobile;
+        }
+
+        $event = $purpose === self::PURPOSE_LOGIN ? 'auth.login_otp' : 'auth.register_otp';
+        $result = $this->sms->send(
+            $event,
+            $mobile,
+            ['CODE' => $code],
+            ['dedupe_key' => 'auth_otp:'.$purpose.':'.$mobile, 'dedupe_seconds' => 30]
+        );
+
+        if (! $result->success) {
+            Cache::forget($this->otpKey($purpose, $mobile));
+            throw ValidationException::withMessages([
+                'phone' => 'ارسال پیامک ناموفق بود. لطفاً دوباره تلاش کنید.',
+            ]);
         }
 
         return $mobile;
+    }
+
+    /**
+     * Fixed OTP shown in local UI when SMS bypass is active.
+     */
+    public function localDevCode(): ?string
+    {
+        if (! $this->shouldBypassSmsDelivery()) {
+            return null;
+        }
+
+        $code = trim((string) config('auth.otp.local_code', '123456'));
+
+        return $code !== '' ? $code : '123456';
+    }
+
+    private function generateCode(): string
+    {
+        if (app()->runningUnitTests()) {
+            return '123456';
+        }
+
+        if ($this->shouldBypassSmsDelivery()) {
+            $fixed = trim((string) config('auth.otp.local_code', '123456'));
+
+            return $fixed !== '' ? $fixed : '123456';
+        }
+
+        return (string) random_int(100000, 999999);
+    }
+
+    private function shouldBypassSmsDelivery(): bool
+    {
+        if (app()->runningUnitTests()) {
+            return true;
+        }
+
+        if (! app()->environment('local')) {
+            return false;
+        }
+
+        return (bool) config('auth.otp.bypass_sms', true);
     }
 
     public function verifyCode(string $purpose, string $rawMobile, string $code): string

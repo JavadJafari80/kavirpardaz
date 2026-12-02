@@ -1,6 +1,91 @@
 @include('livewire.public.shop.partials.shop-assets')
 
-<div class="kpa-container kps-page">
+<div>
+{{-- Mobile app cart (≤767) --}}
+<div class="kpa-app-cart md:hidden">
+    <div class="kpa-app-cart__steps" aria-label="مراحل خرید">
+        <span class="is-current">سبد خرید</span>
+        <span>›</span>
+        <span>بررسی و ارسال</span>
+        <span>›</span>
+        <span>پرداخت</span>
+    </div>
+
+    <div class="kpa-app-cart__tabs" role="tablist">
+        <button type="button" class="kpa-app-cart__tab is-active" role="tab" aria-selected="true">سبد خرید شما</button>
+        <a href="{{ route('account.wishlist') }}" class="kpa-app-cart__tab" role="tab" aria-selected="false" @guest onclick="event.preventDefault(); window.location='{{ route('login') }}';" @endguest>خرید بعدی</a>
+    </div>
+
+    <div class="kpa-app-cart__tip">
+        <span class="kpa-app-cart__tip-icon"><i class="fas fa-truck"></i></span>
+        <div>
+            <strong>ارسال و پشتیبانی تخصصی</strong>
+            <p>پس از ثبت سفارش سخت‌افزار، موجودی و قیمت از سرور تأیید می‌شود و تیم کویر پرداز ارگ پیگیری می‌کند.</p>
+        </div>
+    </div>
+
+    @if ($cart->items->isEmpty())
+        <div class="kpa-app-cart__empty">
+            <div class="kpa-app-cart__empty-art" aria-hidden="true"><i class="fas fa-shopping-bag"></i></div>
+            <h2>سبد خرید شما خالی است!</h2>
+            <p>در حال حاضر هیچ کالایی برای خرید انتخاب نشده است</p>
+            <a href="{{ route('shop.index') }}" class="kpa-btn kpa-btn--primary">مشاهده فروشگاه</a>
+        </div>
+    @else
+        <div class="kpa-app-cart-list">
+            @foreach ($cart->items as $item)
+                @php
+                    $unit = app(\App\Services\Store\StorePricingService::class)->unitPriceFor($item->product, $item->variation);
+                    $line = bcmul($unit, (string) $item->quantity, 2);
+                @endphp
+                <article class="kpa-app-cart-card" wire:key="cart-m-{{ $item->id }}">
+                    <div class="kpa-app-cart-card__media">
+                        @if ($item->product?->primaryImage)
+                            <img src="{{ asset('storage/'.$item->product->primaryImage->path) }}" alt="">
+                        @else
+                            <i class="fas fa-microchip"></i>
+                        @endif
+                    </div>
+                    <div class="kpa-app-cart-card__body">
+                        <a href="{{ route('shop.product', $item->product->slug) }}">{{ $item->product->name }}</a>
+                        @if ($item->variation)
+                            <small>{{ $item->variation->label }}</small>
+                        @endif
+                        <strong>{{ number_format((float) $line) }} تومان</strong>
+                        <div class="kpa-app-cart-card__row">
+                            <div class="kpa-app-qty">
+                                <button type="button" wire:click="updateQty({{ $item->id }}, {{ max(1, $item->quantity - 1) }})" aria-label="کاهش">−</button>
+                                <span>{{ $item->quantity }}</span>
+                                <button type="button" wire:click="updateQty({{ $item->id }}, {{ $item->quantity + 1 }})" aria-label="افزایش">+</button>
+                            </div>
+                            <button type="button" class="kpa-app-cart-remove" wire:click="remove({{ $item->id }})">حذف</button>
+                        </div>
+                    </div>
+                </article>
+            @endforeach
+        </div>
+
+        <div class="kps-cart-foot kpa-app-cart-foot">
+            <div class="kps-cart-total">جمع: {{ number_format((float) $totals['subtotal']) }} تومان</div>
+            <div style="display:flex;gap:.6rem;flex-wrap:wrap;margin-top:.65rem">
+                <a href="{{ route('shop.index') }}" class="kpa-btn kpa-btn--outline">ادامه خرید</a>
+                <a href="{{ route('shop.checkout') }}" class="kpa-btn kpa-btn--gold">
+                    <i class="fas fa-credit-card"></i> ادامه تسویه
+                </a>
+            </div>
+        </div>
+    @endif
+</div>
+
+{{-- Desktop cart --}}
+<div class="kpa-page hidden md:block">
+    <x-public.ui.page-hero
+        eyebrow="سبد خرید"
+        title="بررسی اقلام قبل از تسویه"
+        lead="موجودی و قیمت‌ها هنگام ثبت سفارش از سرور تأیید می‌شوند."
+    />
+
+    <div class="kpa-container kps-page">
     <nav class="kpa-breadcrumb" aria-label="مسیر صفحه">
         <a href="{{ route('home') }}">خانه</a>
         <span class="sep">/</span>
@@ -10,12 +95,6 @@
     </nav>
 
     @include('livewire.public.shop.partials.shop-toolbar', ['current' => 'cart'])
-
-    <section class="kpa-hero" style="margin-bottom:1.5rem;padding:2.25rem 1.5rem">
-        <span class="kpa-hero-badge"><i class="fas fa-shopping-basket"></i> سبد خرید</span>
-        <h1>بررسی اقلام قبل از تسویه</h1>
-        <p>موجودی و قیمت‌ها هنگام ثبت سفارش از سرور تأیید می‌شوند.</p>
-    </section>
 
     @if (session('success'))
         <div class="kps-flash ok"><i class="fas fa-check-circle"></i> {{ session('success') }}</div>
@@ -90,4 +169,6 @@
             </div>
         </div>
     @endif
+    </div>
+</div>
 </div>

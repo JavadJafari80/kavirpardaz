@@ -103,7 +103,12 @@ class ProductCatalogService
                 $data['sort_order'] = (int) $data['sort_order'];
             }
 
-            $updatable = array_filter($data, fn ($k) => in_array($k, ['category_id', 'type', 'sku', 'name', 'menu_title', 'show_in_menu', 'slug', 'short_description', 'description', 'specifications', 'base_price', 'price_type', 'calculator_type', 'is_active', 'is_featured', 'sort_order', 'meta_title', 'meta_description'], true), 2);
+            $updatable = array_filter($data, fn ($k) => in_array($k, [
+                'category_id', 'type', 'sku', 'name', 'name_en', 'menu_title', 'show_in_menu', 'slug',
+                'short_description', 'description', 'specifications', 'base_price', 'price_type',
+                'calculator_type', 'is_active', 'publish_status', 'is_featured', 'sort_order',
+                'meta_title', 'meta_description', 'cta_label', 'contact_phone', 'hero_image',
+            ], true), 2);
 
             $product->update($updatable);
             $this->syncAttributeValues($product, $attributeValues);
@@ -122,13 +127,27 @@ class ProductCatalogService
 
     public function deleteProduct(Product $product): void
     {
-        foreach ($product->images as $image) {
-            if (Storage::disk('public')->exists($image->path)) {
-                Storage::disk('public')->delete($image->path);
-            }
+        if ($product->pricingPlans()->exists()) {
+            throw ValidationException::withMessages([
+                'product' => 'این محصول طرح قیمت فعال دارد و قابل حذف نیست. ابتدا طرح‌ها را حذف کنید.',
+            ]);
         }
 
-        $product->forceDelete();
+        DB::transaction(function () use ($product) {
+            $product->leads()->update(['product_id' => null]);
+
+            foreach ($product->images as $image) {
+                if (Storage::disk('public')->exists($image->path)) {
+                    Storage::disk('public')->delete($image->path);
+                }
+            }
+
+            if ($product->hero_image && Storage::disk('public')->exists($product->hero_image)) {
+                Storage::disk('public')->delete($product->hero_image);
+            }
+
+            $product->delete();
+        });
     }
 
     public function reorderProducts(array $orderedIds): void

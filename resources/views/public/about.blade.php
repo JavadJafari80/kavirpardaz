@@ -1,85 +1,289 @@
 @extends('layouts.public')
 
-@section('title_suffix', ' - درباره ما')
+@section('title_suffix', '')
+
+@php
+    $heroBtnUrl = $settings->hero_button_url ?: '#about-mission';
+    if ($heroBtnUrl && ! str_starts_with($heroBtnUrl, 'http') && ! str_starts_with($heroBtnUrl, '/') && ! str_starts_with($heroBtnUrl, '#')) {
+        $heroBtnUrl = '/'.ltrim($heroBtnUrl, '/');
+    }
+    $ctaUrl = $settings->cta_button_url ?: route('contact');
+    if ($ctaUrl && ! str_starts_with($ctaUrl, 'http') && ! str_starts_with($ctaUrl, '/')) {
+        $ctaUrl = '/'.ltrim($ctaUrl, '/');
+    }
+    $ctaImage = $settings->cta_image
+        ? asset('storage/'.ltrim($settings->cta_image, '/'))
+        : null;
+    $heroImage = $settings->introImageUrl() ?: asset('img/home/about.png');
+    $heroTitle = $settings->hero_title ?: 'درباره کویر پرداز ارگ';
+@endphp
+
+@push('styles')
+    @vite(['resources/css/public/about.css'])
+@endpush
 
 @section('content')
+<div class="kab">
+    {{-- Hero — light composition like homepage --}}
+    <section class="kab-hero" aria-label="معرفی">
+        <div class="kab-hero__blobs" aria-hidden="true">
+            <svg class="kab-hero__blob kab-hero__blob--tl" viewBox="0 0 600 600">
+                <path d="M446.5,332.5Q416,415,335.5,453.5Q255,492,174.5,451Q94,410,77,322.5Q60,235,112,160.5Q164,86,253.5,79Q343,72,410,136Q477,200,446.5,332.5Z" fill="#076E57" fill-opacity="0.08"/>
+            </svg>
+            <svg class="kab-hero__blob kab-hero__blob--br" viewBox="0 0 600 600">
+                <path d="M465,342Q432,434,341.5,468.5Q251,503,167,454Q83,405,69.5,310Q56,215,121,144.5Q186,74,280,79.5Q374,85,436,167.5Q498,250,465,342Z" fill="#93B029" fill-opacity="0.14"/>
+            </svg>
+            <svg class="kab-hero__scatter" viewBox="0 0 200 200" fill="none">
+                <circle cx="30" cy="40" r="4" fill="#93B029"/>
+                <circle cx="150" cy="25" r="3" fill="#076E57"/>
+                <polygon points="100,15 107,27 93,27" stroke="#93B029" stroke-width="1.5"/>
+                <circle cx="55" cy="145" r="5" stroke="#93B029" stroke-width="1.5"/>
+            </svg>
+        </div>
 
-    <div class="kpa-container kpa-section">
-        <nav class="kpa-breadcrumb" aria-label="مسیر صفحه">
-            <a href="{{ route('home') }}">خانه</a>
-            <span class="sep">/</span>
-            <span class="current">درباره ما</span>
-        </nav>
+        <div class="kab-wrap kab-hero__grid">
+            <div class="kab-hero__copy">
+                @if ($settings->hero_badge)
+                    <span class="kab-pill">
+                        <span class="kab-pill__dot" aria-hidden="true"></span>
+                        {{ $settings->hero_badge }}
+                    </span>
+                @endif
 
-        <section class="kpa-hero">
-            <span class="kpa-hero-badge"><i class="fas fa-building"></i> درباره شرکت</span>
-            <h1>شرکت کویر پرداز ارگ</h1>
-            <p>ارائه‌دهنده راه‌حل‌های حسابداری پیشرفته، قابل‌اعتماد و اقتصادی برای سازمان‌ها و کسب‌وکارها در ابعاد مختلف</p>
+                <h1 class="kab-hero__title">{{ $heroTitle }}</h1>
+
+                @if ($settings->hero_subtitle)
+                    <p class="kab-hero__lead">{{ $settings->hero_subtitle }}</p>
+                @elseif ($settings->intro_body)
+                    <p class="kab-hero__lead">{{ \Illuminate\Support\Str::limit(strip_tags($settings->intro_body), 200) }}</p>
+                @endif
+
+                <div class="kab-hero__actions">
+                    @if ($settings->hero_button_label)
+                        <a href="{{ $heroBtnUrl }}" class="kab-btn kab-btn--dark">
+                            {{ $settings->hero_button_label }}
+                            <i class="fas fa-arrow-left" aria-hidden="true"></i>
+                        </a>
+                    @endif
+                    <a href="{{ route('consultation.booking') }}" class="kab-btn kab-btn--outline-gold">
+                        <i class="fas fa-headset" aria-hidden="true"></i>
+                        درخواست مشاوره
+                    </a>
+                </div>
+
+                @if ($settings->show_stats && $stats->isNotEmpty())
+                    <div class="kab-hero__trust">
+                        @foreach ($stats->take(3) as $stat)
+                            <div class="kab-hero__trust-item">
+                                <span class="kab-hero__trust-icon" aria-hidden="true"><i class="{{ $stat->icon ?: 'fas fa-check' }}"></i></span>
+                                <span>
+                                    <strong>{{ $stat->value }}</strong>
+                                    <small>{{ $stat->label }}</small>
+                                </span>
+                            </div>
+                        @endforeach
+                    </div>
+                @endif
+            </div>
+
+            <div class="kab-hero__media">
+                <div class="kab-hero__frame">
+                    <img
+                        src="{{ $heroImage }}"
+                        alt="{{ $settings->intro_title ?: $heroTitle }}"
+                        width="640"
+                        height="520"
+                        fetchpriority="high"
+                    >
+                </div>
+            </div>
+        </div>
+    </section>
+
+    {{-- Intro narrative --}}
+    @if ($settings->intro_title || $settings->intro_body)
+        <section class="kab-section" id="about-intro">
+            <div class="kab-wrap kab-intro">
+                <header class="kab-section-head">
+                    <span class="kab-eyebrow"><i class="fas fa-building" aria-hidden="true"></i> معرفی شرکت</span>
+                    <h2>{{ $settings->intro_title ?: 'داستان کویر پرداز ارگ' }}</h2>
+                </header>
+                @if ($settings->intro_body)
+                    <div class="kab-intro__body">{{ $settings->intro_body }}</div>
+                @endif
+            </div>
         </section>
+    @endif
 
-        <div class="grid lg:grid-cols-5 gap-6 mb-10">
-            <div class="lg:col-span-3 kpa-card kpa-card--pad">
-                <h2 class="kpa-title text-lg mb-4 flex items-center gap-2">
-                    <span class="w-9 h-9 rounded-lg flex items-center justify-center" style="background: var(--kpa-green-soft); color: var(--kpa-green);"><i class="fas fa-info text-sm"></i></span>
-                    معرفی شرکت
-                </h2>
-                <p class="text-[0.9rem] leading-8" style="color: var(--kpa-muted); text-align: justify;">
-                    {{ $companyInfo['description'] }}
-                </p>
+    {{-- Mission / Vision --}}
+    @if ($settings->mission || $settings->vision)
+        <section class="kab-section kab-section--soft" id="about-mission">
+            <div class="kab-wrap">
+                <header class="kab-section-head kab-section-head--center">
+                    <span class="kab-eyebrow"><i class="fas fa-compass" aria-hidden="true"></i> مسیر ما</span>
+                    <h2>مأموریت و چشم‌انداز</h2>
+                    <p>تعهد ما به استقرار درست، آموزش کاربردی و پشتیبانی مستمر</p>
+                </header>
+                <div class="kab-mv">
+                    @if ($settings->mission)
+                        <article class="kab-card kab-mv__card">
+                            <span class="kab-card__icon" aria-hidden="true"><i class="fas fa-flag"></i></span>
+                            <h3>مأموریت ما</h3>
+                            <p>{{ $settings->mission }}</p>
+                        </article>
+                    @endif
+                    @if ($settings->vision)
+                        <article class="kab-card kab-mv__card">
+                            <span class="kab-card__icon kab-card__icon--gold" aria-hidden="true"><i class="fas fa-bullseye"></i></span>
+                            <h3>چشم‌انداز ما</h3>
+                            <p>{{ $settings->vision }}</p>
+                        </article>
+                    @endif
+                </div>
             </div>
+        </section>
+    @endif
 
-            <div class="lg:col-span-2 flex flex-col gap-6">
-                <div class="kpa-card kpa-card--pad">
-                    <h3 class="kpa-title text-base mb-3 flex items-center gap-2">
-                        <span class="w-8 h-8 rounded-lg flex items-center justify-center" style="background: var(--kpa-gold-soft); color: var(--kpa-gold-deep);"><i class="fas fa-bullseye text-xs"></i></span>
-                        مأموریت ما
-                    </h3>
-                    <p class="text-[0.86rem] leading-7" style="color: var(--kpa-muted);">{{ $companyInfo['mission'] }}</p>
-                </div>
-                <div class="kpa-card kpa-card--pad">
-                    <h3 class="kpa-title text-base mb-3 flex items-center gap-2">
-                        <span class="w-8 h-8 rounded-lg flex items-center justify-center" style="background: var(--kpa-gold-soft); color: var(--kpa-gold-deep);"><i class="fas fa-eye text-xs"></i></span>
-                        چشم‌انداز ما
-                    </h3>
-                    <p class="text-[0.86rem] leading-7" style="color: var(--kpa-muted);">{{ $companyInfo['vision'] }}</p>
+    {{-- Values --}}
+    @if ($settings->show_values && $values->isNotEmpty())
+        <section class="kab-section">
+            <div class="kab-wrap">
+                <header class="kab-section-head kab-section-head--center">
+                    <span class="kab-eyebrow"><i class="fas fa-gem" aria-hidden="true"></i> ارزش‌ها</span>
+                    <h2>{{ $settings->values_title ?: 'ارزش‌هایی که روی آن‌ها ایستاده‌ایم' }}</h2>
+                </header>
+                <div class="kab-values">
+                    @foreach ($values as $value)
+                        <article class="kab-card kab-values__card">
+                            <span class="kab-card__icon" aria-hidden="true"><i class="{{ $value->icon ?: 'fas fa-star' }}"></i></span>
+                            <h3>{{ $value->title }}</h3>
+                            @if ($value->description)
+                                <p>{{ $value->description }}</p>
+                            @endif
+                        </article>
+                    @endforeach
                 </div>
             </div>
-        </div>
+        </section>
+    @endif
 
-        <div class="kpa-heading kpa-heading--start">
-            <span class="eyebrow"><i class="fas fa-gem text-[0.6rem]"></i> ارزش‌های ما</span>
-            <h2>اصولی که به آن پایبندیم</h2>
-        </div>
-        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-14">
-            @foreach($companyInfo['values'] as $value)
-                <div class="kpa-feature items-center text-center">
-                    <span class="kpa-feature-icon mx-auto"><i class="fas fa-gem"></i></span>
-                    <h3 class="mx-auto">{{ $value }}</h3>
-                </div>
-            @endforeach
-        </div>
-
-        <div class="kpa-heading kpa-heading--start">
-            <span class="eyebrow"><i class="fas fa-users text-[0.6rem]"></i> تیم ما</span>
-            <h2>تیم متخصص و باتجربه</h2>
-            <p>تیمی از متخصصان حسابداری و نرم‌افزار که پیاده‌سازی و پشتیبانی سامانه شما را بر عهده دارند</p>
-        </div>
-        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            @foreach($teamMembers as $member)
-                <div class="kpa-card kpa-card--hover overflow-hidden text-center">
-                    <div class="h-36 flex items-center justify-center" style="background: var(--kpa-green-fog);">
-                        <span class="w-16 h-16 rounded-full flex items-center justify-center" style="background: var(--kpa-green-soft); border: 1px solid #C4D9CE; color: var(--kpa-green); font-size: 1.6rem;">
-                            <i class="fas fa-user"></i>
-                        </span>
+    {{-- Full stats band --}}
+    @if ($settings->show_stats && $stats->isNotEmpty())
+        <section class="kab-stats-band" aria-label="آمار و دستاوردها">
+            <div class="kab-wrap kab-stats-band__grid">
+                @foreach ($stats as $stat)
+                    <div class="kab-stats-band__item">
+                        <i class="{{ $stat->icon }}" aria-hidden="true"></i>
+                        <strong>{{ $stat->value }}</strong>
+                        <span>{{ $stat->label }}</span>
                     </div>
-                    <div class="p-5">
-                        <h4 class="font-extrabold text-[0.95rem] mb-1" style="color: var(--kpa-text);">{{ $member['name'] }}</h4>
-                        <p class="text-xs font-bold mb-2" style="color: var(--kpa-gold-deep);">{{ $member['role'] }}</p>
-                        <p class="text-xs leading-6" style="color: var(--kpa-muted);">{{ $member['bio'] }}</p>
+                @endforeach
+            </div>
+        </section>
+    @endif
+
+    {{-- Partners --}}
+    @if ($settings->show_partners && $partners->isNotEmpty())
+        <section class="kab-section">
+            <div class="kab-wrap">
+                <header class="kab-section-head">
+                    <span class="kab-eyebrow"><i class="fas fa-handshake" aria-hidden="true"></i> شبکه همکاری</span>
+                    <h2>{{ $settings->partners_title ?: 'همکاران و شرکای تجاری' }}</h2>
+                </header>
+                <div class="kab-partners">
+                    @foreach ($partners as $partner)
+                        @php $tag = $partner->website_url ? 'a' : 'div'; @endphp
+                        <{{ $tag }}
+                            @if ($partner->website_url) href="{{ $partner->website_url }}" target="_blank" rel="noopener noreferrer" @endif
+                            class="kab-partners__card"
+                            title="{{ $partner->name }}"
+                        >
+                            @if ($partner->logoUrl())
+                                <img src="{{ $partner->logoUrl() }}" alt="{{ $partner->name }}" loading="lazy">
+                            @else
+                                <strong>{{ $partner->name }}</strong>
+                            @endif
+                        </{{ $tag }}>
+                    @endforeach
+                </div>
+            </div>
+        </section>
+    @endif
+
+    {{-- Org chart --}}
+    @if ($settings->show_org_chart && $chartRoots->isNotEmpty())
+        <section class="kab-section kab-section--soft" id="about-team">
+            <div class="kab-wrap">
+                <header class="kab-section-head kab-section-head--center">
+                    <span class="kab-eyebrow"><i class="fas fa-sitemap" aria-hidden="true"></i> تیم</span>
+                    <h2>{{ $settings->org_chart_title ?: 'چارت سازمانی' }}</h2>
+                    <p>افرادی که استقرار، آموزش و پشتیبانی شما را جلو می‌برند</p>
+                </header>
+                <div class="kab-org">
+                    @foreach ($chartRoots as $root)
+                        @include('public.partials.about-org-node', ['member' => $root])
+                    @endforeach
+                </div>
+            </div>
+        </section>
+    @endif
+
+    {{-- Timeline --}}
+    @if ($settings->show_timeline && $milestones->isNotEmpty())
+        <section class="kab-section">
+            <div class="kab-wrap">
+                <header class="kab-section-head kab-section-head--center">
+                    <span class="kab-eyebrow"><i class="fas fa-route" aria-hidden="true"></i> مسیر رشد</span>
+                    <h2>{{ $settings->timeline_title ?: 'مسیر رشد ما' }}</h2>
+                </header>
+                <ol class="kab-timeline">
+                    @foreach ($milestones as $item)
+                        <li class="kab-timeline__item">
+                            <div class="kab-timeline__icon" aria-hidden="true">
+                                <i class="{{ $item->icon ?: 'fas fa-flag' }}"></i>
+                            </div>
+                            <span class="kab-timeline__dot" aria-hidden="true"></span>
+                            <strong class="kab-timeline__year">{{ $item->year_label }}</strong>
+                            <h3 class="kab-timeline__title">{{ $item->title }}</h3>
+                            @if ($item->description)
+                                <p class="kab-timeline__desc">{{ $item->description }}</p>
+                            @endif
+                        </li>
+                    @endforeach
+                </ol>
+            </div>
+        </section>
+    @endif
+
+    {{-- CTA — homepage-style dark rounded band --}}
+    @if ($settings->show_cta && ($settings->cta_title || $settings->cta_body))
+        <section class="kab-section kab-cta-wrap">
+            <div class="kab-wrap">
+                <div class="kab-cta" @if ($ctaImage) style="--kab-cta-image: url('{{ $ctaImage }}')" @endif>
+                    <svg class="kab-cta__waves" viewBox="0 0 1200 320" preserveAspectRatio="none" aria-hidden="true">
+                        <path d="M0 190C240 130 480 260 760 200C980 155 1100 180 1200 165V320H0V190Z" fill="#076E57"/>
+                        <path d="M0 245C300 210 540 295 860 245C1040 218 1130 230 1200 220V320H0V245Z" fill="#93B029" fill-opacity="0.45"/>
+                    </svg>
+                    <div class="kab-cta__inner">
+                        <div class="kab-cta__copy">
+                            <span class="kab-cta__badge">شروع همکاری هوشمند</span>
+                            @if ($settings->cta_title)
+                                <h2>{{ $settings->cta_title }}</h2>
+                            @endif
+                            @if ($settings->cta_body)
+                                <p>{{ $settings->cta_body }}</p>
+                            @endif
+                        </div>
+                        <div class="kab-cta__actions">
+                            @if ($settings->cta_button_label)
+                                <a href="{{ $ctaUrl }}" class="kab-btn kab-btn--gold">{{ $settings->cta_button_label }}</a>
+                            @endif
+                            <a href="{{ route('consultation.booking') }}" class="kab-btn kab-btn--ghost">رزرو مشاوره</a>
+                        </div>
                     </div>
                 </div>
-            @endforeach
-        </div>
-    </div>
-
+            </div>
+        </section>
+    @endif
+</div>
 @endsection

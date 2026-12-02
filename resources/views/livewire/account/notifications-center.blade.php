@@ -40,11 +40,11 @@
                                 <span class="acc-badge acc-badge--gold" style="font-size:9px;">جدید</span>
                             @endif
                         </span>
-                        <span style="display:block;font-size:12px;color:#758078;margin-top:4px;line-height:1.9;">{{ $notification->message }}</span>
+                        <span style="display:block;font-size:12px;color:#454C59;margin-top:4px;line-height:1.9;">{{ $notification->message }}</span>
                         <span style="display:flex;align-items:center;gap:12px;margin-top:6px;flex-wrap:wrap;">
                             <span style="font-size:10px;color:#9AA69D;">{{ FormatHelper::faDateTime($notification->created_at) }}</span>
                             @if(! $notification->is_read)
-                                <button type="button" wire:click="markRead({{ $notification->id }})" style="border:none;background:none;font-family:inherit;font-size:10.5px;color:#1D5948;cursor:pointer;font-weight:700;padding:0;">علامت‌گذاری خوانده‌شده</button>
+                                <button type="button" wire:click="markRead({{ $notification->id }})" style="border:none;background:none;font-family:inherit;font-size:10.5px;color:#076E57;cursor:pointer;font-weight:700;padding:0;">علامت‌گذاری خوانده‌شده</button>
                             @endif
                             @if($link)
                                 <a href="{{ route($link['route']) }}" style="font-size:10.5px;color:#92701F;text-decoration:none;font-weight:700;">{{ $link['label'] }} ←</a>

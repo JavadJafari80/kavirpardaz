@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 140" role="img" aria-label="نماد اعتماد الکترونیکی">
+  <defs>
+    <linearGradient id="enamad-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1D5948"/>
+      <stop offset="100%" stop-color="#123D32"/>
+    </linearGradient>
+  </defs>
+  <rect width="120" height="140" rx="12" fill="#F7F8F5" stroke="#D7DED9"/>
+  <path d="M60 18c18 8 34 10 42 12v42c0 24-16 40-42 50-26-10-42-26-42-50V30c8-2 24-4 42-12z" fill="url(#enamad-bg)"/>
+  <path d="M60 34c12 5 23 7 28 8v28c0 15-10 26-28 33-18-7-28-18-28-33V42c5-1 16-3 28-8z" fill="#E2C778"/>
+  <circle cx="60" cy="62" r="14" fill="#123D32"/>
+  <path d="M53 62.5l4.2 4.2 9.8-10" fill="none" stroke="#E2C778" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="60" y="118" text-anchor="middle" font-family="Tahoma, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#123D32">نماد اعتماد</text>
+  <text x="60" y="130" text-anchor="middle" font-family="Tahoma, Arial, sans-serif" font-size="8" fill="#55635B">الکترونیکی</text>
+</svg>

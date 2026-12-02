@@ -22,7 +22,7 @@
 <div style="display:grid;grid-template-columns:1.4fr 1fr;gap:14px;">
 
     <div class="acc-card">
-        <div style="padding:14px 18px 8px;font-size:13px;font-weight:800;display:flex;align-items:center;gap:8px;"><i class="fas fa-list" style="color:#1D5948;"></i> اقلام پیش‌فاکتور</div>
+        <div style="padding:14px 18px 8px;font-size:13px;font-weight:800;display:flex;align-items:center;gap:8px;"><i class="fas fa-list" style="color:#076E57;"></i> اقلام پیش‌فاکتور</div>
         <div class="acc-table-wrap" style="padding:0 0 6px;">
             <table class="acc-table">
                 <thead><tr><th>شرح</th><th>تعداد</th><th>قیمت واحد</th><th>جمع</th></tr></thead>
@@ -35,14 +35,14 @@
                         <td><span class="acc-num">{{ FormatHelper::faMoney($item->line_total) }}</span></td>
                     </tr>
                 @empty
-                    <tr><td colspan="4" style="color:#758078;">ردیفی ثبت نشده است.</td></tr>
+                    <tr><td colspan="4" style="color:#454C59;">ردیفی ثبت نشده است.</td></tr>
                 @endforelse
                 </tbody>
             </table>
         </div>
         @if($quote->terms)
-            <div style="padding:6px 18px 14px;font-size:11.5px;color:#758078;line-height:2;">
-                <b style="color:#202923;">شرایط:</b> {{ $quote->terms }}
+            <div style="padding:6px 18px 14px;font-size:11.5px;color:#454C59;line-height:2;">
+                <b style="color:#13141C;">شرایط:</b> {{ $quote->terms }}
             </div>
         @endif
     </div>
@@ -50,20 +50,20 @@
     <div style="display:flex;flex-direction:column;gap:14px;">
         <div class="acc-card" style="padding:16px 18px;">
             <div style="display:flex;align-items:center;justify-content:space-between;">
-                <span style="font-size:12px;color:#758078;">وضعیت</span>
+                <span style="font-size:12px;color:#454C59;">وضعیت</span>
                 <span class="acc-badge {{ ['accepted' => 'acc-badge--success', 'sent' => 'acc-badge--info', 'viewed' => 'acc-badge--info', 'rejected' => 'acc-badge--danger', 'expired' => 'acc-badge--neutral', 'converted' => 'acc-badge--success', 'draft' => 'acc-badge--neutral', 'pending_approval' => 'acc-badge--warning'][$quote->status] ?? 'acc-badge--neutral' }}">{{ $statuses[$quote->status] ?? $quote->status }}</span>
             </div>
-            <div style="font-size:11px;color:#758078;margin-top:10px;line-height:2;">
+            <div style="font-size:11px;color:#454C59;margin-top:10px;line-height:2;">
                 تبدیل به سفارش فقط برای پیش‌فاکتورهای <b>پذیرفته‌شده</b> امکان‌پذیر است.
             </div>
         </div>
 
         <div class="acc-card" style="padding:16px 18px;">
-            <div style="font-size:13px;font-weight:800;margin-bottom:10px;display:flex;align-items:center;gap:8px;"><i class="fas fa-receipt" style="color:#1D5948;"></i> خلاصه قیمت</div>
-            <div style="display:flex;justify-content:space-between;padding:7px 0;font-size:12px;"><span style="color:#758078;">جمع اقلام</span><span class="acc-num">{{ FormatHelper::faMoney($quote->subtotal) }}</span></div>
-            <div style="display:flex;justify-content:space-between;padding:7px 0;font-size:12px;"><span style="color:#758078;">تخفیف</span><span class="acc-num">-{{ FormatHelper::faMoney($quote->discount_amount) }}</span></div>
-            <div style="display:flex;justify-content:space-between;padding:7px 0;font-size:12px;"><span style="color:#758078;">مالیات</span><span class="acc-num">{{ FormatHelper::faMoney($quote->tax_amount) }}</span></div>
-            <div style="display:flex;justify-content:space-between;padding:10px 12px;margin-top:8px;background:#123D32;color:#fff;border-radius:9px;font-size:13px;">
+            <div style="font-size:13px;font-weight:800;margin-bottom:10px;display:flex;align-items:center;gap:8px;"><i class="fas fa-receipt" style="color:#076E57;"></i> خلاصه قیمت</div>
+            <div style="display:flex;justify-content:space-between;padding:7px 0;font-size:12px;"><span style="color:#454C59;">جمع اقلام</span><span class="acc-num">{{ FormatHelper::faMoney($quote->subtotal) }}</span></div>
+            <div style="display:flex;justify-content:space-between;padding:7px 0;font-size:12px;"><span style="color:#454C59;">تخفیف</span><span class="acc-num">-{{ FormatHelper::faMoney($quote->discount_amount) }}</span></div>
+            <div style="display:flex;justify-content:space-between;padding:7px 0;font-size:12px;"><span style="color:#454C59;">مالیات</span><span class="acc-num">{{ FormatHelper::faMoney($quote->tax_amount) }}</span></div>
+            <div style="display:flex;justify-content:space-between;padding:10px 12px;margin-top:8px;background:#042530;color:#fff;border-radius:9px;font-size:13px;">
                 <span style="color:rgba(255,255,255,.75);">مبلغ کل</span><b class="acc-num">{{ FormatHelper::faMoney($quote->total_amount) }}</b>
             </div>
         </div>

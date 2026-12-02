@@ -1,9 +1,15 @@
 <?php
 
+use App\Http\Controllers\Admin\ArticleMediaUploadController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\QuotePdfController;
 use App\Http\Controllers\Admin\SoftwareDocumentPreviewController;
 use App\Http\Controllers\PaymentController;
+use App\Livewire\Admin\About\AboutPageManager;
+use App\Livewire\Admin\Articles\ArticleForm;
+use App\Livewire\Admin\Articles\ArticleList;
+use App\Livewire\Admin\Articles\CategoryList as ArticleCategoryList;
+use App\Livewire\Admin\Articles\TagList as ArticleTagList;
 use App\Livewire\Admin\Settings\SoftwareDocumentSettings;
 use App\Livewire\Admin\ActivityLogs\ActivityLogList;
 use App\Livewire\Admin\Catalog\AttributeList;
@@ -16,6 +22,7 @@ use App\Livewire\Admin\Catalog\PriceHistoryList;
 use App\Livewire\Admin\Catalog\PriceListManager;
 use App\Livewire\Admin\Catalog\PricingPlanManager;
 use App\Livewire\Admin\Catalog\ProductList;
+use App\Livewire\Admin\Catalog\RahkaranPageManager;
 use App\Livewire\Admin\Catalog\TaxRateList;
 use App\Livewire\Admin\Consultation\CalendarManager;
 use App\Livewire\Admin\Consultation\ConsultationSettingsManager;
@@ -99,12 +106,14 @@ Route::middleware(['web', 'auth', 'verified', 'AdminMiddleware', 'CheckRoleAcces
         Route::get('/settings/software-documents/preview', SoftwareDocumentPreviewController::class)->name('admin.settings.software-documents.preview');
 
         Route::get('/menus', MenuManager::class)->name('admin.menus');
+        Route::get('/about-page', AboutPageManager::class)->name('admin.about-page');
 
         Route::get('/activity-logs', ActivityLogList::class)->name('admin.activity-logs');
 
         Route::prefix('catalog')->name('catalog.')->group(function () {
             Route::get('/categories', CategoryList::class)->name('categories');
             Route::get('/products', ProductList::class)->name('products');
+            Route::get('/rahkaran-pages/{variant?}', RahkaranPageManager::class)->name('rahkaran-pages');
             Route::get('/attributes', AttributeList::class)->name('attributes');
             Route::get('/packages', PackageList::class)->name('packages');
             Route::get('/dependencies', DependencyRuleList::class)->name('dependencies');
@@ -137,6 +146,16 @@ Route::middleware(['web', 'auth', 'verified', 'AdminMiddleware', 'CheckRoleAcces
             Route::get('/create', PhoneQuoteCreate::class)->name('create');
             Route::get('/discount', PhoneQuoteDiscountGate::class)->name('discount');
             Route::get('/{quote}', PhoneQuoteShow::class)->name('show');
+        });
+
+        // ===== مقالات و اخبار =====
+        Route::prefix('articles')->name('admin.articles.')->group(function () {
+            Route::get('/', ArticleList::class)->name('index');
+            Route::get('/create', ArticleForm::class)->name('create');
+            Route::get('/categories', ArticleCategoryList::class)->name('categories');
+            Route::get('/tags', ArticleTagList::class)->name('tags');
+            Route::post('/media', ArticleMediaUploadController::class)->name('media.upload');
+            Route::get('/{article}/edit', ArticleForm::class)->name('edit');
         });
 
         // ===== ماژول مشاوره =====

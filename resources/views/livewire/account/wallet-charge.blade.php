@@ -11,7 +11,7 @@
 <div style="display:grid;grid-template-columns:1.2fr 1fr;gap:14px;align-items:start;">
     <form wire:submit="charge" class="acc-card" style="padding:18px 20px;">
         <div style="font-size:13px;font-weight:800;margin-bottom:14px;display:flex;align-items:center;gap:8px;">
-            <i class="fas fa-wallet" style="color:#1D5948;"></i> مبلغ شارژ
+            <i class="fas fa-wallet" style="color:#076E57;"></i> مبلغ شارژ
         </div>
 
         <div class="acc-field" style="margin-bottom:14px;">
@@ -21,7 +21,7 @@
         </div>
 
         <div style="margin-bottom:16px;">
-            <div style="font-size:10.5px;color:#758078;margin-bottom:8px;">مبالغ پیشنهادی</div>
+            <div style="font-size:10.5px;color:#454C59;margin-bottom:8px;">مبالغ پیشنهادی</div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
                 @foreach([50000, 100000, 200000, 500000] as $preset)
                     <button type="button"
@@ -41,9 +41,9 @@
 
     <div class="acc-card" style="padding:18px 20px;">
         <div style="font-size:13px;font-weight:800;margin-bottom:12px;display:flex;align-items:center;gap:8px;">
-            <i class="fas fa-circle-info" style="color:#C8A24A;"></i> نکات مهم
+            <i class="fas fa-circle-info" style="color:#93B029;"></i> نکات مهم
         </div>
-        <ul style="margin:0;padding:0 18px 0 0;font-size:12px;color:#758078;line-height:2;">
+        <ul style="margin:0;padding:0 18px 0 0;font-size:12px;color:#454C59;line-height:2;">
             <li>حداقل مبلغ شارژ {{ FormatHelper::faMoney(10000) }} است.</li>
             <li>افزایش موجودی فقط پس از تأیید قطعی درگاه انجام می‌شود.</li>
             <li>بازگشت مرورگر به‌تنهایی موجودی را تغییر نمی‌دهد.</li>

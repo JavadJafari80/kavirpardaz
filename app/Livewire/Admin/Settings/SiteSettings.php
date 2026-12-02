@@ -64,6 +64,14 @@ class SiteSettings extends Component
 
     public ?string $address = null;
 
+    public ?string $working_hours = null;
+
+    public ?string $trust_enamad_url = null;
+
+    public ?string $trust_zarinpal_url = null;
+
+    public ?string $trust_samandehi_url = null;
+
     public string $payment_active_gateway = PaymentSettings::GATEWAY_SANDBOX;
 
     public bool $payment_gateway_sandbox_enabled = true;
@@ -119,6 +127,10 @@ class SiteSettings extends Component
         $this->contact_whatsapp = SettingsHelper::get('contact_whatsapp');
         $this->contact_bale = SettingsHelper::get('contact_bale');
         $this->address = SettingsHelper::get('address');
+        $this->working_hours = SettingsHelper::get('working_hours');
+        $this->trust_enamad_url = SettingsHelper::get('trust_enamad_url');
+        $this->trust_zarinpal_url = SettingsHelper::get('trust_zarinpal_url');
+        $this->trust_samandehi_url = SettingsHelper::get('trust_samandehi_url');
 
         $this->payment_active_gateway = (string) SettingsHelper::get(
             'payment_active_gateway',
@@ -240,6 +252,10 @@ class SiteSettings extends Component
         SettingsHelper::set('contact_whatsapp', $this->contact_whatsapp);
         SettingsHelper::set('contact_bale', $this->contact_bale);
         SettingsHelper::set('address', $this->address);
+        SettingsHelper::set('working_hours', $this->working_hours);
+        SettingsHelper::set('trust_enamad_url', $this->trust_enamad_url);
+        SettingsHelper::set('trust_zarinpal_url', $this->trust_zarinpal_url);
+        SettingsHelper::set('trust_samandehi_url', $this->trust_samandehi_url);
 
         SettingsHelper::set('payment_active_gateway', $this->payment_active_gateway);
         SettingsHelper::set('payment_gateway_sandbox_enabled', $this->payment_gateway_sandbox_enabled, 'boolean');
@@ -281,6 +297,10 @@ class SiteSettings extends Component
             'contact_whatsapp',
             'contact_bale',
             'address',
+            'working_hours',
+            'trust_enamad_url',
+            'trust_zarinpal_url',
+            'trust_samandehi_url',
             'mail_username',
             'mail_password',
             'mail_host',
@@ -339,6 +359,10 @@ class SiteSettings extends Component
             'contact_whatsapp' => 'nullable|url|max:255',
             'contact_bale' => 'nullable|url|max:255',
             'address' => 'nullable|string|max:500',
+            'working_hours' => 'nullable|string|max:120',
+            'trust_enamad_url' => 'nullable|url|max:500',
+            'trust_zarinpal_url' => 'nullable|url|max:500',
+            'trust_samandehi_url' => 'nullable|url|max:500',
             'mail_mailer' => 'required|in:smtp,sendmail,log,array',
             'mail_host' => 'nullable|string|max:255',
             'mail_port' => 'nullable|string|max:10',
@@ -438,6 +462,9 @@ class SiteSettings extends Component
             'contact_email.email' => 'فرمت ایمیل تماس صحیح نیست.',
             'contact_whatsapp.url' => 'لینک واتساپ باید یک آدرس معتبر باشد (مثلاً https://wa.me/98...).',
             'contact_bale.url' => 'لینک بله باید یک آدرس معتبر باشد.',
+            'trust_enamad_url.url' => 'لینک نماد اعتماد باید یک آدرس معتبر باشد.',
+            'trust_zarinpal_url.url' => 'لینک نماد زرین‌پال باید یک آدرس معتبر باشد.',
+            'trust_samandehi_url.url' => 'لینک نماد ساماندهی باید یک آدرس معتبر باشد.',
             'payment_active_gateway.required' => 'انتخاب درگاه فعال الزامی است.',
             'payment_active_gateway.in' => 'درگاه انتخاب‌شده معتبر نیست.',
             'payment_zarinpal_currency.in' => 'واحد پولی زرین‌پال باید ریال یا تومان باشد.',

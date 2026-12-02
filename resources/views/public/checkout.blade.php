@@ -3,19 +3,20 @@
 @section('title_suffix', ' - تسویه سفارش')
 
 @section('content')
-    <div class="kpa-container kpa-section">
-        <nav class="kpa-breadcrumb" aria-label="مسیر صفحه">
-            <a href="{{ route('home') }}">صفحه اصلی</a>
-            <span class="sep">/</span>
-            <span class="current">تسویه سفارش</span>
-        </nav>
+    <div class="kpa-page">
+        <x-public.ui.page-hero
+            eyebrow="بررسی نهایی و ثبت سفارش"
+            title="تسویه سفارش"
+            lead="انتخاب‌های شما با موتور قیمت‌گذاری در سرور بازمحاسبه می‌شود؛ پس از ثبت سفارش وارد مرحله پرداخت می‌شوید."
+        />
 
-        <section class="kpa-hero">
-            <span class="kpa-hero-badge"><i class="fas fa-file-invoice"></i> بررسی نهایی و ثبت سفارش</span>
-            <h1>تسویه سفارش</h1>
-            <p>انتخاب‌های شما با موتور قیمت‌گذاری در سرور بازمحاسبه می‌شود؛ پس از ثبت سفارش وارد مرحله پرداخت می‌شوید.</p>
-        </section>
+        <div class="kpa-page-wrap pb-16">
+            <x-public.ui.breadcrumb :items="[
+                ['label' => 'صفحه اصلی', 'url' => route('home')],
+                ['label' => 'تسویه سفارش'],
+            ]" />
 
-        <livewire:public.checkout-form />
+            <livewire:public.checkout-form />
+        </div>
     </div>
 @endsection

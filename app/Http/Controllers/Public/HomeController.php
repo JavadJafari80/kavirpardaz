@@ -4,8 +4,11 @@ namespace App\Http\Controllers\Public;
 
 use App\Helpers\SettingsHelper;
 use App\Http\Controllers\Controller;
+use App\Models\Content\Article;
 use App\Models\PricingPlan;
 use App\Models\Product;
+use App\Models\Store\StoreProduct;
+use Illuminate\Support\Facades\Cache;
 
 class HomeController extends Controller
 {
@@ -15,11 +18,38 @@ class HomeController extends Controller
         $metaDescription = SettingsHelper::get('site_description')
             ?: 'فروش، استقرار، آموزش و پشتیبانی نرم‌افزارهای حسابداری سپیدار، دشت و سپیدار ابری با محاسبه آنلاین قیمت و صدور پیش‌فاکتور.';
 
+        $homeArticlesLimit = (int) SettingsHelper::get('home_articles_count', 3);
+        if ($homeArticlesLimit < 1) {
+            $homeArticlesLimit = 3;
+        }
+        if ($homeArticlesLimit > 12) {
+            $homeArticlesLimit = 12;
+        }
+
+        $latestArticles = Cache::remember('home.latest_articles', 300, function () use ($homeArticlesLimit) {
+            return Article::query()
+                ->forHomepage()
+                ->with(['category:id,name,slug'])
+                ->limit($homeArticlesLimit)
+                ->get();
+        });
+
+        $featuredHardware = Cache::remember('home.featured_hardware', 300, function () {
+            return StoreProduct::query()
+                ->where('publish_status', StoreProduct::PUBLISH_PUBLISHED)
+                ->where('show_in_shop', true)
+                ->with(['primaryImage', 'brand:id,name,slug'])
+                ->orderByDesc('is_featured')
+                ->orderByDesc('id')
+                ->limit(10)
+                ->get();
+        });
+
         return view('public.home', [
             'metaTitle' => $metaTitle,
             'metaDescription' => $metaDescription,
             'canonicalUrl' => route('home'),
-            // داده واقعی از موتور قیمت‌گذاری برای کارت‌های معرفی
+            'bodyClass' => 'kpa-page-home',
             'sepidarProduct' => $this->productByCalculator(Product::CALCULATOR_MODULE),
             'cloudProduct' => $this->productByCalculator(Product::CALCULATOR_CLOUD),
             'cloudPlans' => $this->cloudPlans(),
@@ -29,6 +59,10 @@ class HomeController extends Controller
                 ->where('calculator_type', Product::CALCULATOR_DASHT)
                 ->whereHas('activePricingPlan')
                 ->count(),
+            'latestArticles' => $latestArticles,
+            'featuredHardware' => $featuredHardware,
+            'rahkaranCloud' => Product::query()->published()->where('slug', 'rahkaran-cloud')->first(),
+            'rahkaranOnPremise' => Product::query()->published()->where('slug', 'rahkaran-on-premise')->first(),
         ]);
     }
 

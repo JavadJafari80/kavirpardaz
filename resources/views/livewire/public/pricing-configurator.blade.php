@@ -2,17 +2,17 @@
     <style>
         /* ===== Pricing configurator — scoped (kpa-cfg) ===== */
         .kpa-cfg {
-            --cfg-green: #1D5948;
-            --cfg-green-dark: #123D32;
+            --cfg-green: #076E57;
+            --cfg-green-dark: #042530;
             --cfg-green-soft: #EDF4F0;
-            --cfg-gold: #C8A24A;
-            --cfg-gold-light: #E2C778;
+            --cfg-gold: #93B029;
+            --cfg-gold-light: #B2D235;
             --cfg-gold-deep: #8A6B2E;
             --cfg-line: #E5E9E4;
             --cfg-line-strong: #D3DACF;
-            --cfg-muted: #758078;
-            --cfg-text: #202923;
-            --cfg-bg: #F7F8F5;
+            --cfg-muted: #454C59;
+            --cfg-text: #13141C;
+            --cfg-bg: #F7FBF9;
             --cfg-danger: #B3261E;
         }
 
@@ -274,7 +274,7 @@
         </div>
 
         <div class="w-full rounded-full h-2 overflow-hidden" style="background: var(--kpa-border);">
-            <div class="h-2 rounded-full transition-all duration-300" style="width: {{ $stepPercent }}%; background: linear-gradient(90deg, #1D5948, #C8A24A);"></div>
+            <div class="h-2 rounded-full transition-all duration-300" style="width: {{ $stepPercent }}%; background: linear-gradient(90deg, #076E57, #93B029);"></div>
         </div>
 
         <div class="kp-cfg-stepbar mt-4">

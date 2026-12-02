@@ -296,9 +296,16 @@
                         <input type="text" wire:model.defer="address" placeholder="آدرس دفتر یا سازمان">
                     </div>
                 </div>
+                <div class="input-block">
+                    <label>ساعات کاری (نوار بالای سایت)</label>
+                    <div class="premium-input-box">
+                        <i class="far fa-clock field-icon"></i>
+                        <input type="text" wire:model.defer="working_hours" placeholder="مثلاً شنبه تا چهارشنبه ۹ تا ۲۱">
+                    </div>
+                </div>
 
                 <div class="input-block" style="grid-column: 1 / -1; margin-top: 4px;">
-                    <label style="font-weight:800;color:#123D32;">تلفن‌های بنر نرم‌افزار</label>
+                    <label style="font-weight:800;color:#042530;">تلفن‌های بنر نرم‌افزار</label>
                     <p style="margin:4px 0 0;font-size:12px;color:#758078;">ترتیب نمایش در بنر: تلفن اول، سپس تلفن دوم</p>
                 </div>
                 <div class="input-block">
@@ -317,7 +324,7 @@
                 </div>
 
                 <div class="input-block" style="grid-column: 1 / -1; margin-top: 4px;">
-                    <label style="font-weight:800;color:#123D32;">پیام‌رسان‌های بنر نرم‌افزار</label>
+                    <label style="font-weight:800;color:#042530;">پیام‌رسان‌های بنر نرم‌افزار</label>
                     <p style="margin:4px 0 0;font-size:12px;color:#758078;">ترتیب نمایش بعد از تلفن‌ها: واتساپ، سپس بله</p>
                 </div>
                 <div class="input-block">
@@ -333,6 +340,37 @@
                         <i class="fas fa-comment field-icon"></i>
                         <input type="url" wire:model.defer="contact_bale" placeholder="https://ble.ir/..." dir="ltr">
                     </div>
+                </div>
+
+                <div class="input-block" style="grid-column: 1 / -1; margin-top: 10px;">
+                    <label style="font-weight:800;color:#042530;">نمادهای اعتماد فوتر</label>
+                    <p style="margin:4px 0 0;font-size:12px;color:#758078;">
+                        اگر لینک را خالی بگذارید، همان نماد در فوتر به‌صورت «منقضی‌شده» نمایش داده می‌شود.
+                    </p>
+                </div>
+                <div class="input-block">
+                    <label>لینک نماد اعتماد الکترونیکی</label>
+                    <div class="premium-input-box">
+                        <i class="fas fa-certificate field-icon"></i>
+                        <input type="url" wire:model.defer="trust_enamad_url" placeholder="https://trustseal.enamad.ir/..." dir="ltr">
+                    </div>
+                    @error('trust_enamad_url') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
+                </div>
+                <div class="input-block">
+                    <label>لینک نماد زرین‌پال</label>
+                    <div class="premium-input-box">
+                        <i class="fas fa-shield-halved field-icon"></i>
+                        <input type="url" wire:model.defer="trust_zarinpal_url" placeholder="https://www.zarinpal.com/..." dir="ltr">
+                    </div>
+                    @error('trust_zarinpal_url') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
+                </div>
+                <div class="input-block">
+                    <label>لینک نماد ساماندهی / نشان ملی ثبت</label>
+                    <div class="premium-input-box">
+                        <i class="fas fa-stamp field-icon"></i>
+                        <input type="url" wire:model.defer="trust_samandehi_url" placeholder="https://logo.samandehi.ir/..." dir="ltr">
+                    </div>
+                    @error('trust_samandehi_url') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
                 </div>
             </div>
         </div>

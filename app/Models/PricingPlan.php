@@ -81,6 +81,12 @@ class PricingPlan extends Model
         'sort_order' => 'integer',
     ];
 
+    protected static function booted(): void
+    {
+        static::saved(fn () => app(\App\Services\Catalog\SoftwareHubService::class)->forgetCache());
+        static::deleted(fn () => app(\App\Services\Catalog\SoftwareHubService::class)->forgetCache());
+    }
+
     public function product(): BelongsTo
     {
         return $this->belongsTo(Product::class);

@@ -1,28 +1,37 @@
 @props([
-    'banner' => 'green',       // green | gold | teal
+    'banner' => 'green',       // green | blue | teal | rahkaran
     'tag' => null,             // برچسب گوشه کارت
     'tagIcon' => 'fas fa-fire',
     'kicker',
     'title',
     'subtitle',
     'icon' => 'fas fa-building',
+    'logo' => null,            // مسیر عمومی لوگو محصول
     'metaNote' => null,        // متن کوچک سمت راست متا
     'metaChip' => null,        // چیپ سمت چپ متا
     'features' => [],          // آرایه ویژگی‌ها
     'priceLabel' => 'تعرفه رسمی:',
     'priceNote' => null,
     'priceValue' => 'استعلام آنلاین',
+    'priceHint' => 'بدون نیاز به تماس تلفنی',
     'ctaPrimary' => ['label' => 'محاسبه قیمت', 'url' => '#', 'style' => 'solid', 'icon' => 'fas fa-calculator'],
     'ctaSecondary' => null,    // ['label', 'url', 'style', 'icon']
 ])
 @php
     $bannerClass = 'kph-banner-'.$banner;
-    $tagClass = ['green' => 'kph-cta-solid', 'gold' => 'kph-cta-gold', 'teal' => 'kph-cta-solid'][$banner] ?? 'kph-cta-solid';
+    $tagClass = [
+        'green' => 'kph-cta-solid',
+        'blue' => 'kph-cta-blue',
+        'teal' => 'kph-cta-teal',
+        'gold' => 'kph-cta-gold',
+        'navy' => 'kph-cta-rahkaran',
+        'rahkaran' => 'kph-cta-rahkaran',
+    ][$banner] ?? 'kph-cta-solid';
     $primaryStyle = 'kph-cta-'.$ctaPrimary['style'];
     $secondaryStyle = 'kph-cta-'.($ctaSecondary['style'] ?? 'outline');
 @endphp
 
-<article class="kph-card">
+<article class="kph-card" data-tone="{{ $banner === 'navy' ? 'rahkaran' : $banner }}">
     @if ($tag)
         <span class="kph-card-tag {{ $tagClass }}"><i class="{{ $tagIcon }}"></i> {{ $tag }}</span>
     @endif
@@ -35,7 +44,13 @@
                 <h3>{{ $title }}</h3>
                 <p class="sub">{{ $subtitle }}</p>
             </div>
-            <span class="ico-box"><i class="{{ $icon }}"></i></span>
+            <span class="ico-box {{ $logo ? 'ico-box--logo' : '' }}">
+                @if ($logo)
+                    <img src="{{ asset($logo) }}" alt="{{ $title }}" loading="lazy">
+                @else
+                    <i class="{{ $icon }}"></i>
+                @endif
+            </span>
         </div>
     </div>
 
@@ -59,12 +74,14 @@
             <div>
                 <span>{{ $priceLabel }}</span>
                 @if ($priceNote)
-                    <span class="d-block" style="display:block; color:#1D5948; font-weight:700;">{{ $priceNote }}</span>
+                    <span class="d-block kph-card-price__note">{{ $priceNote }}</span>
                 @endif
             </div>
             <div class="value">
                 {{ $priceValue }}
-                <small>بدون نیاز به تماس تلفنی</small>
+                @if ($priceHint)
+                    <small>{{ $priceHint }}</small>
+                @endif
             </div>
         </div>
 

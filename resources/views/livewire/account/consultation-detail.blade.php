@@ -38,21 +38,21 @@
         {{-- مشخصات جلسه --}}
         <div class="acc-card" style="padding:16px 18px;">
             <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
-                <div style="font-size:13px;font-weight:800;display:flex;align-items:center;gap:8px;"><i class="far fa-calendar-check" style="color:#1D5948;"></i> مشخصات جلسه</div>
+                <div style="font-size:13px;font-weight:800;display:flex;align-items:center;gap:8px;"><i class="far fa-calendar-check" style="color:#076E57;"></i> مشخصات جلسه</div>
                 <span class="acc-badge {{ $badge }}" style="font-size:12px;padding:5px 13px;"><i class="{{ $statusIcon }}" style="font-size:9px;"></i> {{ $statusLabel }}</span>
             </div>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:13px;">
-                <div style="background:#F7F8F5;border-radius:9px;padding:9px 13px;font-size:12px;"><span style="color:#758078;">تاریخ:</span> <b>{{ FormatHelper::faDate($reservation->starts_at) }}</b></div>
-                <div style="background:#F7F8F5;border-radius:9px;padding:9px 13px;font-size:12px;"><span style="color:#758078;">ساعت:</span> <b>{{ FormatHelper::faNum($reservation->starts_at->format('H:i')) }} تا {{ FormatHelper::faNum($reservation->ends_at->format('H:i')) }}</b></div>
-                <div style="background:#F7F8F5;border-radius:9px;padding:9px 13px;font-size:12px;"><span style="color:#758078;">نوع برگزاری:</span> <b>{{ $meetingType?->title }}</b></div>
-                <div style="background:#F7F8F5;border-radius:9px;padding:9px 13px;font-size:12px;"><span style="color:#758078;">مدت:</span> <b>{{ FormatHelper::faNum($reservation->duration_minutes) }} دقیقه</b></div>
-                <div style="grid-column:1/-1;background:#F7F8F5;border-radius:9px;padding:9px 13px;font-size:12px;"><span style="color:#758078;">موضوعات:</span> <b>{{ $reservation->topics->pluck('title_snapshot')->implode('، ') }}</b></div>
+                <div style="background:#F7FBF9;border-radius:9px;padding:9px 13px;font-size:12px;"><span style="color:#454C59;">تاریخ:</span> <b>{{ FormatHelper::faDate($reservation->starts_at) }}</b></div>
+                <div style="background:#F7FBF9;border-radius:9px;padding:9px 13px;font-size:12px;"><span style="color:#454C59;">ساعت:</span> <b>{{ FormatHelper::faNum($reservation->starts_at->format('H:i')) }} تا {{ FormatHelper::faNum($reservation->ends_at->format('H:i')) }}</b></div>
+                <div style="background:#F7FBF9;border-radius:9px;padding:9px 13px;font-size:12px;"><span style="color:#454C59;">نوع برگزاری:</span> <b>{{ $meetingType?->title }}</b></div>
+                <div style="background:#F7FBF9;border-radius:9px;padding:9px 13px;font-size:12px;"><span style="color:#454C59;">مدت:</span> <b>{{ FormatHelper::faNum($reservation->duration_minutes) }} دقیقه</b></div>
+                <div style="grid-column:1/-1;background:#F7FBF9;border-radius:9px;padding:9px 13px;font-size:12px;"><span style="color:#454C59;">موضوعات:</span> <b>{{ $reservation->topics->pluck('title_snapshot')->implode('، ') }}</b></div>
                 @if($reservation->consultant)
-                    <div style="background:#F7F8F5;border-radius:9px;padding:9px 13px;font-size:12px;"><span style="color:#758078;">مشاور:</span> <b>{{ $reservation->consultant->name }}</b></div>
+                    <div style="background:#F7FBF9;border-radius:9px;padding:9px 13px;font-size:12px;"><span style="color:#454C59;">مشاور:</span> <b>{{ $reservation->consultant->name }}</b></div>
                 @endif
             </div>
             @if($reservation->customer_note)
-                <div style="margin-top:11px;background:#F7F8F5;border-radius:9px;padding:9px 13px;font-size:12px;"><span style="color:#758078;">شرح نیاز شما:</span> {{ $reservation->customer_note }}</div>
+                <div style="margin-top:11px;background:#F7FBF9;border-radius:9px;padding:9px 13px;font-size:12px;"><span style="color:#454C59;">شرح نیاز شما:</span> {{ $reservation->customer_note }}</div>
             @endif
         </div>
 
@@ -83,19 +83,19 @@
         {{-- نتیجه جلسه (در صورت انتشار) --}}
         @if($reservation->status === ConsultationReservation::STATUS_COMPLETED && $reservation->result_note)
             <div class="acc-card" style="padding:16px 18px;">
-                <div style="font-size:13px;font-weight:800;margin-bottom:8px;display:flex;align-items:center;gap:8px;"><i class="far fa-file-lines" style="color:#1D5948;"></i> نتیجه جلسه</div>
-                <div style="font-size:12.5px;line-height:2;color:#202923;">{{ $reservation->result_note }}</div>
+                <div style="font-size:13px;font-weight:800;margin-bottom:8px;display:flex;align-items:center;gap:8px;"><i class="far fa-file-lines" style="color:#076E57;"></i> نتیجه جلسه</div>
+                <div style="font-size:12.5px;line-height:2;color:#13141C;">{{ $reservation->result_note }}</div>
             </div>
         @endif
 
         {{-- تاریخچه --}}
         <div class="acc-card">
-            <div style="padding:14px 18px 6px;font-size:13px;font-weight:800;display:flex;align-items:center;gap:8px;"><i class="fas fa-clock-rotate-left" style="color:#1D5948;"></i> تاریخچه رزرو</div>
+            <div style="padding:14px 18px 6px;font-size:13px;font-weight:800;display:flex;align-items:center;gap:8px;"><i class="fas fa-clock-rotate-left" style="color:#076E57;"></i> تاریخچه رزرو</div>
             <ul style="list-style:none;margin:0;padding:4px 18px 14px;">
                 @foreach($reservation->statusHistories as $history)
                     <li style="display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px dashed #EFF2EF;font-size:11.5px;">
                         <span>{{ $history->fromLabel() }} → <b>{{ $history->toLabel() }}</b>
-                            @if($history->note)<span style="color:#758078;">— {{ \Illuminate\Support\Str::limit($history->note, 60) }}</span>@endif
+                            @if($history->note)<span style="color:#454C59;">— {{ \Illuminate\Support\Str::limit($history->note, 60) }}</span>@endif
                         </span>
                         <span style="color:#9AA69D;white-space:nowrap;">{{ FormatHelper::faDate($history->created_at) }}</span>
                     </li>
@@ -107,11 +107,11 @@
     <div style="display:flex;flex-direction:column;gap:14px;">
         {{-- پرداخت --}}
         <div class="acc-card" style="padding:16px 18px;">
-            <div style="font-size:13px;font-weight:800;margin-bottom:10px;display:flex;align-items:center;gap:8px;"><i class="fas fa-credit-card" style="color:#1D5948;"></i> اطلاعات پرداخت</div>
-            <div style="display:flex;justify-content:space-between;padding:7px 0;font-size:12px;"><span style="color:#758078;">مبلغ جلسه</span><span class="acc-num">{{ FormatHelper::faMoney($reservation->amount_total) }}</span></div>
-            <div style="display:flex;justify-content:space-between;padding:7px 0;font-size:12px;"><span style="color:#758078;">وضعیت پرداخت</span><span>{{ $reservation->paid_at ? FormatHelper::faDateTime($reservation->paid_at) : 'پرداخت نشده' }}</span></div>
+            <div style="font-size:13px;font-weight:800;margin-bottom:10px;display:flex;align-items:center;gap:8px;"><i class="fas fa-credit-card" style="color:#076E57;"></i> اطلاعات پرداخت</div>
+            <div style="display:flex;justify-content:space-between;padding:7px 0;font-size:12px;"><span style="color:#454C59;">مبلغ جلسه</span><span class="acc-num">{{ FormatHelper::faMoney($reservation->amount_total) }}</span></div>
+            <div style="display:flex;justify-content:space-between;padding:7px 0;font-size:12px;"><span style="color:#454C59;">وضعیت پرداخت</span><span>{{ $reservation->paid_at ? FormatHelper::faDateTime($reservation->paid_at) : 'پرداخت نشده' }}</span></div>
             @if($reservation->order)
-                <div style="display:flex;justify-content:space-between;padding:7px 0;font-size:12px;"><span style="color:#758078;">سفارش متصل</span><span style="direction:ltr;">{{ $reservation->order->order_number }}</span></div>
+                <div style="display:flex;justify-content:space-between;padding:7px 0;font-size:12px;"><span style="color:#454C59;">سفارش متصل</span><span style="direction:ltr;">{{ $reservation->order->order_number }}</span></div>
             @endif
             @if($reservation->status === ConsultationReservation::STATUS_PENDING_PAYMENT && $reservation->hasPayableOrder())
                 <a href="{{ route('consultation.status', ['number' => $reservation->reservation_number]) }}" class="acc-btn acc-btn--gold w-full" style="justify-content:center;margin-top:10px;"><i class="fas fa-credit-card"></i> تکمیل پرداخت</a>
@@ -121,9 +121,9 @@
         {{-- عملیات --}}
         @if($canCancel)
             <div class="acc-card" style="padding:16px 18px;">
-                <div style="font-size:13px;font-weight:800;margin-bottom:8px;display:flex;align-items:center;gap:8px;"><i class="fas fa-sliders" style="color:#1D5948;"></i> عملیات</div>
+                <div style="font-size:13px;font-weight:800;margin-bottom:8px;display:flex;align-items:center;gap:8px;"><i class="fas fa-sliders" style="color:#076E57;"></i> عملیات</div>
                 @if($reservation->status === ConsultationReservation::STATUS_CONFIRMED && $reservation->starts_at->gt(now()))
-                    <div style="font-size:11.5px;color:#758078;line-height:2;margin-bottom:10px;">
+                    <div style="font-size:11.5px;color:#454C59;line-height:2;margin-bottom:10px;">
                         تغییر زمان جلسه از طریق پشتیبانی و طبق قوانین زیر انجام می‌شود.
                     </div>
                     <button type="button" wire:click="cancel({{ $reservation->id }})" wire:confirm="آیا از لغو این جلسه مطمئن هستید؟"
@@ -131,9 +131,9 @@
                         <i class="fas fa-ban"></i> لغو جلسه
                     </button>
                 @endif
-                <div style="font-size:11px;color:#758078;line-height:2;margin-top:10px;">
-                    <i class="fas fa-rotate-left" style="color:#C8A24A;margin-inline-end:4px;"></i> {{ $cancellationPolicy }}
-                    <br><i class="fas fa-clock-rotate-left" style="color:#C8A24A;margin-inline-end:4px;"></i> {{ $reschedulePolicy }}
+                <div style="font-size:11px;color:#454C59;line-height:2;margin-top:10px;">
+                    <i class="fas fa-rotate-left" style="color:#93B029;margin-inline-end:4px;"></i> {{ $cancellationPolicy }}
+                    <br><i class="fas fa-clock-rotate-left" style="color:#93B029;margin-inline-end:4px;"></i> {{ $reschedulePolicy }}
                 </div>
             </div>
         @endif

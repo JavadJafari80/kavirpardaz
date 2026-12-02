@@ -1,20 +1,20 @@
 <div class="kpa-cl" dir="rtl">
     <style>
         .kpa-cl {
-            --cl-green: var(--kpa-green, #1D5948);
-            --cl-green-dark: var(--kpa-green-dark, #123D32);
-            --cl-green-soft: var(--kpa-green-soft, #EDF4F0);
-            --cl-gold: var(--kpa-gold, #C8A24A);
+            --cl-green: #105761;
+            --cl-green-dark: #0C4549;
+            --cl-green-soft: #E6F3F2;
+            --cl-gold: var(--kpa-gold, #93B029);
             --cl-gold-soft: var(--kpa-gold-soft, #FBF4E3);
             --cl-border: var(--kpa-border, #E5E9E4);
-            --cl-muted: var(--kpa-muted, #758078);
-            --cl-text: var(--kpa-text, #202923);
+            --cl-muted: #454C59;
+            --cl-text: var(--kpa-text, #13141C);
             --cl-radius: 1rem;
             display: flex;
             flex-direction: column;
             gap: 2rem;
             color: var(--cl-text);
-            font-family: var(--kpa-font, 'Vazirmatn', sans-serif);
+            font-family: var(--kpa-font, 'SG Kara', sans-serif);
         }
 
         .kpa-cl-term {
@@ -590,7 +590,7 @@
 
     @if ($periods->count() > 1)
         <div>
-            <div class="kpa-cl-term" role="group" aria-label="دوره اشتراک">
+            <div class="kpa-cl-term" role="group" aria-label="???? ??????">
                 @foreach ($periods as $period)
                     <button type="button"
                             wire:key="term-{{ $period->id }}"
@@ -605,9 +605,9 @@
                     $freePeriod = $periods->firstWhere('free_months', '>', 0) ?? $periods->first();
                 @endphp
                 @if ($freePeriod && (int) $freePeriod->free_months > 0)
-                    با اشتراک {{ $freePeriod->label() }} {{ $freePeriod->free_months }} ماه رایگان است و مبلغ ماهانه با احتساب آن نمایش داده می‌شود.
+                    ?? ?????? {{ $freePeriod->label() }} {{ $freePeriod->free_months }} ??? ?????? ??? ? ???? ?????? ?? ?????? ?? ????? ???? ??????.
                 @else
-                    مبلغ ماهانه بر اساس دوره انتخاب‌شده محاسبه می‌شود.
+                    ???? ?????? ?? ???? ???? ?????????? ?????? ??????.
                 @endif
             </p>
         </div>
@@ -638,24 +638,24 @@
                     @if ($hasDiscount)
                         <p class="kpa-cl-was">
                             <s>{{ number_format($baseMonthly, 0) }}</s>
-                            <span class="kpa-cl-free">{{ $period->free_months }} ماه رایگان</span>
+                            <span class="kpa-cl-free">{{ $period->free_months }} ??? ??????</span>
                         </p>
                     @endif
                     <div class="kpa-cl-price">
                         <span class="kpa-cl-amount">{{ number_format((float) $calc['effective_monthly'], 0) }}</span>
-                        <small>تومان در ماه@if ($period) · {{ $period->label() }}@endif</small>
+                        <small>????? ?? ???@if ($period) � {{ $period->label() }}@endif</small>
                     </div>
                     @if ($period)
                         <p class="kpa-cl-period-total">
-                            مبلغ دوره {{ $period->label() }}:
-                            {{ number_format((float) $calc['total'], 0) }} تومان
+                            ???? ???? {{ $period->label() }}:
+                            {{ number_format((float) $calc['total'], 0) }} ?????
                             @if ($hasDiscount)
-                                (پرداخت {{ $period->billedMonths() }} ماه)
+                                (?????? {{ $period->billedMonths() }} ???)
                             @endif
                         </p>
                     @endif
                 @else
-                    <div class="kpa-cl-price"><span class="kpa-cl-amount">—</span></div>
+                    <div class="kpa-cl-price"><span class="kpa-cl-amount">�</span></div>
                 @endif
 
                 <ul class="kpa-cl-ticks">
@@ -667,9 +667,9 @@
                 @if ($entry['payroll_module'])
                     <label class="kpa-cl-addon" wire:key="addon-{{ $plan->id }}">
                         <input type="checkbox" wire:model.live="payrollAddons.{{ $plan->id }}">
-                        <span>افزودن {{ $entry['payroll_module']->name }}
+                        <span>?????? {{ $entry['payroll_module']->name }}
                             @if ($period)
-                                <small>+{{ number_format((float) $entry['payroll_module']->price, 0) }} تومان در ماه</small>
+                                <small>+{{ number_format((float) $entry['payroll_module']->price, 0) }} ????? ?? ???</small>
                             @endif
                         </span>
                     </label>
@@ -682,15 +682,15 @@
                             wire:loading.attr="disabled"
                             wire:target="buyReadyPlan({{ $plan->id }})">
                         @if(($uiMode ?? 'public') === 'phone_quote')
-                            <span wire:loading.remove wire:target="buyReadyPlan({{ $plan->id }})"><i class="fas fa-check"></i> انتخاب برای پیش‌فاکتور</span>
-                            <span wire:loading wire:target="buyReadyPlan({{ $plan->id }})"><i class="fas fa-spinner fa-spin"></i> در حال ثبت…</span>
+                            <span wire:loading.remove wire:target="buyReadyPlan({{ $plan->id }})"><i class="fas fa-check"></i> ?????? ???? ??????????</span>
+                            <span wire:loading wire:target="buyReadyPlan({{ $plan->id }})"><i class="fas fa-spinner fa-spin"></i> ?? ??? ???�</span>
                         @else
-                            <span wire:loading.remove wire:target="buyReadyPlan({{ $plan->id }})"><i class="fas fa-lock"></i> ثبت سفارش و پرداخت</span>
-                            <span wire:loading wire:target="buyReadyPlan({{ $plan->id }})"><i class="fas fa-spinner fa-spin"></i> در حال انتقال…</span>
+                            <span wire:loading.remove wire:target="buyReadyPlan({{ $plan->id }})"><i class="fas fa-lock"></i> ??? ????? ? ??????</span>
+                            <span wire:loading wire:target="buyReadyPlan({{ $plan->id }})"><i class="fas fa-spinner fa-spin"></i> ?? ??? ??????�</span>
                         @endif
                     </button>
                     @if(($uiMode ?? 'public') !== 'phone_quote')
-                        <a href="{{ route('contact') }}" class="kpa-cl-btn kpa-cl-btn--outline">درخواست خرید و مشاوره</a>
+                        <a href="{{ route('contact') }}" class="kpa-cl-btn kpa-cl-btn--outline">??????? ???? ? ??????</a>
                     @endif
                 </div>
             </article>
@@ -698,32 +698,32 @@
 
         @if ($bundlePlan)
             <article class="kpa-cl-plan is-custom" wire:key="plan-card-custom" id="plan-{{ str_replace('_', '-', $bundlePlan->slug) }}">
-                <h3 class="kpa-cl-plan-title">{{ $bundlePlan->badge ?: 'بسته اختصاصی' }}</h3>
-                <p class="kpa-cl-plan-desc">{{ $bundlePlan->description ?: 'با چند سؤال کوتاه بسته خود را بسازید' }}</p>
+                <h3 class="kpa-cl-plan-title">{{ $bundlePlan->badge ?: '???? ???????' }}</h3>
+                <p class="kpa-cl-plan-desc">{{ $bundlePlan->description ?: '?? ??? ???? ????? ???? ??? ?? ??????' }}</p>
 
                 <div class="kpa-cl-price">
                     @if (! empty($bundleCalculation))
                         <span class="kpa-cl-amount">{{ number_format((float) $bundleCalculation['effective_monthly'], 0) }}</span>
-                        <small>تومان در ماه</small>
+                        <small>????? ?? ???</small>
                     @else
                         @php
                             $baseModule = $bundlePlan->modules()->where('is_active', true)->where('is_required', true)->orderBy('sort_order')->first();
                         @endphp
-                        <span class="kpa-cl-amount">{{ $baseModule ? number_format((float) $baseModule->price, 0) : '—' }}</span>
-                        <small>تومان در ماه — از</small>
+                        <span class="kpa-cl-amount">{{ $baseModule ? number_format((float) $baseModule->price, 0) : '�' }}</span>
+                        <small>????? ?? ??? � ??</small>
                     @endif
                 </div>
-                <p class="kpa-cl-period-total">قیمت متناسب با انتخاب شما</p>
+                <p class="kpa-cl-period-total">???? ?????? ?? ?????? ???</p>
 
                 <ul class="kpa-cl-ticks">
-                    <li><i class="fas fa-check"></i> پاسخ به چند سؤال کوتاه</li>
-                    <li><i class="fas fa-check"></i> انتخاب خودکار سیستم‌ها</li>
-                    <li><i class="fas fa-check"></i> امکان افزودن کاربر</li>
-                    <li><i class="fas fa-check"></i> ثبت درخواست در همین صفحه</li>
+                    <li><i class="fas fa-check"></i> ???? ?? ??? ???? ?????</li>
+                    <li><i class="fas fa-check"></i> ?????? ?????? ????????</li>
+                    <li><i class="fas fa-check"></i> ????? ?????? ?????</li>
+                    <li><i class="fas fa-check"></i> ??? ??????? ?? ???? ????</li>
                 </ul>
 
                 <div class="kpa-cl-actions">
-                    <a href="#cloud-builder" class="kpa-cl-btn kpa-cl-btn--gold">ساخت بسته اختصاصی</a>
+                    <a href="#cloud-builder" class="kpa-cl-btn kpa-cl-btn--gold">???? ???? ???????</a>
                 </div>
             </article>
         @endif
@@ -732,12 +732,12 @@
     @if ($bundlePlan && $visibleQuestions->count() > 0)
         <div class="kpa-cl-builder" id="cloud-builder">
             <div class="kpa-cl-builder-head">
-                <h3><i class="fas fa-wand-magic-sparkles"></i> بسته اختصاصی شما</h3>
+                <h3><i class="fas fa-wand-magic-sparkles"></i> ???? ??????? ???</h3>
                 <span class="kpa-cl-builder-meta">
-                    اشتراک {{ $bundlePeriod?->label() ?: ($periodMonths ? $periodMonths.' ماهه' : '—') }} ·
-                    {{ $bundleUsers }} کاربر
+                    ?????? {{ $bundlePeriod?->label() ?: ($periodMonths ? $periodMonths.' ????' : '�') }} �
+                    {{ $bundleUsers }} ?????
                     @if ($bundlePeriod && (int) $bundlePeriod->free_months > 0)
-                        · {{ $bundlePeriod->free_months }} ماه رایگان
+                        � {{ $bundlePeriod->free_months }} ??? ??????
                     @endif
                 </span>
             </div>
@@ -763,13 +763,13 @@
                                     $maxTotal = $usersOption ? (int) $usersOption->max_quantity + max(0, (int) $bundlePlan->user_count) : (int) $bundlePlan->user_count;
                                 @endphp
                                 <div class="kpa-cl-users" role="group" aria-label="{{ $question->question }}">
-                                    <button type="button" wire:click="setBundleUsers({{ $bundleUsers - 1 }})" @disabled($bundleUsers <= 1) aria-label="کاهش کاربر">−</button>
+                                    <button type="button" wire:click="setBundleUsers({{ $bundleUsers - 1 }})" @disabled($bundleUsers <= 1) aria-label="???? ?????">-</button>
                                     <output>{{ $bundleUsers }}</output>
-                                    <button type="button" wire:click="setBundleUsers({{ $bundleUsers + 1 }})" @disabled($bundleUsers >= $maxTotal) aria-label="افزودن کاربر">+</button>
+                                    <button type="button" wire:click="setBundleUsers({{ $bundleUsers + 1 }})" @disabled($bundleUsers >= $maxTotal) aria-label="?????? ?????">+</button>
                                 </div>
                                 @if ($usersOption)
                                     <p class="kpa-cl-users-hint">
-                                        کاربر اول رایگان است و هر کاربر اضافه {{ number_format((float) $usersOption->unitPriceFor($bundlePeriod), 0) }} تومان در ماه (حداکثر {{ $maxTotal }} کاربر).
+                                        ????? ??? ?????? ??? ? ?? ????? ????? {{ number_format((float) $usersOption->unitPriceFor($bundlePeriod), 0) }} ????? ?? ??? (?????? {{ $maxTotal }} ?????).
                                     </p>
                                 @endif
                             @else
@@ -790,7 +790,7 @@
                             @endif
                         </div>
                     @empty
-                        <p class="kpa-cl-q-help">در حال حاضر سؤالی برای ساخت بسته تعریف نشده است.</p>
+                        <p class="kpa-cl-q-help">?? ??? ???? ????? ???? ???? ???? ????? ???? ???.</p>
                     @endforelse
 
                     @if (isset($validationErrors['module_selection']))
@@ -804,11 +804,11 @@
                         </div>
                     @endif
 
-                    <button type="button" class="kpa-cl-restart" wire:click="resetBundle">شروع مجدد پاسخ‌ها</button>
+                    <button type="button" class="kpa-cl-restart" wire:click="resetBundle">???? ???? ???????</button>
                 </div>
 
                 <div>
-                    <h4 style="font-weight:800; color: var(--cl-green-dark); margin-bottom: 0.7rem; font-size: 0.95rem;">وضعیت سیستم‌ها</h4>
+                    <h4 style="font-weight:800; color: var(--cl-green-dark); margin-bottom: 0.7rem; font-size: 0.95rem;">????? ????????</h4>
                     <div class="kpa-cl-systems">
                         @php
                             $bundleModules = $bundlePlan->modules()->where('is_active', true)->orderBy('category')->orderBy('sort_order')->get();
@@ -822,23 +822,23 @@
                                     <span class="mark"><i class="fas fa-check"></i></span>
                                     {{ $module->name }}
                                     @if ($module->is_required)
-                                        <em>پایه</em>
+                                        <em>????</em>
                                     @elseif ($on)
                                         <button type="button"
                                                 style="background:transparent;border:none;color:var(--kpa-danger,#B3261E);font-size:0.7rem;cursor:pointer;"
-                                                wire:click="toggleModule({{ $module->id }})">حذف</button>
+                                                wire:click="toggleModule({{ $module->id }})">???</button>
                                     @else
                                         <button type="button"
                                                 style="background:transparent;border:none;color:var(--cl-green);font-size:0.7rem;cursor:pointer;"
-                                                wire:click="toggleModule({{ $module->id }})">افزودن</button>
+                                                wire:click="toggleModule({{ $module->id }})">??????</button>
                                     @endif
                                 </span>
                                 @if ($on)
                                     <span class="kpa-cl-sys-price">
-                                        {{ number_format((float) $module->price, 0) }} <small>تومان در ماه</small>
+                                        {{ number_format((float) $module->price, 0) }} <small>????? ?? ???</small>
                                     </span>
                                 @else
-                                    <span class="kpa-cl-sys-price">—</span>
+                                    <span class="kpa-cl-sys-price">�</span>
                                 @endif
                             </div>
                         @endforeach
@@ -850,8 +850,8 @@
                                 $billedMonths = $bundlePeriod ? $bundlePeriod->billedMonths() : 1;
                             @endphp
                             <div class="kpa-cl-sum-line">
-                                <span>مبلغ ماهانه بسته</span>
-                                <strong>{{ number_format((float) $bundleCalculation['recurring_total'] / max(1, $billedMonths) + (float) $bundleCalculation['one_time_total'] / max(1, (int) ($bundlePeriod?->months ?? 1)), 0) }} <small>تومان</small></strong>
+                                <span>???? ?????? ????</span>
+                                <strong>{{ number_format((float) $bundleCalculation['recurring_total'] / max(1, $billedMonths) + (float) $bundleCalculation['one_time_total'] / max(1, (int) ($bundlePeriod?->months ?? 1)), 0) }} <small>?????</small></strong>
                             </div>
                             @if ($bundlePeriod && (int) $bundlePeriod->free_months > 0)
                                 @php
@@ -863,20 +863,20 @@
                                     }
                                 @endphp
                                 <div class="kpa-cl-sum-line is-discount">
-                                    <span>مبلغ ماهانه با {{ $bundlePeriod->free_months }} ماه رایگان</span>
-                                    <strong>{{ number_format((float) $bundleCalculation['effective_monthly'], 0) }} <small>تومان</small></strong>
+                                    <span>???? ?????? ?? {{ $bundlePeriod->free_months }} ??? ??????</span>
+                                    <strong>{{ number_format((float) $bundleCalculation['effective_monthly'], 0) }} <small>?????</small></strong>
                                 </div>
                             @endif
                             <div class="kpa-cl-sum-line is-total">
-                                <span>مبلغ دوره {{ $bundlePeriod?->label() ?: ($periodMonths.' ماهه') }}</span>
-                                <strong>{{ number_format((float) $bundleCalculation['total'], 0) }} <small>تومان</small></strong>
+                                <span>???? ???? {{ $bundlePeriod?->label() ?: ($periodMonths.' ????') }}</span>
+                                <strong>{{ number_format((float) $bundleCalculation['total'], 0) }} <small>?????</small></strong>
                             </div>
                             <div class="kpa-cl-sum-line">
-                                <span>تعداد کاربران</span>
-                                <strong>{{ $bundleUsers }} <small>کاربر</small></strong>
+                                <span>????? ???????</span>
+                                <strong>{{ $bundleUsers }} <small>?????</small></strong>
                             </div>
                         @else
-                            <p style="font-size: 0.82rem; color: var(--cl-muted);">برای مشاهده مبلغ، به سؤال‌ها پاسخ دهید.</p>
+                            <p style="font-size: 0.82rem; color: var(--cl-muted);">???? ?????? ????? ?? ??????? ???? ????.</p>
                         @endif
                     </div>
 
@@ -886,10 +886,10 @@
                                 wire:click="buyCustomBundle"
                                 wire:loading.attr="disabled"
                                 wire:target="buyCustomBundle">
-                            <span wire:loading.remove wire:target="buyCustomBundle"><i class="fas fa-lock"></i> ثبت سفارش و پرداخت بسته اختصاصی</span>
-                            <span wire:loading wire:target="buyCustomBundle"><i class="fas fa-spinner fa-spin"></i> در حال انتقال…</span>
+                            <span wire:loading.remove wire:target="buyCustomBundle"><i class="fas fa-lock"></i> ??? ????? ? ?????? ???? ???????</span>
+                            <span wire:loading wire:target="buyCustomBundle"><i class="fas fa-spinner fa-spin"></i> ?? ??? ??????�</span>
                         </button>
-                        <a href="{{ route('contact') }}" class="kpa-cl-btn kpa-cl-btn--outline">درخواست مشاوره این بسته</a>
+                        <a href="{{ route('contact') }}" class="kpa-cl-btn kpa-cl-btn--outline">??????? ?????? ??? ????</a>
                     </div>
                 </div>
             </div>
@@ -897,11 +897,11 @@
     @elseif ($bundlePlan)
         <div class="kpa-cl-builder">
             <div class="kpa-cl-builder-head">
-                <h3><i class="fas fa-wand-magic-sparkles"></i> بسته اختصاصی</h3>
+                <h3><i class="fas fa-wand-magic-sparkles"></i> ???? ???????</h3>
                 <span class="kpa-cl-builder-meta">{{ $bundlePlan->description }}</span>
             </div>
             <div class="kpa-cl-builder-body">
-                <p style="color: var(--cl-muted); font-size: 0.85rem;">در حال حاضر سؤالی برای ساخت بسته اختصاصی تعریف نشده است؛ از پنل مدیریت می‌توانید سؤال‌ها را اضافه کنید.</p>
+                <p style="color: var(--cl-muted); font-size: 0.85rem;">?? ??? ???? ????? ???? ???? ???? ??????? ????? ???? ???? ?? ??? ?????? ????????? ??????? ?? ????? ????.</p>
             </div>
         </div>
     @endif
@@ -911,7 +911,7 @@
             <div class="kpa-modal" style="background:#fff;border-radius:1rem;max-width:420px;width:100%;padding:1.4rem;" wire:click.stop role="dialog" aria-modal="true">
                 <h4 style="font-weight:800;color:var(--cl-green-dark);margin-bottom:.6rem;">{{ $prerequisiteModalTitle }}</h4>
                 <p style="font-size:.85rem;color:var(--cl-muted);line-height:1.9;">{{ $prerequisiteMessage }}</p>
-                <button type="button" wire:click="closePrerequisiteModal" class="kpa-cl-btn kpa-cl-btn--primary" style="margin-top:1rem;">متوجه شدم</button>
+                <button type="button" wire:click="closePrerequisiteModal" class="kpa-cl-btn kpa-cl-btn--primary" style="margin-top:1rem;">????? ???</button>
             </div>
         </div>
     @endif

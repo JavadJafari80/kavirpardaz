@@ -71,8 +71,50 @@ window.KpRichEditor = window.KpRichEditor || {
             image_title: true,
             image_description: false,
             image_dimensions: true,
-            automatic_uploads: false,
+            automatic_uploads: Boolean(root.dataset.uploadUrl),
+            images_upload_url: root.dataset.uploadUrl || undefined,
+            images_upload_credentials: true,
             file_picker_types: 'image',
+            images_upload_handler: root.dataset.uploadUrl
+                ? (blobInfo, progress) => new Promise((resolve, reject) => {
+                    const formData = new FormData();
+                    formData.append('file', blobInfo.blob(), blobInfo.filename());
+                    const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content')
+                        || document.querySelector('input[name="_token"]')?.value
+                        || '';
+
+                    const xhr = new XMLHttpRequest();
+                    xhr.open('POST', root.dataset.uploadUrl);
+                    xhr.withCredentials = true;
+                    if (csrf) {
+                        xhr.setRequestHeader('X-CSRF-TOKEN', csrf);
+                        xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
+                    }
+                    xhr.upload.onprogress = (e) => {
+                        if (e.lengthComputable) {
+                            progress(e.loaded / e.total * 100);
+                        }
+                    };
+                    xhr.onload = () => {
+                        if (xhr.status < 200 || xhr.status >= 300) {
+                            reject('آپلود تصویر ناموفق بود: ' + xhr.status);
+                            return;
+                        }
+                        try {
+                            const json = JSON.parse(xhr.responseText);
+                            if (!json || typeof json.location !== 'string') {
+                                reject('پاسخ سرور نامعتبر است.');
+                                return;
+                            }
+                            resolve(json.location);
+                        } catch (err) {
+                            reject('پاسخ سرور نامعتبر است.');
+                        }
+                    };
+                    xhr.onerror = () => reject('خطای شبکه هنگام آپلود تصویر.');
+                    xhr.send(formData);
+                })
+                : undefined,
             quickbars_selection_toolbar: 'bold italic underline | quicklink h2 h3 blockquote',
             quickbars_insert_toolbar: 'quickimage quicktable hr',
             content_style: [

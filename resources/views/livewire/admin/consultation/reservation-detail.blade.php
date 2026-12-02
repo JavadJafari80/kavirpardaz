@@ -47,16 +47,16 @@
                 <header class="kp-panel__head"><div class="kp-panel__title"><i class="far fa-user"></i> مشخصات مشتری و جلسه</div></header>
                 <div class="kp-panel__body" style="padding-top:12px;">
                     <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;">
-                        <div style="background:#F7F8F5;border-radius:9px;padding:9px 12px;font-size:12px;"><span style="color:#758078;">نام:</span> <b>{{ $reservation->fullName() }}</b></div>
-                        <div style="background:#F7F8F5;border-radius:9px;padding:9px 12px;font-size:12px;"><span style="color:#758078;">موبایل:</span> <b style="direction:ltr;display:inline-block;">{{ FormatHelper::faNum($reservation->mobile) }}</b></div>
-                        <div style="background:#F7F8F5;border-radius:9px;padding:9px 12px;font-size:12px;"><span style="color:#758078;">شرکت:</span> <b>{{ $reservation->company_name ?? '—' }}</b></div>
-                        <div style="background:#F7F8F5;border-radius:9px;padding:9px 12px;font-size:12px;"><span style="color:#758078;">شهر:</span> <b>{{ $reservation->city ?? '—' }}</b></div>
-                        <div style="background:#F7F8F5;border-radius:9px;padding:9px 12px;font-size:12px;"><span style="color:#758078;">نوع برگزاری:</span> <b>{{ $reservation->meetingType?->title }}</b></div>
-                        <div style="background:#F7F8F5;border-radius:9px;padding:9px 12px;font-size:12px;"><span style="color:#758078;">مدت:</span> <b>{{ FormatHelper::faNum($reservation->duration_minutes) }} دقیقه</b></div>
-                        <div style="background:#F7F8F5;border-radius:9px;padding:9px 12px;font-size:12px;"><span style="color:#758078;">زمان جلسه:</span> <b>{{ FormatHelper::faDate($reservation->starts_at) }} — {{ FormatHelper::faNum($reservation->starts_at->format('H:i')) }}</b></div>
-                        <div style="background:#F7F8F5;border-radius:9px;padding:9px 12px;font-size:12px;"><span style="color:#758078;">موضوعات:</span> <b>{{ $reservation->topics->pluck('title_snapshot')->implode('، ') }}</b></div>
+                        <div style="background:#F7FBF9;border-radius:9px;padding:9px 12px;font-size:12px;"><span style="color:#758078;">نام:</span> <b>{{ $reservation->fullName() }}</b></div>
+                        <div style="background:#F7FBF9;border-radius:9px;padding:9px 12px;font-size:12px;"><span style="color:#758078;">موبایل:</span> <b style="direction:ltr;display:inline-block;">{{ FormatHelper::faNum($reservation->mobile) }}</b></div>
+                        <div style="background:#F7FBF9;border-radius:9px;padding:9px 12px;font-size:12px;"><span style="color:#758078;">شرکت:</span> <b>{{ $reservation->company_name ?? '—' }}</b></div>
+                        <div style="background:#F7FBF9;border-radius:9px;padding:9px 12px;font-size:12px;"><span style="color:#758078;">شهر:</span> <b>{{ $reservation->city ?? '—' }}</b></div>
+                        <div style="background:#F7FBF9;border-radius:9px;padding:9px 12px;font-size:12px;"><span style="color:#758078;">نوع برگزاری:</span> <b>{{ $reservation->meetingType?->title }}</b></div>
+                        <div style="background:#F7FBF9;border-radius:9px;padding:9px 12px;font-size:12px;"><span style="color:#758078;">مدت:</span> <b>{{ FormatHelper::faNum($reservation->duration_minutes) }} دقیقه</b></div>
+                        <div style="background:#F7FBF9;border-radius:9px;padding:9px 12px;font-size:12px;"><span style="color:#758078;">زمان جلسه:</span> <b>{{ FormatHelper::faDate($reservation->starts_at) }} — {{ FormatHelper::faNum($reservation->starts_at->format('H:i')) }}</b></div>
+                        <div style="background:#F7FBF9;border-radius:9px;padding:9px 12px;font-size:12px;"><span style="color:#758078;">موضوعات:</span> <b>{{ $reservation->topics->pluck('title_snapshot')->implode('، ') }}</b></div>
                         @if($reservation->customer_note)
-                            <div style="grid-column:1/-1;background:#F7F8F5;border-radius:9px;padding:9px 12px;font-size:12px;"><span style="color:#758078;">شرح نیاز مشتری:</span> <b>{{ $reservation->customer_note }}</b></div>
+                            <div style="grid-column:1/-1;background:#F7FBF9;border-radius:9px;padding:9px 12px;font-size:12px;"><span style="color:#758078;">شرح نیاز مشتری:</span> <b>{{ $reservation->customer_note }}</b></div>
                         @endif
                     </div>
                 </div>

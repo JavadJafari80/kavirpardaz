@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <title>در حال انتقال به درگاه پرداخت…</title>
     <style>
-        body { font-family: 'Vazirmatn', sans-serif; background: #F5F4EF; color: #123D32; display: flex; align-items: center; justify-content: center; min-height: 100vh; margin: 0; }
+        body { font-family: 'SG Kara', sans-serif; background: #F5F4EF; color: #042530; display: flex; align-items: center; justify-content: center; min-height: 100vh; margin: 0; }
         .box { background: #fff; padding: 2rem 3rem; border-radius: 12px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,.08); }
         h1 { font-size: 1rem; }
     </style>

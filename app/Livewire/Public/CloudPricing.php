@@ -362,7 +362,7 @@ class CloudPricing extends Component
 
         $period = $plan->periodByMonths($this->periodMonths) ?? $plan->defaultPeriod();
 
-        if ($this->isPhoneQuoteMode()) {
+        if ($this->isEmbeddedSelectionMode()) {
             $this->emitPhoneQuoteSelection(
                 Quote::FAMILY_CLOUD,
                 $plan->slug,
@@ -397,7 +397,7 @@ class CloudPricing extends Component
 
         $period = $this->bundlePeriod;
 
-        if ($this->isPhoneQuoteMode()) {
+        if ($this->isEmbeddedSelectionMode()) {
             $this->emitPhoneQuoteSelection(
                 Quote::FAMILY_CLOUD,
                 $plan->slug,

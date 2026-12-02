@@ -18,7 +18,7 @@
 
     {{-- اطلاعات پروفایل --}}
     <form wire:submit.prevent="saveProfile" class="acc-card" style="padding:18px 20px;">
-        <div style="font-size:13px;font-weight:800;margin-bottom:14px;display:flex;align-items:center;gap:8px;"><i class="far fa-id-badge" style="color:#1D5948;"></i> اطلاعات شخصی و کسب‌وکار</div>
+        <div style="font-size:13px;font-weight:800;margin-bottom:14px;display:flex;align-items:center;gap:8px;"><i class="far fa-id-badge" style="color:#076E57;"></i> اطلاعات شخصی و کسب‌وکار</div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:13px;">
             <div class="acc-field">
                 <label>نام <span class="req">*</span></label>
@@ -61,9 +61,9 @@
         {{-- تغییر موبایل با OTP --}}
         <div class="acc-card" style="padding:18px 20px;">
             <div style="font-size:13px;font-weight:800;margin-bottom:14px;display:flex;align-items:center;gap:8px;">
-                <i class="fas fa-mobile-screen-button" style="color:#C8A24A;"></i> تغییر شماره موبایل
+                <i class="fas fa-mobile-screen-button" style="color:#93B029;"></i> تغییر شماره موبایل
             </div>
-            <div style="font-size:11px;color:#758078;line-height:1.9;margin-bottom:10px;background:#FDFBF4;border:1px solid #F0E6CC;border-radius:9px;padding:8px 12px;">
+            <div style="font-size:11px;color:#454C59;line-height:1.9;margin-bottom:10px;background:#FDFBF4;border:1px solid #F0E6CC;border-radius:9px;padding:8px 12px;">
                 شماره موبایل، کلید اتصال سفارش‌ها و رزروهای شماست. تغییر فقط پس از تأیید رمز عبور و کد پیامکی انجام می‌شود.
             </div>
             <div class="acc-field" style="margin-bottom:11px;">
@@ -90,7 +90,7 @@
 
         {{-- تغییر رمز عبور --}}
         <form wire:submit.prevent="changePassword" class="acc-card" style="padding:18px 20px;">
-            <div style="font-size:13px;font-weight:800;margin-bottom:14px;display:flex;align-items:center;gap:8px;"><i class="fas fa-key" style="color:#1D5948;"></i> تغییر رمز عبور</div>
+            <div style="font-size:13px;font-weight:800;margin-bottom:14px;display:flex;align-items:center;gap:8px;"><i class="fas fa-key" style="color:#076E57;"></i> تغییر رمز عبور</div>
             <div class="acc-field" style="margin-bottom:11px;">
                 <label>رمز عبور فعلی</label>
                 <input type="password" class="acc-input" wire:model="current_password" style="direction:ltr;" autocomplete="current-password">
@@ -110,10 +110,10 @@
 
         {{-- اطلاعات حساب --}}
         <div class="acc-card" style="padding:18px 20px;">
-            <div style="font-size:13px;font-weight:800;margin-bottom:12px;display:flex;align-items:center;gap:8px;"><i class="fas fa-shield-halved" style="color:#1D5948;"></i> اطلاعات حساب</div>
-            <div style="font-size:12px;line-height:2.3;color:#202923;">
-                <div style="display:flex;justify-content:space-between;"><span style="color:#758078;">شماره موبایل فعلی:</span> <b style="direction:ltr;">{{ FormatHelper::faNum(auth()->user()->phone ?? '—') }}</b></div>
-                <div style="display:flex;justify-content:space-between;"><span style="color:#758078;">تاریخ عضویت:</span> <b>{{ $memberSince }}</b></div>
+            <div style="font-size:13px;font-weight:800;margin-bottom:12px;display:flex;align-items:center;gap:8px;"><i class="fas fa-shield-halved" style="color:#076E57;"></i> اطلاعات حساب</div>
+            <div style="font-size:12px;line-height:2.3;color:#13141C;">
+                <div style="display:flex;justify-content:space-between;"><span style="color:#454C59;">شماره موبایل فعلی:</span> <b style="direction:ltr;">{{ FormatHelper::faNum(auth()->user()->phone ?? '—') }}</b></div>
+                <div style="display:flex;justify-content:space-between;"><span style="color:#454C59;">تاریخ عضویت:</span> <b>{{ $memberSince }}</b></div>
             </div>
             <div style="margin-top:14px;padding-top:12px;border-top:1px solid #EFF2EF;">
                 <a href="{{ route('logout') }}" onclick="event.preventDefault(); document.getElementById('acc-logout-form-2').submit();"

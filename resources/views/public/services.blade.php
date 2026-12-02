@@ -3,96 +3,73 @@
 @section('title_suffix', ' - خدمات و پشتیبانی')
 
 @section('content')
+<div class="kpa-page">
+    <x-public.ui.page-hero
+        eyebrow="خدمات و پشتیبانی"
+        title="هر مرحله از راه‌اندازی، با تیم متخصص ما"
+        lead="مشاوره، نصب و پیکربندی، آموزش کاربران و پشتیبانی مستمر — برای راه‌اندازی، بهبود و توسعه سامانه حسابداری شما"
+    />
 
-    <div class="kpa-container kpa-section">
-        <nav class="kpa-breadcrumb" aria-label="مسیر صفحه">
-            <a href="{{ route('home') }}">خانه</a>
-            <span class="sep">/</span>
-            <span class="current">خدمات و پشتیبانی</span>
-        </nav>
-
-        <section class="kpa-hero">
-            <span class="kpa-hero-badge"><i class="fas fa-headset"></i> خدمات و پشتیبانی</span>
-            <h1>هر مرحله از راه‌اندازی، با تیم متخصص ما</h1>
-            <p>مشاوره، نصب و پیکربندی، آموزش کاربران و پشتیبانی مستمر — برای راه‌اندازی، بهبود و توسعه سامانه حسابداری شما</p>
-        </section>
+    <div class="kpa-page-wrap pb-16">
+        <x-public.ui.breadcrumb :items="[
+            ['label' => 'خانه', 'url' => route('home')],
+            ['label' => 'خدمات و پشتیبانی'],
+        ]" />
 
         <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5 mb-14">
             @foreach($services as $service)
-                <article class="kpa-feature">
-                    <span class="kpa-feature-icon"><i class="{{ $service['icon'] }}"></i></span>
-                    <h3>{{ $service['title'] }}</h3>
-                    <p>{{ $service['description'] }}</p>
-                    <ul class="kpa-feature-list">
+                <article class="kpa-ui-card kpa-ui-card--hover p-6">
+                    <span class="inline-flex w-11 h-11 items-center justify-center rounded-xl bg-brand-primary/10 text-brand-primary text-lg mb-4">
+                        <i class="{{ $service['icon'] }}" aria-hidden="true"></i>
+                    </span>
+                    <h3 class="text-base font-extrabold text-brand-dark mb-2">{{ $service['title'] }}</h3>
+                    <p class="text-xs text-brand-muted leading-relaxed mb-4">{{ $service['description'] }}</p>
+                    <ul class="space-y-2 text-xs text-brand-text">
                         @foreach($service['features'] as $feature)
-                            <li><i class="fas fa-check"></i> {{ $feature }}</li>
+                            <li class="flex items-start gap-2">
+                                <i class="fas fa-check-circle text-brand-primary mt-0.5" aria-hidden="true"></i>
+                                <span>{{ $feature }}</span>
+                            </li>
                         @endforeach
                     </ul>
                 </article>
             @endforeach
         </div>
 
-        <div class="kpa-heading kpa-heading--start">
-            <span class="eyebrow"><i class="fas fa-route text-[0.6rem]"></i> روند همکاری</span>
-            <h2>مسیر راه‌اندازی سامانه شما</h2>
+        <x-public.ui.section-heading
+            eyebrow="روند همکاری"
+            title="مسیر راه‌اندازی سامانه شما"
+        />
+
+        <div class="grid sm:grid-cols-2 gap-4 mb-14">
+            @foreach ([
+                ['۱', 'مشاوره و تحلیل نیاز', 'بررسی دقیق نیازهای سازمان و پیشنهاد سیستم حسابداری متناسب با ابعاد و ساختار شما.'],
+                ['۲', 'نصب و پیکربندی', 'راه‌اندازی نرم‌افزار، تنظیم چارت حسابداری و تعریف کاربران و سطح دسترسی‌ها.'],
+                ['۳', 'آموزش کاربران', 'دوره‌های آموزشی برای کاربران نهایی و مدیران سیستم به‌منظور بهره‌برداری بهینه.'],
+                ['۴', 'پشتیبانی مستمر', 'پشتیبانی فنی در روزهای کاری برای پاسخ سریع به هرگونه مشکل یا پرسش شما.'],
+            ] as $step)
+                <div class="kpa-ui-card p-5 flex items-start gap-4">
+                    <span class="shrink-0 w-9 h-9 rounded-lg bg-brand-dark text-brand-goldLight text-sm font-black grid place-items-center">{{ $step[0] }}</span>
+                    <div>
+                        <h4 class="text-sm font-extrabold text-brand-dark mb-1">{{ $step[1] }}</h4>
+                        <p class="text-xs text-brand-muted leading-relaxed m-0">{{ $step[2] }}</p>
+                    </div>
+                </div>
+            @endforeach
         </div>
 
-        <div class="kpa-steps mb-14">
-            <div class="kpa-step">
-                <span class="num">۱</span>
-                <div>
-                    <h4>مشاوره و تحلیل نیاز</h4>
-                    <p>بررسی دقیق نیازهای سازمان و پیشنهاد سیستم حسابداری متناسب با ابعاد و ساختار شما.</p>
-                </div>
-            </div>
-            <div class="kpa-step">
-                <span class="num">۲</span>
-                <div>
-                    <h4>نصب و پیکربندی</h4>
-                    <p>راه‌اندازی نرم‌افزار، تنظیم چارت حسابداری و تعریف کاربران و سطح دسترسی‌ها.</p>
-                </div>
-            </div>
-            <div class="kpa-step">
-                <span class="num">۳</span>
-                <div>
-                    <h4>آموزش کاربران</h4>
-                    <p>دوره‌های آموزشی برای کاربران نهایی و مدیران سیستم به‌منظور بهره‌برداری بهینه.</p>
-                </div>
-            </div>
-            <div class="kpa-step">
-                <span class="num">۴</span>
-                <div>
-                    <h4>پشتیبانی مستمر</h4>
-                    <p>پشتیبانی فنی در روزهای کاری برای پاسخ سریع به هرگونه مشکل یا پرسش شما.</p>
-                </div>
-            </div>
-        </div>
-
-        <div class="kpa-cta">
+        <div class="kpa-ui-cta">
             <h2>آماده برای شروع هستید؟</h2>
-            <p>برای دریافت دموی رایگان و استعلام قیمت سفارشی، با ما در ارتباط باشید.</p>
-            <div class="kpa-cta-actions">
-                <a href="{{ route('pricing') }}" class="kpa-btn kpa-btn--gold kpa-btn--lg">
-                    <i class="fas fa-calculator"></i> محاسبه قیمت
-                </a>
-                <a href="{{ route('contact') }}" class="kpa-btn kpa-btn--lg kpa-hero-outline">
-                    <i class="fas fa-phone"></i> مشاوره رایگان
-                </a>
+            <p>برای دریافت مشاوره تخصصی و استعلام قیمت سفارشی، با ما در ارتباط باشید.</p>
+            <div class="kpa-ui-cta__actions">
+                <x-public.ui.btn href="{{ route('pricing') }}" variant="gold" size="lg">
+                    <i class="fas fa-cubes"></i> انتخاب راهکار نرم‌افزاری
+                </x-public.ui.btn>
+                <x-public.ui.btn href="{{ route('consultation.booking') }}" variant="outline" size="lg" class="!bg-white/10 !text-white !border-white/35 hover:!bg-white hover:!text-brand-dark">
+                    <i class="fas fa-headset"></i> مشاوره رایگان
+                </x-public.ui.btn>
             </div>
         </div>
     </div>
-
-    <style>
-        .kpa-hero-outline {
-            background: rgb(255 255 255 / 0.08);
-            border-color: rgb(255 255 255 / 0.45);
-            color: #FFFFFF;
-        }
-
-        .kpa-hero-outline:hover {
-            background: #FFFFFF;
-            border-color: #FFFFFF;
-            color: var(--kpa-green-dark);
-        }
-    </style>
+</div>
 @endsection

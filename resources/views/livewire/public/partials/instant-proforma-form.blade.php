@@ -87,7 +87,7 @@
     cursor: pointer;
     text-align: right;
     font-family: inherit;
-    color: #123D32;
+    color: #042530;
 }
 .kp-pf-toggle:disabled {
     opacity: 0.55;
@@ -97,7 +97,7 @@
     width: 2.1rem;
     height: 2.1rem;
     border-radius: 0.55rem;
-    background: #1D5948;
+    background: #076E57;
     color: #fff;
     display: inline-flex;
     align-items: center;
@@ -148,12 +148,12 @@
     padding: 0.55rem 0.7rem;
     font-size: 0.8rem;
     font-family: inherit;
-    color: #123D32;
+    color: #042530;
     background: #fff;
     outline: none;
 }
 .kp-pf-field input:focus {
-    border-color: #1D5948;
+    border-color: #076E57;
     box-shadow: 0 0 0 3px rgba(29, 89, 72, 0.12);
 }
 .kp-pf-error {
@@ -171,7 +171,7 @@
     padding: 0.72rem 0.85rem;
     border: 0;
     border-radius: 0.6rem;
-    background: #1D5948;
+    background: #076E57;
     color: #fff;
     font-size: 0.8rem;
     font-weight: 800;
@@ -201,7 +201,7 @@
 }
 .kp-pf-alert--ok {
     background: #E8F0EC;
-    color: #1D5948;
+    color: #076E57;
     border: 1px solid #CBE0D5;
 }
 

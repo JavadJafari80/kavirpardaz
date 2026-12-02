@@ -189,7 +189,7 @@ class DashtPricing extends Component
             return;
         }
 
-        if ($this->isPhoneQuoteMode()) {
+        if ($this->isEmbeddedSelectionMode()) {
             $this->pushPhoneQuoteSelection();
 
             return;

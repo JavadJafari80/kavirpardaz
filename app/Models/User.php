@@ -80,7 +80,7 @@ class User extends Authenticatable implements MustVerifyEmail
 
     public function isAdmin(): bool
     {
-        return $this->roles()->where('role_type', '!=', 'user')->exists();
+        return $this->roles()->whereIn('role_type', ['admin', 'support'])->exists();
     }
 
     public function getAllRoles()

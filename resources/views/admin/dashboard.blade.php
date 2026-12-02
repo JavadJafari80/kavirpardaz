@@ -115,7 +115,7 @@
                                 $isLast = $i === 7;
                             @endphp
                             <rect x="{{ $i * 7 }}" y="{{ 24 - $h }}" width="4.5" height="{{ $h }}" rx="1.5"
-                                  fill="{{ $isLast ? ($isDown && !$inverted ? '#B84B42' : '#C8A24A') : '#1D5948' }}"></rect>
+                                  fill="{{ $isLast ? ($isDown && !$inverted ? '#B84B42' : '#93B029') : '#076E57' }}"></rect>
                         @endforeach
                     </svg>
                 </div>
@@ -187,7 +187,7 @@
                                 $isLast = $i === 7;
                             @endphp
                             <rect x="{{ $i * 7 }}" y="{{ 24 - $h }}" width="4.5" height="{{ $h }}" rx="1.5"
-                                  fill="{{ $isLast ? '#C8A24A' : '#1D5948' }}"></rect>
+                                  fill="{{ $isLast ? '#93B029' : '#076E57' }}"></rect>
                         @endforeach
                     </svg>
                 </div>
@@ -667,7 +667,7 @@
                                     {{ FormatHelper::faNum($item['orders']) }} سفارش · {{ FormatHelper::faMoneyCompact($item['revenue']) }}
                                 </span>
                                 <span class="kp-revenue-bar" style="margin-top:7px;display:block;">
-                                    <span style="width: {{ $item['share'] }}%;background:#C8A24A;"></span>
+                                    <span style="width: {{ $item['share'] }}%;background:#93B029;"></span>
                                 </span>
                             </span>
                             <span class="kp-revenue-item__pct">
@@ -703,9 +703,9 @@
             var W = 1000, H = 240, PAD = { top: 18, bottom: 26 };
             var NS = 'http://www.w3.org/2000/svg';
             var maxVal = Math.max.apply(null, points.map(function (p) { return p.sales; })) || 1;
-            var stroke = opts.stroke || '#1D5948';
+            var stroke = opts.stroke || '#076E57';
             var fill = opts.fill || 'rgba(29, 89, 72, 0.08)';
-            var accent = opts.accent || '#C8A24A';
+            var accent = opts.accent || '#93B029';
 
             var innerW = W - 20, innerH = H - PAD.top - PAD.bottom;
             var stepX = points.length > 1 ? innerW / (points.length - 1) : 0;
@@ -723,7 +723,7 @@
                 var millions = (maxVal / 1000000) * (1 - t);
                 var label = millions >= 100 ? formatFa(Math.round(millions)) + ' م'
                     : (millions > 0 ? formatFa(Math.round(millions * 10) / 10) + ' م' : '۰');
-                var text = el('text', { x: -10, y: y + 3, 'text-anchor': 'end', 'font-size': 10, fill: '#8B9690', 'font-family': 'Vazirmatn' });
+                var text = el('text', { x: -10, y: y + 3, 'text-anchor': 'end', 'font-size': 10, fill: '#8B9690', 'font-family': 'SG Kara' });
                 text.textContent = label;
             });
 
@@ -748,7 +748,7 @@
             coords.forEach(function (c, i) {
                 el('circle', { cx: c.x, cy: c.y, r: 4, fill: '#fff', stroke: stroke, 'stroke-width': 2 });
                 if (points.length <= 7 || i % 2 === 0) {
-                    var t = el('text', { x: c.x, y: H - 6, 'text-anchor': 'middle', 'font-size': 10.5, fill: '#758078', 'font-family': 'Vazirmatn' });
+                    var t = el('text', { x: c.x, y: H - 6, 'text-anchor': 'middle', 'font-size': 10.5, fill: '#758078', 'font-family': 'SG Kara' });
                     t.textContent = c.p.label;
                 }
             });
@@ -799,9 +799,9 @@
             labelId: 'kp-tooltip-label',
             valueId: 'kp-tooltip-value',
             ordersId: 'kp-tooltip-orders',
-            stroke: '#1D5948',
+            stroke: '#076E57',
             fill: 'rgba(29, 89, 72, 0.08)',
-            accent: '#C8A24A'
+            accent: '#93B029'
         });
 
         renderSalesChart({
@@ -812,8 +812,8 @@
             valueId: 'kp-store-tooltip-value',
             ordersId: 'kp-store-tooltip-orders',
             stroke: '#92701F',
-            fill: 'rgba(200, 162, 74, 0.14)',
-            accent: '#1D5948'
+            fill: 'rgba(147, 176, 41, 0.14)',
+            accent: '#076E57'
         });
     })();
 </script>

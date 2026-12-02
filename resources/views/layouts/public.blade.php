@@ -1,43 +1,5 @@
 @php
-    use App\Helpers\FormatHelper;
     use App\Helpers\SettingsHelper;
-
-    $navItems = [
-        ['route' => 'home', 'label' => 'صفحه اصلی', 'active' => 'home'],
-        ['route' => 'shop.index', 'label' => 'سخت‌افزار', 'active' => 'shop.*'],
-        ['route' => 'services', 'label' => 'خدمات', 'active' => 'services'],
-        ['route' => 'about', 'label' => 'درباره ما', 'active' => 'about'],
-        ['route' => 'contact', 'label' => 'تماس با ما', 'active' => 'contact'],
-    ];
-
-    $isNavActive = fn (string $pattern) => request()->routeIs($pattern);
-
-    $toPhoneDigits = static function (?string $value): string {
-        $map = ['۰' => '0', '۱' => '1', '۲' => '2', '۳' => '3', '۴' => '4', '۵' => '5', '۶' => '6', '۷' => '7', '۸' => '8', '۹' => '9'];
-        $normalized = strtr((string) $value, $map);
-
-        return preg_replace('/\D+/', '', $normalized) ?: '';
-    };
-
-    $formatSupportPhone = static function (?string $raw) use ($toPhoneDigits): string {
-        $raw = trim((string) $raw);
-        if ($raw === '') {
-            return '';
-        }
-        $digits = $toPhoneDigits($raw);
-        if (strlen($digits) === 11 && str_starts_with($digits, '0')) {
-            return FormatHelper::faNum(substr($digits, 0, 3).' '.substr($digits, 3, 4).' '.substr($digits, 7));
-        }
-
-        return FormatHelper::faNum($raw);
-    };
-
-    $supportPhone1 = trim((string) SettingsHelper::get('contact_phone', ''));
-    $supportPhone2 = trim((string) SettingsHelper::get('contact_phone_2', ''));
-    $supportPhones = collect([
-        ['raw' => $supportPhone1, 'digits' => $toPhoneDigits($supportPhone1), 'label' => $formatSupportPhone($supportPhone1)],
-        ['raw' => $supportPhone2, 'digits' => $toPhoneDigits($supportPhone2), 'label' => $formatSupportPhone($supportPhone2)],
-    ])->filter(fn ($p) => $p['raw'] !== '')->values();
 @endphp
 
 <!doctype html>
@@ -58,7 +20,7 @@
     @endif
     <meta property="og:title" content="{{ $metaTitle ?? SettingsHelper::get('site_title', 'کویـر پرداز ارگ') }}">
     <meta property="og:description" content="{{ $metaDescription ?? SettingsHelper::get('site_description', 'شرکت کویر پرداز ارگ – ارائه انواع نرم‌افزارهای حسابداری، پیاده‌سازی، آموزش و پشتیبانی فنی') }}">
-    <meta property="og:type" content="website">
+    <meta property="og:type" content="{{ $ogType ?? 'website' }}">
     <meta property="og:locale" content="fa_IR">
     <meta property="og:site_name" content="{{ SettingsHelper::get('site_title', 'کویـر پرداز ارگ') }}">
     <meta name="twitter:card" content="summary_large_image">
@@ -68,143 +30,22 @@
           href="{{ SettingsHelper::getLogoUrl('favicon', 'img/logo/logo11.png') }}">
     <link rel="apple-touch-icon" href="{{ SettingsHelper::getLogoUrl('favicon', 'img/logo/logo11.png') }}">
 
-    <!-- Vazirmatn Persian font -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap&subset=arabic" rel="stylesheet">
-
     <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
 
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @vite(['resources/css/app.css', 'resources/css/public/sgkara.css', 'resources/css/public/brand-utils.css', 'resources/css/public/site-header.css', 'resources/css/public/page-shell.css', 'resources/css/public/app-shell.css', 'resources/css/public/skeleton.css', 'resources/js/app.js', 'resources/js/public/skeleton.js'])
     @stack('styles')
+    <livewire:styles />
 
     <title>{{ $metaTitle ?? SettingsHelper::get('site_title', 'کویـر پرداز ارگ') }} @yield('title_suffix')</title>
 </head>
-<body class="kpa-root antialiased {{ $bodyClass ?? '' }}" dir="rtl">
+<body class="kpa-root kpa-app antialiased {{ $bodyClass ?? '' }}" dir="rtl">
 
-    <a href="#main-content" class="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:start-4 focus:z-[60] focus:bg-[#123D32] focus:text-white focus:px-4 focus:py-2 focus:rounded-lg">
+    <a href="#main-content" class="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:start-4 focus:z-[60] focus:bg-[#042530] focus:text-white focus:px-4 focus:py-2 focus:rounded-lg">
         برو به محتوای اصلی
     </a>
 
-    <!-- ===== Header ===== -->
-    <header id="kpaHeader" class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b" style="border-color: var(--kpa-border);">
-        <div class="kpa-container">
-            <div class="kpa-header-row">
-                <!-- Logo -->
-                <a href="{{ route('home') }}" class="inline-flex items-center gap-2.5 no-underline group" aria-label="کویر پرداز ارگ">
-                    <span class="w-10 h-10 rounded-xl flex items-center justify-center transition-colors group-hover:bg-[#123D32]" style="background: var(--kpa-green);">
-                        <i class="fas fa-chart-line text-white text-lg"></i>
-                    </span>
-                    <span class="leading-tight">
-                        <span class="block text-lg font-extrabold tracking-tight" style="color: var(--kpa-text);">کویـر پرداز ارگ</span>
-                        <span class="block text-[0.66rem] font-semibold" style="color: var(--kpa-gold-deep); letter-spacing: 0.04em;">راهکارهای مالی و حسابداری</span>
-                    </span>
-                </a>
-
-                <!-- Desktop navigation -->
-                <nav class="hidden lg:flex items-center gap-1" aria-label="ناوبری اصلی">
-                    @foreach($navItems as $item)
-                        @if($loop->first)
-                            <a href="{{ route($item['route']) }}"
-                               class="kpa-nav-link {{ $isNavActive($item['active']) ? 'is-active' : '' }}"
-                               @if($isNavActive($item['active'])) aria-current="page" @endif>
-                                {{ $item['label'] }}
-                            </a>
-                            <x-public.mega-menu variant="mega" />
-                        @else
-                            <a href="{{ route($item['route']) }}"
-                               class="kpa-nav-link {{ $isNavActive($item['active']) ? 'is-active' : '' }}"
-                               @if($isNavActive($item['active'])) aria-current="page" @endif>
-                                {{ $item['label'] }}
-                            </a>
-                        @endif
-                    @endforeach
-                </nav>
-
-                <!-- Actions -->
-                <div class="kpa-header-actions">
-                    @if($supportPhones->isNotEmpty())
-                        <div class="kpa-header-support" aria-label="شماره‌های پشتیبانی">
-                            <span class="kpa-header-support__icon" aria-hidden="true">
-                                <i class="fas fa-headset"></i>
-                            </span>
-                            <div class="kpa-header-support__body">
-                                <span class="kpa-header-support__label">پشتیبانی</span>
-                                <div class="kpa-header-support__phones">
-                                    @foreach($supportPhones as $phone)
-                                        <a href="tel:{{ $phone['digits'] ?: $phone['raw'] }}" class="kpa-header-support__tel" dir="ltr">
-                                            {{ $phone['label'] }}
-                                        </a>
-                                        @if(! $loop->last)
-                                            <span class="kpa-header-support__sep" aria-hidden="true"></span>
-                                        @endif
-                                    @endforeach
-                                </div>
-                            </div>
-                        </div>
-                    @endif
-
-                    <div class="hidden md:flex items-center gap-2">
-                        <livewire:public.shop.header-cart-icon wire:key="header-cart-desktop" />
-                        <x-public.account-menu variant="desktop" />
-                    </div>
-                    <div class="flex items-center gap-2 md:hidden">
-                        <livewire:public.shop.header-cart-icon wire:key="header-cart-mobile" />
-                        <button type="button" class="kpa-icon-btn" id="kpaMobileToggle" aria-label="باز کردن منو" aria-expanded="false" aria-controls="kpaMobileMenu">
-                            <i class="fas fa-bars" id="kpaMobileIcon"></i>
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Mobile menu -->
-        <div class="lg:hidden hidden border-t bg-white" id="kpaMobileMenu" style="border-color: var(--kpa-border);">
-            <nav class="kpa-container py-4 flex flex-col gap-1" aria-label="ناوبری موبایل">
-                @foreach($navItems as $item)
-                    @if($loop->first)
-                        <a href="{{ route($item['route']) }}"
-                           class="kpa-mobile-link {{ $isNavActive($item['active']) ? 'is-active' : '' }}">
-                            <span>{{ $item['label'] }}</span>
-                            <i class="fas fa-chevron-left text-[0.6rem] opacity-50"></i>
-                        </a>
-                        <x-public.mega-menu variant="mobile" />
-                    @else
-                        <a href="{{ route($item['route']) }}"
-                           class="kpa-mobile-link {{ $isNavActive($item['active']) ? 'is-active' : '' }}">
-                            <span>{{ $item['label'] }}</span>
-                            <i class="fas fa-chevron-left text-[0.6rem] opacity-50"></i>
-                        </a>
-                    @endif
-                @endforeach
-            </nav>
-            <div class="kpa-container pb-4 flex flex-col gap-2">
-                @if($supportPhones->isNotEmpty())
-                    <div class="kpa-header-support kpa-header-support--mobile">
-                        <span class="kpa-header-support__icon" aria-hidden="true">
-                            <i class="fas fa-headset"></i>
-                        </span>
-                        <div class="kpa-header-support__body">
-                            <span class="kpa-header-support__label">پشتیبانی و مشاوره</span>
-                            <div class="kpa-header-support__phones">
-                                @foreach($supportPhones as $phone)
-                                    <a href="tel:{{ $phone['digits'] ?: $phone['raw'] }}" class="kpa-header-support__tel" dir="ltr">
-                                        {{ $phone['label'] }}
-                                    </a>
-                                    @if(! $loop->last)
-                                        <span class="kpa-header-support__sep" aria-hidden="true"></span>
-                                    @endif
-                                @endforeach
-                            </div>
-                        </div>
-                    </div>
-                @endif
-                <x-public.account-menu variant="mobile" />
-                <livewire:public.shop.header-cart-icon variant="menu" wire:key="header-cart-menu" />
-            </div>
-        </div>
-    </header>
+    <x-public.site-header />
 
     <!-- ===== Flash messages ===== -->
     <div class="kpa-flash" aria-live="polite">
@@ -238,142 +79,363 @@
         @endif
     </main>
 
+    @php
+        $footerPhone = trim((string) SettingsHelper::get('contact_phone', ''));
+        $footerEmail = trim((string) SettingsHelper::get('contact_email', ''));
+        $footerAddress = trim((string) SettingsHelper::get('address', ''));
+        $footerInstagram = trim((string) SettingsHelper::get('social_instagram', ''));
+        $footerLinkedin = trim((string) SettingsHelper::get('social_linkedin', ''));
+        $footerTelegram = trim((string) SettingsHelper::get('social_telegram', ''));
+        $footerLogo = SettingsHelper::getLogoUrl('main', 'img/logo/logo11.png');
+        $footerTitle = SettingsHelper::get('site_title', 'کویر پرداز ارگ');
+        $footerDesc = SettingsHelper::get('site_description', 'ارائه‌دهنده راهکارهای نرم‌افزاری، سخت‌افزاری و مشاوره تخصصی.');
+    @endphp
+
     <!-- ===== Footer ===== -->
-    <footer class="border-t" style="border-color: var(--kpa-border); background: linear-gradient(180deg, #123D32 0%, #143F35 100%);">
-        <div class="kpa-container py-14 text-white">
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
-                <div class="lg:col-span-2 max-w-sm">
-                    <div class="flex items-center gap-2.5 mb-5">
-                        <span class="w-10 h-10 rounded-xl flex items-center justify-center" style="background: rgb(200 162 74 / 0.15); border: 1px solid rgb(200 162 74 / 0.35);">
-                            <i class="fas fa-chart-line" style="color: var(--kpa-gold-light);"></i>
-                        </span>
-                        <span class="text-lg font-extrabold tracking-tight text-white">کویـر پرداز ارگ</span>
-                    </div>
-                    <p class="text-sm leading-8 mb-6" style="color: rgb(255 255 255 / 0.65);">
-                        شرکت کویر پرداز ارگ ارائه‌دهنده نرم‌افزارهای حسابداری سیپیدار و دشت، خدمات پیاده‌سازی، آموزش و پشتیبانی فنی است؛ همراه سازمان شما از راه‌اندازی تا توسعه.
-                    </p>
-                    <div class="flex gap-3">
-                        <a href="#" aria-label="اینستاگرام" class="kpa-footer-social"><i class="fab fa-instagram"></i></a>
-                        <a href="#" aria-label="لینکدین" class="kpa-footer-social"><i class="fab fa-linkedin-in"></i></a>
-                        <a href="#" aria-label="تلگرام" class="kpa-footer-social"><i class="fab fa-telegram-plane"></i></a>
-                    </div>
-                </div>
-
-                <div>
-                    <h4 class="text-sm font-extrabold mb-5" style="color: var(--kpa-gold-light);">نرم‌افزار</h4>
-                    <ul class="space-y-3 text-sm kpa-footer-list">
-                        {{-- Fed by the same catalog data as the mega menu --}}
-                        <x-public.mega-menu variant="footer" />
-                        <li><a href="{{ route('pricing') }}">پیکربندی قیمت</a></li>
-                    </ul>
-                </div>
-
-                <div>
-                    <h4 class="text-sm font-extrabold mb-5" style="color: var(--kpa-gold-light);">دسترسی سریع</h4>
-                    <ul class="space-y-3 text-sm kpa-footer-list">
-                        <li><a href="{{ route('shop.index') }}">سخت‌افزار</a></li>
-                        <li><a href="{{ route('about') }}">درباره ما</a></li>
-                        <li><a href="{{ route('services') }}">خدمات و پشتیبانی</a></li>
-                        <li><a href="{{ route('contact') }}">تماس با ما</a></li>
-                        @auth
-                            <li><a href="{{ route('login') }}">حساب کاربری</a></li>
-                        @else
-                            <li><a href="{{ route('register') }}">ثبت‌نام</a></li>
-                        @endauth
-                    </ul>
+    <footer class="kpa-ft">
+        <div class="kpa-container kpa-ft__grid">
+            <div class="kpa-ft__brand">
+                <a href="{{ route('home') }}" class="kpa-ft__logo-row">
+                    <img src="{{ $footerLogo }}" alt="{{ $footerTitle }}" width="40" height="40">
+                    <span>{{ $footerTitle }}</span>
+                </a>
+                <p>{{ $footerDesc }}</p>
+                <div class="kpa-ft__social">
+                    @if($footerInstagram !== '')
+                        <a href="{{ $footerInstagram }}" target="_blank" rel="noopener" aria-label="اینستاگرام"><i class="fab fa-instagram"></i></a>
+                    @endif
+                    @if($footerLinkedin !== '')
+                        <a href="{{ $footerLinkedin }}" target="_blank" rel="noopener" aria-label="لینکدین"><i class="fab fa-linkedin-in"></i></a>
+                    @endif
+                    @if($footerTelegram !== '')
+                        <a href="{{ $footerTelegram }}" target="_blank" rel="noopener" aria-label="تلگرام"><i class="fab fa-telegram-plane"></i></a>
+                    @endif
                 </div>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-10 pt-8 border-t" style="border-color: rgb(255 255 255 / 0.1);">
-                <div class="flex items-center gap-3 text-sm" style="color: rgb(255 255 255 / 0.7);">
-                    <i class="fas fa-map-marker-alt" style="color: var(--kpa-gold-light);"></i>
-                    <span>{{ SettingsHelper::get('address', 'تهران، خیابان ولیعصر، پلاک ۱۲۳') }}</span>
-                </div>
-                <div class="flex items-center gap-3 text-sm" style="color: rgb(255 255 255 / 0.7);">
-                    <i class="fas fa-phone" style="color: var(--kpa-gold-light);"></i>
-                    <a href="tel:{{ SettingsHelper::get('contact_phone') }}" class="hover:text-white transition-colors">{{ SettingsHelper::get('contact_phone', '۰۲۱-۸۸۸۸۱۲۳۴') }}</a>
-                </div>
-                <div class="flex items-center gap-3 text-sm" style="color: rgb(255 255 255 / 0.7);">
-                    <i class="fas fa-envelope" style="color: var(--kpa-gold-light);"></i>
-                    <a href="mailto:{{ SettingsHelper::get('contact_email') }}" class="hover:text-white transition-colors">{{ SettingsHelper::get('contact_email', 'info@kavirpardazarg.ir') }}</a>
-                </div>
+            <div>
+                <h4>لینک‌های مفید</h4>
+                <ul class="kpa-ft__list">
+                    <li><a href="{{ route('pricing') }}">محصولات نرم‌افزاری</a></li>
+                    <li><a href="{{ route('shop.index') }}">فروشگاه سخت‌افزار</a></li>
+                    <li><a href="{{ route('services') }}">خدمات و پشتیبانی</a></li>
+                    <li><a href="{{ route('about') }}">درباره ما</a></li>
+                    <li><a href="{{ route('contact') }}">تماس با ما</a></li>
+                    <li><a href="{{ route('consultation.booking') }}">درخواست مشاوره</a></li>
+                </ul>
             </div>
 
-            <div class="border-t mt-8 pt-7 flex flex-col md:flex-row justify-between items-center gap-3" style="border-color: rgb(255 255 255 / 0.1);">
-                <p class="text-xs" style="color: rgb(255 255 255 / 0.5);">
-                    © {{ now()->year }} شرکت کویر پرداز ارگ. تمامی حقوق محفوظ است.
-                </p>
-                <div class="flex gap-6 text-xs" style="color: rgb(255 255 255 / 0.5);">
-                    <a href="#" class="hover:text-white transition-colors">حریم خصوصی</a>
-                    <a href="#" class="hover:text-white transition-colors">شرایط استفاده</a>
-                </div>
+            <div>
+                <h4>اطلاعات تماس</h4>
+                <ul class="kpa-ft__contact">
+                    @if($footerPhone !== '')
+                        <li><i class="fas fa-phone"></i><a href="tel:{{ preg_replace('/\D+/', '', $footerPhone) }}">{{ $footerPhone }}</a></li>
+                    @endif
+                    @if($footerEmail !== '')
+                        <li><i class="fas fa-envelope"></i><a href="mailto:{{ $footerEmail }}">{{ $footerEmail }}</a></li>
+                    @endif
+                    @if($footerAddress !== '')
+                        <li><i class="fas fa-location-dot"></i><span>{{ $footerAddress }}</span></li>
+                    @endif
+                </ul>
+            </div>
+
+            <div>
+                <h4>عضویت در خبرنامه</h4>
+                <p class="kpa-ft__news-lead">از اخبار و خدمات جدید باخبر شوید.</p>
+                <form method="POST" action="{{ route('newsletter.store') }}" class="kpa-ft__news">
+                    @csrf
+                    <input type="email" name="email" required maxlength="255" placeholder="ایمیل شما" dir="ltr" aria-label="ایمیل خبرنامه">
+                    <button type="submit">عضویت</button>
+                </form>
+
+                <h4 class="kpa-ft__trust-title">نمادهای اعتماد</h4>
+                <x-public.trust-badges />
+            </div>
+        </div>
+
+        <div class="kpa-ft__bottom">
+            <div class="kpa-container kpa-ft__bottom-inner">
+                <p>© {{ now()->year }} {{ $footerTitle }}. تمامی حقوق محفوظ است.</p>
+                <a href="#main-content" class="kpa-ft__top" aria-label="بازگشت به بالا"><i class="fas fa-arrow-up"></i></a>
             </div>
         </div>
     </footer>
 
+    <x-public.app.bottom-nav />
+    <x-public.skeleton.overlay />
+
     @stack('scripts')
+    <livewire:scripts />
 
     <script>
         (function () {
-            var toggle = document.getElementById('kpaMobileToggle');
-            var menu = document.getElementById('kpaMobileMenu');
-            var icon = document.getElementById('kpaMobileIcon');
-            if (!toggle || !menu) return;
+            var header = document.getElementById('kpaHeader');
 
-            toggle.addEventListener('click', function () {
-                var hidden = menu.classList.toggle('hidden');
-                toggle.setAttribute('aria-expanded', hidden ? 'false' : 'true');
-                if (icon) {
-                    icon.classList.toggle('fa-bars', hidden);
-                    icon.classList.toggle('fa-xmark', !hidden);
+            if (header) {
+                var scrollTicking = false;
+                var isCollapsed = false;
+                var animLocked = false;
+                var CLOSE_AT = 56;  // فقط بعد از این مقدار جمع شود
+                var OPEN_AT = 8;    // فقط نزدیک بالای صفحه باز شود
+                var ANIM_MS = 480;  // هم‌زمان با transition هدر — جلوگیری از قطع وسط انیمیشن
+
+                var setCollapsed = function (next) {
+                    if (next === isCollapsed || animLocked) return;
+                    isCollapsed = next;
+                    animLocked = true;
+                    header.classList.toggle('is-scrolled', isCollapsed);
+                    window.setTimeout(function () {
+                        animLocked = false;
+                        // بعد از اتمام انیمیشن، وضعیت را با اسکرول فعلی هم‌تراز کن
+                        applyScrollState(true);
+                    }, ANIM_MS);
+                };
+
+                var applyScrollState = function (fromUnlock) {
+                    var y = window.scrollY || window.pageYOffset || 0;
+                    if (!isCollapsed && y >= CLOSE_AT) {
+                        setCollapsed(true);
+                    } else if (isCollapsed && y <= OPEN_AT) {
+                        setCollapsed(false);
+                    }
+                    if (!fromUnlock) scrollTicking = false;
+                };
+
+                var onScroll = function () {
+                    if (scrollTicking || animLocked) return;
+                    scrollTicking = true;
+                    window.requestAnimationFrame(function () {
+                        applyScrollState(false);
+                    });
+                };
+
+                // حالت اولیه بدون قفل انیمیشن
+                isCollapsed = (window.scrollY || 0) >= CLOSE_AT;
+                header.classList.toggle('is-scrolled', isCollapsed);
+                window.addEventListener('scroll', onScroll, { passive: true });
+            }
+
+            /* ---- Desktop flyouts (mega + support) — docked outside overflow:hidden ---- */
+            var flyouts = document.getElementById('kpaNavFlyouts');
+            var flyoutScrim = document.getElementById('kpaNavFlyoutScrim');
+            var navCloseTimer = null;
+
+            function syncHeaderBottomVar() {
+                if (!header) return;
+                var bottom = Math.round(header.getBoundingClientRect().bottom);
+                document.documentElement.style.setProperty('--kpa-header-bottom', bottom + 'px');
+            }
+
+            function dockNavPanels() {
+                if (!flyouts || !header) return;
+                document.querySelectorAll('.kpa-mega-panel, .kpa-nav-drop-panel').forEach(function (panel) {
+                    if (panel.parentElement !== flyouts) {
+                        flyouts.appendChild(panel);
+                    }
+                });
+            }
+
+            function placeSupportPanel(trigger, panel) {
+                if (!header || !panel || !trigger) return;
+                var triggerRect = trigger.getBoundingClientRect();
+                var width = 300;
+                var right = Math.max(16, window.innerWidth - triggerRect.right);
+                if (right + width > window.innerWidth - 16) {
+                    right = Math.max(16, window.innerWidth - width - 16);
+                }
+                panel.style.position = 'absolute';
+                panel.style.top = '0.55rem';
+                panel.style.right = right + 'px';
+                panel.style.left = 'auto';
+                panel.style.width = width + 'px';
+                panel.style.maxWidth = 'calc(100vw - 2rem)';
+                panel.style.margin = '0';
+            }
+
+            function markFlyoutsOpen(isOpen) {
+                if (!flyouts) return;
+                flyouts.classList.toggle('is-open', isOpen);
+                flyouts.setAttribute('aria-hidden', isOpen ? 'false' : 'true');
+                if (flyoutScrim) {
+                    if (isOpen) flyoutScrim.removeAttribute('hidden');
+                    else flyoutScrim.setAttribute('hidden', '');
+                }
+                if (header) header.classList.toggle('is-nav-open', isOpen);
+                if (isOpen) syncHeaderBottomVar();
+            }
+
+            function closeNavFlyouts() {
+                clearTimeout(navCloseTimer);
+                document.querySelectorAll('.kpa-mega, .kpa-nav-drop').forEach(function (el) {
+                    el.classList.remove('is-open');
+                });
+                document.querySelectorAll('.kpa-mega-trigger, .kpa-nav-drop-trigger').forEach(function (btn) {
+                    btn.setAttribute('aria-expanded', 'false');
+                });
+                document.querySelectorAll('.kpa-mega-panel, .kpa-nav-drop-panel').forEach(function (panel) {
+                    panel.classList.remove('is-open');
+                    panel.setAttribute('hidden', '');
+                });
+                markFlyoutsOpen(false);
+            }
+
+            function openMega(mega) {
+                clearTimeout(navCloseTimer);
+                if (!mega.classList.contains('is-open')) {
+                    closeNavFlyouts();
+                }
+                var trigger = mega.querySelector('.kpa-mega-trigger');
+                if (!trigger) return;
+                var panelId = trigger.getAttribute('aria-controls');
+                var panel = panelId ? document.getElementById(panelId) : null;
+                mega.classList.add('is-open');
+                trigger.setAttribute('aria-expanded', 'true');
+                if (panel) {
+                    panel.classList.add('is-open');
+                    panel.removeAttribute('hidden');
+                }
+                markFlyoutsOpen(true);
+            }
+
+            function openSupportDrop(drop) {
+                clearTimeout(navCloseTimer);
+                if (!drop.classList.contains('is-open')) {
+                    closeNavFlyouts();
+                }
+                var trigger = drop.querySelector('.kpa-nav-drop-trigger');
+                var panel = document.getElementById('kpaSupportPanel');
+                if (!trigger || !panel) return;
+                placeSupportPanel(trigger, panel);
+                drop.classList.add('is-open');
+                trigger.setAttribute('aria-expanded', 'true');
+                panel.classList.add('is-open');
+                panel.removeAttribute('hidden');
+                markFlyoutsOpen(true);
+            }
+
+            function scheduleNavClose() {
+                clearTimeout(navCloseTimer);
+                navCloseTimer = setTimeout(closeNavFlyouts, 220);
+            }
+
+            dockNavPanels();
+            syncHeaderBottomVar();
+            window.addEventListener('scroll', syncHeaderBottomVar, { passive: true });
+
+            if (flyoutScrim) {
+                flyoutScrim.addEventListener('click', function () {
+                    closeNavFlyouts();
+                });
+            }
+
+            document.querySelectorAll('.kpa-mega').forEach(function (mega) {
+                var trigger = mega.querySelector('.kpa-mega-trigger');
+                if (!trigger) return;
+                var panelId = trigger.getAttribute('aria-controls');
+                var panel = panelId ? document.getElementById(panelId) : null;
+
+                trigger.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    if (mega.classList.contains('is-open')) closeNavFlyouts();
+                    else openMega(mega);
+                });
+
+                mega.addEventListener('mouseenter', function () { openMega(mega); });
+                mega.addEventListener('mouseleave', scheduleNavClose);
+
+                if (panel) {
+                    panel.addEventListener('mouseenter', function () {
+                        clearTimeout(navCloseTimer);
+                        openMega(mega);
+                    });
+                    panel.addEventListener('mouseleave', scheduleNavClose);
                 }
             });
 
-            menu.querySelectorAll('a').forEach(function (link) {
-                link.addEventListener('click', function () {
-                    menu.classList.add('hidden');
-                    toggle.setAttribute('aria-expanded', 'false');
-                    if (icon) {
-                        icon.classList.add('fa-bars');
-                        icon.classList.remove('fa-xmark');
+            document.querySelectorAll('.kpa-nav-drop').forEach(function (drop) {
+                var trigger = drop.querySelector('.kpa-nav-drop-trigger');
+                var panel = document.getElementById('kpaSupportPanel');
+                if (!trigger) return;
+
+                trigger.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    if (drop.classList.contains('is-open')) closeNavFlyouts();
+                    else openSupportDrop(drop);
+                });
+
+                drop.addEventListener('mouseenter', function () { openSupportDrop(drop); });
+                drop.addEventListener('mouseleave', scheduleNavClose);
+
+                if (panel) {
+                    panel.addEventListener('mouseenter', function () {
+                        clearTimeout(navCloseTimer);
+                        openSupportDrop(drop);
+                    });
+                    panel.addEventListener('mouseleave', scheduleNavClose);
+                }
+            });
+
+            window.addEventListener('resize', function () {
+                var openDrop = document.querySelector('.kpa-nav-drop.is-open');
+                if (openDrop) {
+                    var t = openDrop.querySelector('.kpa-nav-drop-trigger');
+                    var p = document.getElementById('kpaSupportPanel');
+                    if (t && p) placeSupportPanel(t, p);
+                }
+            });
+
+            document.querySelectorAll('.kpa-mega-mobile-trigger').forEach(function (trigger) {
+                var panelId = trigger.getAttribute('aria-controls');
+                var panel = panelId ? document.getElementById(panelId) : null;
+                if (!panel) return;
+
+                trigger.addEventListener('click', function () {
+                    var open = !panel.classList.contains('is-open');
+                    document.querySelectorAll('.kpa-mega-mobile-panel').forEach(function (p) {
+                        p.classList.remove('is-open');
+                    });
+                    document.querySelectorAll('.kpa-mega-mobile-trigger').forEach(function (t) {
+                        t.classList.remove('is-open');
+                        t.setAttribute('aria-expanded', 'false');
+                    });
+                    if (open) {
+                        panel.classList.add('is-open');
+                        trigger.classList.add('is-open');
+                        trigger.setAttribute('aria-expanded', 'true');
                     }
                 });
             });
 
-            // Desktop mega menu: click toggle (hover/focus handled in CSS)
-            var megaTrigger = document.getElementById('kpaMegaTrigger');
-            var mega = document.getElementById('kpaMega');
+            document.addEventListener('click', function (event) {
+                if (!event.target.closest('.kpa-mega, .kpa-nav-drop, .kpa-mega-panel, .kpa-nav-drop-panel, #kpaNavFlyouts')) {
+                    closeNavFlyouts();
+                }
 
-            if (megaTrigger && mega) {
-                var closeMega = function () {
-                    mega.classList.remove('is-open');
-                    megaTrigger.setAttribute('aria-expanded', 'false');
-                };
+                if (isSearchOpen() && searchWrap && !searchWrap.contains(event.target)) {
+                    closeSearch();
+                }
+            });
 
-                megaTrigger.addEventListener('click', function () {
-                    var open = mega.classList.toggle('is-open');
-                    megaTrigger.setAttribute('aria-expanded', open ? 'true' : 'false');
+            document.addEventListener('keydown', function (event) {
+                if (event.key !== 'Escape') return;
+                setHidden(menu, true);
+                closeSearch();
+                closeNavFlyouts();
+                if (toggle) toggle.setAttribute('aria-expanded', 'false');
+                if (icon) {
+                    icon.classList.add('fa-bars');
+                    icon.classList.remove('fa-xmark');
+                }
+            });
+
+            document.addEventListener('livewire:init', function () {
+                Livewire.on('header-search-close', function () {
+                    closeSearch();
                 });
-
-                document.addEventListener('click', function (event) {
-                    if (!mega.contains(event.target)) closeMega();
-                });
-
-                document.addEventListener('keydown', function (event) {
-                    if (event.key === 'Escape') closeMega();
-                });
-            }
-
-            // Mobile products accordion
-            var mobileTrigger = document.getElementById('kpaMegaMobileTrigger');
-            var mobilePanel = document.getElementById('kpaMegaMobilePanel');
-
-            if (mobileTrigger && mobilePanel) {
-                mobileTrigger.addEventListener('click', function () {
-                    var open = mobilePanel.classList.toggle('is-open');
-                    mobileTrigger.setAttribute('aria-expanded', open ? 'true' : 'false');
-                });
-            }
+            });
         })();
     </script>
 </body>
@@ -384,23 +446,29 @@
     .kpa-nav-link {
         display: inline-flex;
         align-items: center;
-        padding: 0.45rem 0.8rem;
-        color: var(--kpa-text);
-        font-weight: 600;
-        font-size: 0.85rem;
+        gap: 0.3rem;
+        padding: 0.55rem 0.85rem;
+        color: #fff;
+        font-weight: 800;
+        font-size: 0.9rem;
         text-decoration: none;
-        border-radius: 0.55rem;
+        border-radius: 999px;
+        background: transparent;
+        border: 0;
+        cursor: pointer;
+        font-family: inherit;
+        white-space: nowrap;
         transition: color 0.16s ease, background 0.16s ease;
     }
 
     .kpa-nav-link:hover {
-        color: var(--kpa-green);
-        background: var(--kpa-green-fog);
+        color: #B2D235;
+        background: rgb(255 255 255 / 0.1);
     }
 
     .kpa-nav-link.is-active {
-        color: var(--kpa-green);
-        background: var(--kpa-green-soft);
+        color: #B2D235;
+        background: rgb(255 255 255 / 0.12);
     }
 
     .kpa-mobile-link {
@@ -423,59 +491,64 @@
         color: var(--kpa-green-dark);
     }
 
-    /* ===== Products mega menu (header) ===== */
+    /* ===== Products mega menu (header) — panel styles live in site-header.css ===== */
     .kpa-mega {
         position: static;
         display: inline-flex;
     }
 
-    .kpa-mega .kpa-mega-caret {
+    .kpa-mega .kpa-mega-caret,
+    .kpa-nav-drop .kpa-mega-caret {
         margin-inline-start: 0.35rem;
         transition: transform 0.18s ease;
     }
 
     .kpa-mega.is-open .kpa-mega-caret,
-    .kpa-mega:hover .kpa-mega-caret {
+    .kpa-nav-drop.is-open .kpa-mega-caret {
         transform: rotate(180deg);
     }
 
-    .kpa-mega .kpa-mega-trigger {
-        width: 100%;
+    .kpa-mega .kpa-mega-trigger,
+    .kpa-nav-drop .kpa-nav-drop-trigger {
+        width: auto;
         font-family: inherit;
         border: 0;
         background: none;
         cursor: pointer;
     }
 
-    .kpa-mega.is-open .kpa-nav-link,
-    .kpa-mega:hover .kpa-nav-link {
-        color: var(--kpa-green);
-        background: var(--kpa-green-soft);
+    .kpa-mega.is-open .kpa-mh__link,
+    .kpa-nav-drop.is-open .kpa-mh__link {
+        color: #B2D235;
     }
 
-    .kpa-mega-panel {
-        position: absolute;
-        top: 100%;
-        left: 0;
-        right: 0;
-        background: #fff;
-        border-bottom: 1px solid var(--kpa-border);
-        box-shadow: 0 18px 40px rgba(18, 61, 50, .12);
-        opacity: 0;
-        visibility: hidden;
-        transform: translateY(8px);
-        transition: opacity .18s ease, transform .18s ease, visibility .18s;
-        pointer-events: none;
-        z-index: 55;
+    .kpa-mega-footer {
+        display: flex;
+        justify-content: flex-end;
+        padding-bottom: 1.1rem;
+        border-top: 1px solid var(--kpa-border);
+        margin-top: -0.25rem;
+        padding-top: 0.85rem;
     }
 
-    .kpa-mega:hover .kpa-mega-panel,
-    .kpa-mega:focus-within .kpa-mega-panel,
-    .kpa-mega.is-open .kpa-mega-panel {
-        opacity: 1;
-        visibility: visible;
-        transform: translateY(0);
-        pointer-events: auto;
+    .kpa-mega-footer__cta {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        font-size: 0.84rem;
+        font-weight: 800;
+        color: var(--kpa-green-dark);
+        text-decoration: none;
+    }
+
+    .kpa-mega-footer__cta:hover { color: var(--kpa-gold-deep, #93B029); }
+
+    .kpa-mega-mobile-item--cta {
+        margin-top: 0.35rem;
+        font-weight: 800;
+        color: var(--kpa-green-dark) !important;
+        border-top: 1px dashed var(--kpa-border);
+        border-radius: 0 !important;
     }
 
     .kpa-mega-inner {
@@ -656,6 +729,25 @@
 
     .kpa-mega-mobile-item:active {
         background: var(--kpa-green-soft);
+    }
+
+    .kpa-mh__mobile .kpa-mega-mobile-trigger {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+        text-align: right;
+    }
+
+    .kpa-mh__mobile .kpa-mega-mobile-group-title {
+        color: #93B029;
+    }
+
+    .kpa-mh__mobile .kpa-mega-mobile-item--cta {
+        background: rgb(214 168 73 / 0.16);
+        color: #F7FBF9 !important;
+        border-top: 0;
+        border-radius: 0.6rem !important;
     }
 
     .kpa-footer-social {

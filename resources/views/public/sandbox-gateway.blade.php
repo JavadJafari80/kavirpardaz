@@ -3,11 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <title>درگاه آزمایشی — پرداخت سفارش {{ $order->order_number }}</title>
-    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=SG Kara:wght@400;700;800&display=swap" rel="stylesheet">
     <style>
         * { box-sizing: border-box; }
         body {
-            font-family: 'Vazirmatn', sans-serif;
+            font-family: 'SG Kara', sans-serif;
             background: linear-gradient(160deg, #1f3d33, #295246);
             color: #22302a;
             min-height: 100vh;
@@ -36,7 +36,7 @@
         .bank-head .sandbox {
             background: rgba(200,162,74,.2);
             border: 1px solid rgba(200,162,74,.5);
-            color: #E2C778;
+            color: #B2D235;
             font-size: 0.68rem;
             border-radius: 999px;
             padding: 0.25rem 0.7rem;
@@ -87,7 +87,7 @@
             font-size: 0.9rem;
             cursor: pointer;
         }
-        .btn-pay { background: #1D5948; color: #fff; }
+        .btn-pay { background: #076E57; color: #fff; }
         .btn-fail { background: #fff; color: #B3261E; border: 1px solid #B3261E !important; }
         .btn-cancel { background: #fff; color: #75807f; border: 1px solid #d3dacf !important; }
         .note { font-size: 0.68rem; color: #9aa59b; margin-top: 1rem; line-height: 1.8; text-align: center; }

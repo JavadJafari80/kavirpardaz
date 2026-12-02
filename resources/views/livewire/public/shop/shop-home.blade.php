@@ -1,6 +1,13 @@
 @include('livewire.public.shop.partials.shop-assets')
 
-<div class="kpa-container kps-page">
+<div class="kpa-page">
+    <x-public.ui.page-hero
+        eyebrow="سخت‌افزار"
+        title="تجهیزات و لوازم سخت‌افزاری موردنیاز کسب‌وکار شما"
+        lead="خرید امن با موجودی لحظه‌ای، قیمت شفاف و پشتیبانی کویر پرداز ارگ — هماهنگ با مسیر استقرار نرم‌افزارهای حسابداری."
+    />
+
+    <div class="kpa-container kps-page">
     <nav class="kpa-breadcrumb" aria-label="مسیر صفحه">
         <a href="{{ route('home') }}">خانه</a>
         <span class="sep">/</span>
@@ -8,12 +15,6 @@
     </nav>
 
     @include('livewire.public.shop.partials.shop-toolbar', ['current' => 'shop'])
-
-    <section class="kpa-hero kps-hero">
-        <span class="kpa-hero-badge"><i class="fas fa-microchip"></i> سخت‌افزار</span>
-        <h1>تجهیزات و لوازم سخت‌افزاری موردنیاز کسب‌وکار شما</h1>
-        <p>خرید امن با موجودی لحظه‌ای، قیمت شفاف و پشتیبانی کویر پرداز ارگ — هماهنگ با مسیر استقرار نرم‌افزارهای حسابداری.</p>
-    </section>
 
     @if (session('success'))
         <div class="kps-flash ok"><i class="fas fa-check-circle"></i> {{ session('success') }}</div>
@@ -42,6 +43,14 @@
             <div class="kps-filters__title">
                 <span>فیلترها</span>
                 <i class="fas fa-sliders" aria-hidden="true"></i>
+            </div>
+
+            <div class="kps-filters__sheet-head md:hidden">
+                <div class="kpa-app-sheet__handle" aria-hidden="true"></div>
+                <div class="kps-filters__sheet-title">
+                    <strong>فیلتر و مرتب‌سازی</strong>
+                    <button type="button" class="kpa-btn kpa-btn--ghost kpa-btn--sm" @click="filtersOpen = false">بستن</button>
+                </div>
             </div>
 
             <div class="kps-filters__body" id="kpsFiltersBody">
@@ -100,33 +109,63 @@
                         </select>
                     </div>
                 @endforeach
+
+                <button type="button" class="kpa-btn kpa-btn--primary w-full mt-3 md:hidden" @click="filtersOpen = false">
+                    اعمال فیلتر
+                </button>
             </div>
         </aside>
 
-        <section class="kps-results">
+        <div class="kpa-app-sheet-backdrop md:hidden"
+             x-show="filtersOpen"
+             x-cloak
+             @click="filtersOpen = false"
+             aria-hidden="true"></div>
+
+        <section class="kps-results" aria-live="polite">
             <div class="kps-results-head">
                 <h2>محصولات سخت‌افزار</h2>
                 <div class="kps-results-tools">
+                    <button type="button"
+                            class="kpa-app-filter-chip md:hidden"
+                            @click="filtersOpen = true"
+                            :aria-expanded="filtersOpen.toString()">
+                        <i class="fas fa-sliders" aria-hidden="true"></i>
+                        فیلتر
+                    </button>
                     @include('livewire.public.shop.partials.sort-menu', ['sort' => $sort])
                 </div>
             </div>
 
-            @if ($products->isEmpty())
-                <div class="kps-empty">
-                    <i class="fas fa-box-open"></i>
-                    محصولی با این فیلترها یافت نشد.
-                    <div class="mt-3">
-                        <a href="{{ route('shop.index') }}" class="kpa-btn kpa-btn--soft kpa-btn--sm">پاک کردن فیلترها</a>
+            <div
+                wire:loading.delay.shortest
+                wire:target="q,brandId,categoryId,sort,minPrice,maxPrice,onSale,inStock,attributeValueIds,gotoPage,previousPage,nextPage,perPage"
+                class="kps-sk-loading"
+                aria-busy="true"
+            >
+                <span class="sr-only">در حال بارگذاری محصولات</span>
+                <x-public.skeleton.product-grid :count="8" :columns="4" />
+            </div>
+
+            <div wire:loading.remove.delay.shortest wire:target="q,brandId,categoryId,sort,minPrice,maxPrice,onSale,inStock,attributeValueIds,gotoPage,previousPage,nextPage,perPage">
+                @if ($products->isEmpty())
+                    <div class="kps-empty">
+                        <i class="fas fa-box-open"></i>
+                        محصولی با این فیلترها یافت نشد.
+                        <div class="mt-3">
+                            <a href="{{ route('shop.index') }}" class="kpa-btn kpa-btn--soft kpa-btn--sm">پاک کردن فیلترها</a>
+                        </div>
                     </div>
-                </div>
-            @else
-                <div class="kps-grid">
-                    @foreach ($products as $product)
-                        @include('livewire.public.shop.partials.product-card', ['product' => $product])
-                    @endforeach
-                </div>
-                <div class="mt-6">{{ $products->links('vendor.pagination.kpa') }}</div>
-            @endif
+                @else
+                    <div class="kps-grid">
+                        @foreach ($products as $product)
+                            @include('livewire.public.shop.partials.product-card', ['product' => $product])
+                        @endforeach
+                    </div>
+                    <div class="mt-6">{{ $products->links('vendor.pagination.kpa') }}</div>
+                @endif
+            </div>
         </section>
+    </div>
     </div>
 </div>

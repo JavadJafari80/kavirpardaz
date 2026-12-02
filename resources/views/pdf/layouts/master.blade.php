@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <title>{{ $title ?? 'سند' }}</title>
     <style>
-        body { font-family: 'Vazirmatn', sans-serif; direction: rtl; }
+        body { font-family: 'SG Kara', sans-serif; direction: rtl; }
         table { width: 100%; border-collapse: collapse; }
         th, td { border: 1px solid #ccc; padding: 8px; text-align: right; }
         th { background: #1B5142; color: #fff; }

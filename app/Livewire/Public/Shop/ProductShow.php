@@ -18,6 +18,8 @@ class ProductShow extends Component
 
     public int $qty = 1;
 
+    public ?int $variationId = null;
+
     public string $reviewTitle = '';
 
     public string $reviewBody = '';
@@ -31,11 +33,25 @@ class ProductShow extends Component
             ->where('slug', $slug)
             ->with([
                 'brand', 'images', 'categories',
+                'variations' => fn ($q) => $q->where('is_active', true),
                 'attributeValues.attribute', 'attributeValues.value',
                 'relatedProducts.primaryImage',
                 'reviews' => fn ($q) => $q->where('status', 'approved')->latest(),
             ])
             ->firstOrFail();
+
+        $firstVariation = $this->product->variations->first();
+        if ($firstVariation) {
+            $this->variationId = $firstVariation->id;
+        }
+    }
+
+    public function selectVariation(int $variationId): void
+    {
+        $exists = $this->product->variations->contains('id', $variationId);
+        if ($exists) {
+            $this->variationId = $variationId;
+        }
     }
 
     public function addToCart(StoreCartService $carts, ?int $productId = null): void
@@ -43,7 +59,8 @@ class ProductShow extends Component
         $cart = $carts->resolveCart(request());
         $id = $productId ?: $this->product->id;
         $qty = $productId ? 1 : max(1, $this->qty);
-        $carts->addItem($cart, $id, $qty);
+        $variationId = $productId ? null : $this->variationId;
+        $carts->addItem($cart, $id, $qty, $variationId);
         $this->broadcastStoreCartUpdated();
         session()->flash('success', 'به سبد خرید اضافه شد.');
     }

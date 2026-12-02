@@ -43,11 +43,18 @@ class DatabaseSeeder extends Seeder
             // ——— کاتالوگ نرم‌افزار و قیمت‌گذاری ———
             // ترتیب مهم: ابتدا محصول demo سپیدار، سپس ماشین‌حساب‌ها
             CatalogDemoSeeder::class,
+            RahkaranProductsSeeder::class,
             PricingPlanDemoSeeder::class,
             PricingSystemSeeder::class,
 
             // ——— فروشگاه سخت‌افزار ———
             StoreShopDemoSeeder::class,
+
+            // ——— مقالات و اخبار ———
+            ArticlesDemoSeeder::class,
+
+            // ——— صفحه درباره ما ———
+            AboutPageSeeder::class,
         ]);
     }
 }

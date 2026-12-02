@@ -2,11 +2,15 @@
 
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\Public\AboutController;
+use App\Http\Controllers\Public\ArticleController;
+use App\Http\Controllers\Public\BrowseController;
 use App\Http\Controllers\Public\CheckoutController;
 use App\Http\Controllers\Public\ContactController;
 use App\Http\Controllers\Public\HomeController;
+use App\Http\Controllers\Public\NewsletterController;
 use App\Http\Controllers\Public\PricingController;
 use App\Http\Controllers\Public\ProductController;
+use App\Http\Controllers\Public\RahkaranController;
 use App\Http\Controllers\Public\PhoneQuoteController;
 use App\Http\Controllers\Public\SandboxGatewayController;
 use App\Http\Controllers\Public\ConsultationController;
@@ -25,21 +29,35 @@ Route::middleware('guest')->group(function () {
 
 // Public website routes
 Route::get('/', HomeController::class)->name('home');
+Route::get('/browse', BrowseController::class)->name('browse');
 
 // The product listing and detail pages are no longer part of the public UX:
 // the header mega menu links straight to each product's calculator. The old
 // URLs stay registered as redirects so legacy links keep working.
 Route::get('/products', [ProductController::class, 'redirectToHome'])->name('products.index');
 Route::get('/products/category/{slug}', [ProductController::class, 'redirectToHome'])->name('products.category');
+
+// Rahkaran intro pages (inquiry-only — no calculator/cart). Must be before {slug} catch-alls.
+Route::get('/products/rahkaran/cloud', [RahkaranController::class, 'cloud'])->name('products.rahkaran.cloud');
+Route::get('/products/rahkaran/on-premise', [RahkaranController::class, 'onPremise'])->name('products.rahkaran.on-premise');
+Route::post('/products/rahkaran/inquire', [RahkaranController::class, 'inquire'])
+    ->middleware('throttle:8,1')
+    ->name('products.rahkaran.inquire');
+
 Route::get('/products/{slug}/price', [ProductController::class, 'pricing'])->name('products.price');
 Route::get('/products/{slug}', [ProductController::class, 'redirectToPrice'])->name('products.show');
 
 Route::get('/services', ServicesController::class)->name('services');
 Route::get('/about', AboutController::class)->name('about');
+Route::get('/articles', [ArticleController::class, 'index'])->name('articles.index');
+Route::get('/articles/{slug}', [ArticleController::class, 'show'])->name('articles.show');
 Route::get('/contact', ContactController::class)->name('contact');
 Route::post('/contact', [ContactController::class, 'store'])->middleware('throttle:10,1')->name('contact.store');
+Route::post('/newsletter', [NewsletterController::class, 'store'])->middleware('throttle:5,1')->name('newsletter.store');
 
 Route::get('/pricing', PricingController::class)->name('pricing');
+Route::get('/pricing/configurator', [PricingController::class, 'configurator'])->name('pricing.configurator');
+Route::get('/search', \App\Livewire\Public\CatalogSearchPage::class)->name('catalog.search');
 
 // ===== ماژول رزرو جلسات مشاوره =====
 Route::get('/consultation', [ConsultationController::class, 'index'])->name('consultation.booking');

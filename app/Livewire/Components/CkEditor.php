@@ -10,10 +10,13 @@ class CkEditor extends Component
 
     public ?string $value = null;
 
-    public function mount($model, $value = null)
+    public ?string $uploadUrl = null;
+
+    public function mount($model, $value = null, $uploadUrl = null)
     {
         $this->model = $model;
         $this->value = $value;
+        $this->uploadUrl = $uploadUrl;
     }
 
     public function render()

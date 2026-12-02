@@ -1,26 +1,28 @@
 @php
     $variant = $variant ?? 'mega';
+    $active = $type === 'hardware'
+        ? request()->routeIs('shop.*')
+        : (request()->routeIs('pricing') || request()->routeIs('pricing.*') || request()->routeIs('products.*'));
 @endphp
 
 @if ($variant === 'mega')
-    {{-- Desktop mega menu: a full-width panel drops below the sticky header --}}
-    <div class="kpa-mega" id="kpaMega">
+    <div class="kpa-mega" id="{{ $menuId }}" data-mega-type="{{ $type }}">
         <button type="button"
-                class="kpa-nav-link {{ request()->routeIs('products.price') ? 'is-active' : '' }}"
-                id="kpaMegaTrigger"
+                class="kpa-mh__link kpa-mega-trigger {{ $active ? 'is-active' : '' }}"
+                id="{{ $menuId }}Trigger"
                 aria-haspopup="true"
                 aria-expanded="false"
-                aria-controls="kpaMegaPanel">
-            نرم‌افزار
-            <i class="fas fa-angle-down text-[0.6rem] kpa-mega-caret"></i>
+                aria-controls="{{ $panelId }}">
+            {{ $label }}
+            <i class="fas fa-chevron-down text-[0.6rem] kpa-mega-caret" aria-hidden="true"></i>
         </button>
 
-        <div class="kpa-mega-panel" id="kpaMegaPanel" role="menu" aria-label="فهرست نرم‌افزار">
+        <div class="kpa-mega-panel" id="{{ $panelId }}" role="menu" aria-label="فهرست {{ $label }}">
             <div class="kpa-container kpa-mega-inner">
                 @foreach ($groups as $group)
                     @php
                         $megaAccents = ['green', 'gold', 'teal'];
-                        $megaAccent = $megaAccents[$loop->index] ?? null;
+                        $megaAccent = $megaAccents[$loop->index % 3] ?? null;
                     @endphp
                     <div class="kpa-mega-group {{ count($group['items']) > 5 ? 'is-wide' : '' }} {{ $megaAccent ? 'is-accent-'.$megaAccent : '' }}">
                         <div class="kpa-mega-group-head">
@@ -34,7 +36,7 @@
                                     <span class="kpa-mega-item-dot"></span>
                                     <span class="kpa-mega-item-text">
                                         <span class="kpa-mega-item-label">{{ $item['label'] }}</span>
-                                        @if ($item['description'])
+                                        @if (! empty($item['description']))
                                             <span class="kpa-mega-item-desc">{{ \Illuminate\Support\Str::limit($item['description'], 48) }}</span>
                                         @endif
                                     </span>
@@ -44,23 +46,28 @@
                     </div>
                 @endforeach
                 @if (empty($groups))
-                    <p class="kpa-mega-empty">محصولی برای نمایش ثبت نشده است.</p>
+                    <p class="kpa-mega-empty">موردی برای نمایش ثبت نشده است.</p>
                 @endif
+            </div>
+            <div class="kpa-container kpa-mega-footer">
+                <a href="{{ $ctaUrl }}" class="kpa-mega-footer__cta">
+                    {{ $ctaLabel }}
+                    <i class="fas fa-arrow-left" aria-hidden="true"></i>
+                </a>
             </div>
         </div>
     </div>
 @elseif ($variant === 'mobile')
-    {{-- Mobile: a touch-friendly accordion inside the burger menu --}}
-    <div class="kpa-mega-mobile">
+    <div class="kpa-mega-mobile" data-mega-type="{{ $type }}">
         <button type="button"
-                class="kpa-mobile-link kpa-mega-mobile-trigger"
-                id="kpaMegaMobileTrigger"
+                class="kpa-mh__mobile-link kpa-mega-mobile-trigger"
+                id="{{ $menuId }}MobileTrigger"
                 aria-expanded="false"
-                aria-controls="kpaMegaMobilePanel">
-            <span>نرم‌افزار</span>
-            <i class="fas fa-chevron-down text-[0.6rem] opacity-50 kpa-mega-mobile-caret"></i>
+                aria-controls="{{ $menuId }}MobilePanel">
+            <span>{{ $label }}</span>
+            <i class="fas fa-chevron-down text-[0.6rem] opacity-50 kpa-mega-mobile-caret" aria-hidden="true"></i>
         </button>
-        <div class="kpa-mega-mobile-panel" id="kpaMegaMobilePanel">
+        <div class="kpa-mega-mobile-panel" id="{{ $menuId }}MobilePanel">
             <div class="kpa-mega-mobile-body">
                 @foreach ($groups as $group)
                     <div class="kpa-mega-mobile-group">
@@ -71,17 +78,20 @@
                             @foreach ($group['items'] as $item)
                                 <a href="{{ $item['url'] }}" class="kpa-mega-mobile-item">
                                     <span>{{ $item['label'] }}</span>
-                                    <i class="fas fa-arrow-left text-[0.6rem] opacity-40"></i>
+                                    <i class="fas fa-arrow-left text-[0.6rem] opacity-40" aria-hidden="true"></i>
                                 </a>
                             @endforeach
                         </div>
                     </div>
                 @endforeach
+                <a href="{{ $ctaUrl }}" class="kpa-mega-mobile-item kpa-mega-mobile-item--cta">
+                    <span>{{ $ctaLabel }}</span>
+                    <i class="fas fa-arrow-left text-[0.6rem] opacity-40" aria-hidden="true"></i>
+                </a>
             </div>
         </div>
     </div>
 @elseif ($variant === 'footer')
-    {{-- Footer: group titles link to the first calculator of each group --}}
     @if (! empty($groups))
         @foreach ($groups as $group)
             @if (! empty($group['items']))

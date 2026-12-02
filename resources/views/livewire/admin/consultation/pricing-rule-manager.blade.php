@@ -73,7 +73,7 @@
                             <b>-{{ FormatHelper::faMoney($discount['amount']) }}</b>
                         </div>
                     @endforeach
-                    <div style="display:flex;justify-content:space-between;padding:12px 14px;font-size:13px;background:#123D32;color:#fff;">
+                    <div style="display:flex;justify-content:space-between;padding:12px 14px;font-size:13px;background:#042530;color:#fff;">
                         <span style="color:rgba(255,255,255,.75);">مبلغ نهایی</span>
                         <b>{{ FormatHelper::faMoney($preview['total']) }}</b>
                     </div>

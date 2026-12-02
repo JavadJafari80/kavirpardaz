@@ -1,39 +1,26 @@
-/**
- * تعاملات صفحه اصلی کویر پرداز ارگ:
- * FAQ آکاردئون (یک آیتم باز در هر لحظه) — بدون وابستگی خارجی.
- */
 (function () {
     'use strict';
 
-    document.querySelectorAll('[data-kph-faq] .kph-faq').forEach(function (item) {
-        var button = item.querySelector('.kph-faq-q');
-        var panel = item.querySelector('.kph-faq-a');
+    var tabs = document.querySelectorAll('[data-hw-filter]');
+    if (!tabs.length) return;
 
-        if (!button || !panel) {
-            return;
-        }
+    tabs.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            var cat = btn.getAttribute('data-hw-filter') || 'all';
 
-        button.addEventListener('click', function () {
-            var isOpen = item.classList.contains('is-open');
-
-            // بستن بقیه آیتم‌ها
-            item.closest('[data-kph-faq]').querySelectorAll('.kph-faq.is-open').forEach(function (openItem) {
-                openItem.classList.remove('is-open');
-                var openPanel = openItem.querySelector('.kph-faq-a');
-                if (openPanel) {
-                    openPanel.style.maxHeight = '0px';
-                }
-                var openButton = openItem.querySelector('.kph-faq-q');
-                if (openButton) {
-                    openButton.setAttribute('aria-expanded', 'false');
-                }
+            tabs.forEach(function (tab) {
+                var active = tab === btn;
+                tab.classList.toggle('is-active', active);
+                tab.classList.toggle('bg-brand-dark', active);
+                tab.classList.toggle('text-white', active);
+                tab.classList.toggle('bg-brand-bg', !active);
+                tab.classList.toggle('text-brand-text', !active);
             });
 
-            if (!isOpen) {
-                item.classList.add('is-open');
-                panel.style.maxHeight = panel.scrollHeight + 'px';
-                button.setAttribute('aria-expanded', 'true');
-            }
+            document.querySelectorAll('.hw-item').forEach(function (card) {
+                var c = card.getAttribute('data-category');
+                card.hidden = !(cat === 'all' || c === cat);
+            });
         });
     });
 })();

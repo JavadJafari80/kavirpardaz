@@ -515,7 +515,7 @@
 .swdoc-settings .swdoc-version-badge.is-published {
     background: #E8F0EC;
     border-color: #CBE0D5;
-    color: #1D5948;
+    color: #076E57;
 }
 .swdoc-settings .swdoc-version-badge.is-draft {
     background: #fffbeb;
@@ -562,7 +562,7 @@
 .swdoc-settings .swdoc-preview-chip {
     font-size: 11px;
     font-weight: 700;
-    color: #1D5948;
+    color: #076E57;
     background: #E8F0EC;
     border: 1px solid #CBE0D5;
     border-radius: 999px;
@@ -622,7 +622,7 @@
     text-align: right;
 }
 .swdoc-settings .swdoc-textarea-wrap textarea:focus {
-    border-color: #1D5948;
+    border-color: #076E57;
     box-shadow: 0 0 0 4px rgba(29, 89, 72, 0.08);
 }
 .swdoc-settings .swdoc-textarea-wrap textarea.swdoc-code {

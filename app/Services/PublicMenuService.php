@@ -4,12 +4,13 @@ namespace App\Services;
 
 use App\Models\PricingPlan;
 use App\Models\Product;
+use App\Models\Store\StoreCategory;
+use App\Models\Store\StoreProduct;
 
 /**
- * Builds the public mega menu from the catalog tables only — no hardcoded
- * product links. Visibility (show_in_menu), display title (menu_title),
- * grouping (product category) and order (sort_order) are all managed from
- * the admin panel.
+ * Builds the public mega menus from catalog / store tables — no hardcoded
+ * product links. Software visibility (show_in_menu) and grouping come from
+ * the admin panel; hardware groups come from active store categories.
  */
 class PublicMenuService
 {
@@ -19,9 +20,13 @@ class PublicMenuService
     public function megaMenuGroups(): array
     {
         $products = Product::query()
-            ->active()
+            ->published()
             ->where('show_in_menu', true)
-            ->whereHas('activePricingPlan')
+            ->where(function ($query) {
+                $query->whereHas('activePricingPlan')
+                    ->orWhere('calculator_type', Product::CALCULATOR_INQUIRY)
+                    ->orWhere('price_type', Product::PRICE_INQUIRY);
+            })
             ->with([
                 'category',
                 'pricingPlans' => fn ($query) => $query
@@ -62,6 +67,16 @@ class PublicMenuService
                 }
             }
 
+            if ($product->isInquiryOnly()) {
+                $groups[$groupKey]['items'][] = [
+                    'label' => $product->menuLabel(),
+                    'url' => $product->publicUrl(),
+                    'description' => $product->short_description,
+                ];
+
+                continue;
+            }
+
             if ($product->calculator_type === Product::CALCULATOR_CLOUD) {
                 // Subscription products are represented by their ready plans,
                 // each linking to the cloud calculator with a plan anchor.
@@ -78,7 +93,7 @@ class PublicMenuService
 
             $groups[$groupKey]['items'][] = [
                 'label' => $product->menuLabel(),
-                'url' => route('products.price', ['slug' => $product->slug]),
+                'url' => $product->publicUrl(),
                 'description' => $product->short_description,
             ];
         }
@@ -87,6 +102,96 @@ class PublicMenuService
         uasort($groups, fn ($a, $b) => [$a['sort'], $a['title']] <=> [$b['sort'], $b['title']]);
 
         return array_values($groups);
+    }
+
+    /**
+     * Hardware mega menu: root store categories with child categories (or top products).
+     *
+     * @return array<int, array{title: string, icon: string, items: array<int, array{label: string, url: string, description: string|null}>}>
+     */
+    public function hardwareMegaMenuGroups(): array
+    {
+        $roots = StoreCategory::query()
+            ->whereNull('parent_id')
+            ->where('is_active', true)
+            ->with([
+                'children' => fn ($q) => $q
+                    ->where('is_active', true)
+                    ->orderBy('sort_order')
+                    ->orderBy('name'),
+            ])
+            ->orderBy('sort_order')
+            ->orderBy('name')
+            ->get();
+
+        $groups = [];
+
+        foreach ($roots as $root) {
+            $items = [];
+
+            if ($root->children->isNotEmpty()) {
+                foreach ($root->children as $child) {
+                    $items[] = [
+                        'label' => $child->name,
+                        'url' => route('shop.category', $child->slug),
+                        'description' => $child->description
+                            ? \Illuminate\Support\Str::limit(strip_tags($child->description), 48)
+                            : null,
+                    ];
+                }
+            } else {
+                $products = StoreProduct::query()
+                    ->where('publish_status', StoreProduct::PUBLISH_PUBLISHED)
+                    ->where('show_in_shop', true)
+                    ->whereHas('categories', fn ($q) => $q->where('store_categories.id', $root->id))
+                    ->orderByDesc('is_featured')
+                    ->orderBy('name')
+                    ->limit(6)
+                    ->get(['id', 'name', 'slug', 'short_description']);
+
+                foreach ($products as $product) {
+                    $items[] = [
+                        'label' => $product->name,
+                        'url' => route('shop.product', $product->slug),
+                        'description' => $product->short_description
+                            ? \Illuminate\Support\Str::limit(strip_tags($product->short_description), 48)
+                            : null,
+                    ];
+                }
+            }
+
+            if ($items === []) {
+                $items[] = [
+                    'label' => 'مشاهده '.$root->name,
+                    'url' => route('shop.category', $root->slug),
+                    'description' => null,
+                ];
+            }
+
+            $groups[] = [
+                'title' => $root->name,
+                'icon' => 'fas fa-microchip',
+                'sort' => $root->sort_order,
+                'items' => $items,
+            ];
+        }
+
+        if ($groups === []) {
+            $groups[] = [
+                'title' => 'فروشگاه سخت‌افزار',
+                'icon' => 'fas fa-store',
+                'sort' => 0,
+                'items' => [
+                    [
+                        'label' => 'ورود به فروشگاه',
+                        'url' => route('shop.index'),
+                        'description' => 'تجهیزات، قطعات و لوازم جانبی',
+                    ],
+                ],
+            ];
+        }
+
+        return $groups;
     }
 
     private function planLabel(PricingPlan $plan): string

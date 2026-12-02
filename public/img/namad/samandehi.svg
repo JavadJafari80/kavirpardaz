@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 140" role="img" aria-label="نشان ملی ثبت">
+  <rect width="120" height="140" rx="12" fill="#F7F8F5" stroke="#D7DED9"/>
+  <circle cx="60" cy="54" r="34" fill="#1D5948"/>
+  <circle cx="60" cy="54" r="26" fill="none" stroke="#E2C778" stroke-width="3"/>
+  <path d="M60 30c10 6 18 14 22 24-4 10-12 18-22 24-10-6-18-14-22-24 4-10 12-18 22-24z" fill="#C8A24A"/>
+  <circle cx="60" cy="54" r="8" fill="#123D32"/>
+  <text x="60" y="108" text-anchor="middle" font-family="Tahoma, Arial, sans-serif" font-size="9" font-weight="800" fill="#123D32">نشان ملی ثبت</text>
+  <text x="60" y="121" text-anchor="middle" font-family="Tahoma, Arial, sans-serif" font-size="7.5" fill="#55635B">سامانه‌های دیجیتال</text>
+  <text x="60" y="132" text-anchor="middle" font-family="Tahoma, Arial, sans-serif" font-size="7.5" fill="#55635B">/ ساماندهی</text>
+</svg>

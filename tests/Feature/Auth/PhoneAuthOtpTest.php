@@ -113,4 +113,16 @@ class PhoneAuthOtpTest extends TestCase
         $this->assertSame('09121234567', $svc->normalize('+98 912 123 4567'));
         $this->assertNull($svc->normalize('12345'));
     }
+
+    public function test_login_shows_local_dev_otp_hint(): void
+    {
+        User::factory()->create(['phone' => '09126667788']);
+
+        Livewire::test(PhoneLogin::class)
+            ->set('phone', '09126667788')
+            ->call('sendCode')
+            ->assertSet('step', 'otp')
+            ->assertSet('devOtpHint', '123456')
+            ->assertSee('حالت توسعه لوکال');
+    }
 }
