@@ -2,13 +2,13 @@
 
 namespace Tests\Feature\Catalog;
 
-use App\Models\PricingAnswerAction;
-use App\Models\PricingModule;
-use App\Models\PricingPlan;
-use App\Models\PricingQuestion;
-use App\Models\PricingQuestionOption;
-use App\Models\Product;
-use App\Services\BundleQuestionService;
+use Packages\Pricing\Models\PricingAnswerAction;
+use Packages\Pricing\Models\PricingModule;
+use Packages\Pricing\Models\PricingPlan;
+use Packages\Pricing\Models\PricingQuestion;
+use Packages\Pricing\Models\PricingQuestionOption;
+use Packages\Catalog\Models\Product;
+use Packages\Pricing\Services\BundleQuestionService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -18,7 +18,7 @@ class BundleQuestionsTest extends TestCase
 
     private Product $product;
 
-    private \App\Models\PricingPlan $bundlePlan;
+    private \Packages\Pricing\Models\PricingPlan $bundlePlan;
 
     private array $moduleIds = [];
 
@@ -120,7 +120,7 @@ class BundleQuestionsTest extends TestCase
         $this->assertSame([$this->moduleIds['accounting']], $selected);
     }
 
-    private function makePlan(): \App\Models\PricingPlan
+    private function makePlan(): \Packages\Pricing\Models\PricingPlan
     {
         return $this->bundlePlan;
     }
@@ -252,11 +252,11 @@ class BundleQuestionsTest extends TestCase
         $plan = $this->makePlan();
 
         // A ready plan with its own module rows for the same product.
-        $readyPlan = \App\Models\PricingPlan::create([
+        $readyPlan = \Packages\Pricing\Models\PricingPlan::create([
             'product_id' => $this->product->id,
             'name' => 'پلن آماده',
             'slug' => 'ready-plan-'.uniqid(),
-            'type' => \App\Models\PricingPlan::TYPE_STANDARD,
+            'type' => \Packages\Pricing\Models\PricingPlan::TYPE_STANDARD,
             'currency' => 'تومان',
             'is_active' => true,
         ]);

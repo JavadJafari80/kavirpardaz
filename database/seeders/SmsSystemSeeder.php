@@ -2,7 +2,7 @@
 
 namespace Database\Seeders;
 
-use App\Models\Setting;
+use Packages\Settings\Models\Setting;
 use App\Models\SmsPattern;
 use App\Services\Sms\SmsPatternCatalog;
 use Illuminate\Database\Seeder;

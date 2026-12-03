@@ -3,8 +3,8 @@
 namespace Database\Seeders;
 
 use App\Models\Content\RahkaranLanding;
-use App\Models\Product;
-use App\Models\ProductCategory;
+use Packages\Catalog\Models\Product;
+use Packages\Catalog\Models\ProductCategory;
 use App\Services\Content\RahkaranPageContent;
 use Illuminate\Database\Seeder;
 
@@ -12,7 +12,7 @@ class RahkaranProductsSeeder extends Seeder
 {
     public function run(): void
     {
-        $category = ProductCategory::query()->updateOrCreate(
+        $category = ProductCategory::query()->firstOrCreate(
             ['slug' => 'rahkaran'],
             [
                 'name' => 'راهکاران',
@@ -26,7 +26,7 @@ class RahkaranProductsSeeder extends Seeder
             ]
         );
 
-        $cloud = Product::query()->updateOrCreate(
+        $cloud = Product::query()->firstOrCreate(
             ['slug' => 'rahkaran-cloud'],
             [
                 'category_id' => $category->id,
@@ -51,7 +51,7 @@ class RahkaranProductsSeeder extends Seeder
             ]
         );
 
-        $onPrem = Product::query()->updateOrCreate(
+        $onPrem = Product::query()->firstOrCreate(
             ['slug' => 'rahkaran-on-premise'],
             [
                 'category_id' => $category->id,
@@ -83,7 +83,7 @@ class RahkaranProductsSeeder extends Seeder
             'cloud' => $cloud,
             'on-premise' => $onPrem,
         ] as $variant => $product) {
-            RahkaranLanding::query()->updateOrCreate(
+            RahkaranLanding::query()->firstOrCreate(
                 ['variant' => $variant],
                 [
                     'product_id' => $product->id,

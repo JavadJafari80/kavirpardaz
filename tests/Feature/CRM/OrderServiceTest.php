@@ -2,12 +2,12 @@
 
 namespace Tests\Feature\CRM;
 
-use App\Models\Customer;
-use App\Models\Order;
-use App\Models\Quote;
-use App\Models\QuoteItem;
+use Packages\Customers\Models\Customer;
+use Packages\Sales\Models\Order;
+use Packages\Sales\Models\Quote;
+use Packages\Sales\Models\QuoteItem;
 use App\Models\User;
-use App\Services\OrderService;
+use Packages\Sales\Services\OrderService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -18,7 +18,7 @@ class OrderServiceTest extends TestCase
     public function test_order_creation_from_quote(): void
     {
         $user = User::factory()->create(['email_verified_at' => now()]);
-        $customer = \App\Models\Customer::create([
+        $customer = \Packages\Customers\Models\Customer::create([
             'full_name' => 'علی محمدی',
             'mobile' => '09123456789',
             'type' => Customer::TYPE_INDIVIDUAL,

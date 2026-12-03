@@ -2,17 +2,17 @@
 
 namespace Tests\Feature\Store;
 
-use App\Models\Store\StoreOrder;
-use App\Models\Store\StorePayment;
-use App\Models\Store\StoreShippingMethod;
+use Packages\Store\Models\StoreOrder;
+use Packages\Store\Models\StorePayment;
+use Packages\Store\Models\StoreShippingMethod;
 use App\Models\User;
 use App\Services\Payment\Gateways\SandboxGateway;
 use App\Services\Payment\PaymentSettings;
-use App\Services\Store\StoreCartService;
-use App\Services\Store\StoreCheckoutService;
-use App\Services\Store\StoreInventoryService;
-use App\Services\Store\StorePaymentService;
-use App\Services\Store\StoreStockReservationService;
+use Packages\Store\Services\StoreCartService;
+use Packages\Store\Services\StoreCheckoutService;
+use Packages\Store\Services\StoreInventoryService;
+use Packages\Store\Services\StorePaymentService;
+use Packages\Store\Services\StoreStockReservationService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\DB;

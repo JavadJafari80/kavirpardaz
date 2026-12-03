@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Public;
 
 use App\Http\Controllers\Controller;
 use App\Models\Payment;
-use App\Models\Store\StorePayment;
+use Packages\Store\Models\StorePayment;
 use App\Services\Payment\Gateways\SandboxGateway;
 
 /**

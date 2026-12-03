@@ -2,9 +2,9 @@
 
 namespace App\Observers;
 
-use App\Models\Order;
+use Packages\Sales\Models\Order;
 use App\Models\User;
-use App\Services\Consultation\ConsultationReservationService;
+use Packages\Consultation\Services\ConsultationReservationService;
 use Illuminate\Support\Facades\Log;
 
 /**

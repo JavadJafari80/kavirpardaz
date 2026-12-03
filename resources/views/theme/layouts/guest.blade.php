@@ -1,5 +1,5 @@
 @php
-    use App\Helpers\SettingsHelper;
+    use Packages\Settings\Helpers\SettingsHelper;
 @endphp
 <!doctype html>
 <html lang="fa" dir="rtl">
@@ -16,7 +16,7 @@
     <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
 
-    @vite(['resources/css/app.css', 'resources/css/public/sgkara.css', 'resources/js/app.js'])
+    @vite(['resources/css/app.css', 'resources/css/public/sgkara.css'])
     @stack('styles')
     <livewire:styles />
 </head>

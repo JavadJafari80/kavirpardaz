@@ -1,6 +1,6 @@
 @extends('admin.layouts.master')
 
-@section('title', 'داشبورد' . ' | ' . App\Helpers\SettingsHelper::get('site_title'))
+@section('title', 'داشبورد' . ' | ' . Packages\Settings\Helpers\SettingsHelper::get('site_title'))
 
 @section('content')
 @php

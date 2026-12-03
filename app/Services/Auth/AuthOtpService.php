@@ -2,7 +2,7 @@
 
 namespace App\Services\Auth;
 
-use App\Helpers\SettingsHelper;
+use Packages\Settings\Helpers\SettingsHelper;
 use App\Models\Role;
 use App\Models\User;
 use App\Models\UserRole;
@@ -278,6 +278,14 @@ class AuthOtpService
     {
         if ($user->isAdmin()) {
             return route('admin.dashboard');
+        }
+
+        if ($user->marketerProfile?->isApproved()) {
+            return route('marketer.dashboard');
+        }
+
+        if ($user->marketerProfile) {
+            return route('affiliate.pending');
         }
 
         return route('account.dashboard');

@@ -2,8 +2,8 @@
 
 namespace App\Services\SoftwareDocuments;
 
-use App\Models\Order;
-use App\Models\Quote;
+use Packages\Sales\Models\Order;
+use Packages\Sales\Models\Quote;
 use App\Support\SoftwareDocuments\SoftwareDocumentData;
 use App\Support\SoftwareDocuments\SoftwareDocumentType;
 use InvalidArgumentException;

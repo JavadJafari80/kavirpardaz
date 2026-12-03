@@ -2,8 +2,8 @@
 
 namespace App\Services\Sms;
 
-use App\Helpers\SettingsHelper;
-use App\Models\Setting;
+use Packages\Settings\Helpers\SettingsHelper;
+use Packages\Settings\Models\Setting;
 use Illuminate\Support\Facades\Schema;
 
 /**

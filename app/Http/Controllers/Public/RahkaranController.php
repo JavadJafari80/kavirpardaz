@@ -2,13 +2,13 @@
 
 namespace App\Http\Controllers\Public;
 
-use App\Helpers\SettingsHelper;
+use Packages\Settings\Helpers\SettingsHelper;
 use App\Http\Controllers\Controller;
-use App\Models\Lead;
-use App\Models\Product;
+use Packages\Customers\Models\Lead;
+use Packages\Catalog\Models\Product;
 use App\Services\ActivityLogger;
 use App\Services\Content\RahkaranPageContent;
-use App\Services\LeadService;
+use Packages\Customers\Services\LeadService;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 

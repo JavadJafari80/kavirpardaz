@@ -2,7 +2,7 @@
 
 namespace App\Providers;
 
-use App\Helpers\SettingsHelper;
+use Packages\Settings\Helpers\SettingsHelper;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\ServiceProvider;
 

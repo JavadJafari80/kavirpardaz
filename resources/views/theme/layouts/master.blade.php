@@ -32,7 +32,7 @@
         }
     </style>
     <livewire:styles/>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @vite(['resources/css/app.css'])
     <title>@yield('title')</title>
 </head>
 <body class="home-2" dir="rtl">

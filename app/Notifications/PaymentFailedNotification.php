@@ -2,7 +2,7 @@
 
 namespace App\Notifications;
 
-use App\Models\Order;
+use Packages\Sales\Models\Order;
 use Illuminate\Notifications\Notification;
 
 class PaymentFailedNotification extends Notification

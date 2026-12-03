@@ -2,7 +2,7 @@
 
 namespace App\Models\Hardware;
 
-use App\Models\Order;
+use Packages\Sales\Models\Order;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 

@@ -2,7 +2,7 @@
 
 namespace Database\Seeders;
 
-use App\Models\Setting;
+use Packages\Settings\Models\Setting;
 use App\Services\Payment\PaymentSettings;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Schema;

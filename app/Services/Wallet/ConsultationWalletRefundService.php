@@ -3,8 +3,8 @@
 namespace App\Services\Wallet;
 
 use App\Jobs\SendSmsPatternJob;
-use App\Models\Consultation\ConsultationReservation;
-use App\Models\Order;
+use Packages\Consultation\Models\ConsultationReservation;
+use Packages\Sales\Models\Order;
 use App\Models\Payment;
 use App\Models\User;
 use App\Models\WalletTransaction;

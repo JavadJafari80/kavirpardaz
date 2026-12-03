@@ -3,7 +3,7 @@
 namespace App\Livewire\Admin\Catalog;
 
 use App\Models\Content\RahkaranLanding;
-use App\Models\Product;
+use Packages\Catalog\Models\Product;
 use App\Services\ActivityLogger;
 use App\Services\Content\RahkaranPageContent;
 use Livewire\Component;

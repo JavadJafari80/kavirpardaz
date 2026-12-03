@@ -1,7 +1,7 @@
 @php
     $cartCount = 0;
     try {
-        $cart = app(\App\Services\Store\StoreCartService::class)->resolveCart(request(), auth()->user());
+        $cart = app(\Packages\Store\Services\StoreCartService::class)->resolveCart(request(), auth()->user());
         $cart->loadMissing('items');
         $cartCount = (int) $cart->items->sum('quantity');
     } catch (\Throwable $e) {

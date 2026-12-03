@@ -100,7 +100,7 @@
             <span class="sandbox">محیط تست — پول واقعی جابه‌جا نمی‌شود</span>
         </div>
         <div class="bank-body">
-            <div class="line"><span>پذیرنده</span><strong class="rtl">{{ \App\Helpers\SettingsHelper::get('company_name', 'شرکت کویر پرداز ارگ') }}</strong></div>
+            <div class="line"><span>پذیرنده</span><strong class="rtl">{{ \Packages\Settings\Helpers\SettingsHelper::get('company_name', 'شرکت کویر پرداز ارگ') }}</strong></div>
             <div class="line"><span>شماره سفارش</span><strong>{{ $order->order_number }}</strong></div>
             <div class="line"><span>شناسه تراکنش درگاه</span><strong>{{ $payment->transaction_reference }}</strong></div>
             <div class="line"><span>خریدار</span><strong class="rtl">{{ $order->getBuyerDisplayName() }}</strong></div>

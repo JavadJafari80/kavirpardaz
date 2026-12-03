@@ -2,13 +2,18 @@
 
 namespace Tests\Feature;
 
-use App\Models\Content\Article;
-use App\Models\Content\ArticleCategory;
-use App\Models\Content\ArticleTag;
+use App\Models\AdminSection;
+use App\Models\AdminSubsection;
+use App\Models\Role;
 use App\Models\User;
-use App\Services\Content\ArticleService;
-use App\Services\Content\HtmlSanitizer;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Livewire\Livewire;
+use Packages\Articles\Http\Livewire\ArticleForm;
+use Packages\Articles\Models\Article;
+use Packages\Articles\Models\ArticleCategory;
+use Packages\Articles\Models\ArticleTag;
+use Packages\Articles\Services\ArticleService;
+use Packages\Articles\Services\HtmlSanitizer;
 use Tests\TestCase;
 
 class ArticleCmsTest extends TestCase
@@ -176,5 +181,46 @@ class ArticleCmsTest extends TestCase
 
         $this->assertDatabaseMissing('article_tags', ['id' => $tag->id]);
         $this->assertDatabaseMissing('article_categories', ['id' => $category->id]);
+    }
+
+    public function test_admin_article_routes_keep_their_access_rules(): void
+    {
+        $this->get('/admin/articles')->assertRedirect(route('login'));
+
+        $role = Role::create(['role_name' => 'مدیر بدون دسترسی مقاله', 'role_type' => 'admin']);
+        $blocked = User::factory()->create(['email_verified_at' => now()]);
+        $blocked->roles()->attach($role->id);
+        $this->actingAs($blocked)->get('/admin/articles')->assertRedirect('/403');
+
+        $section = AdminSection::create(['name' => 'مقالات تست', 'icon' => 'fas fa-newspaper']);
+        $subsection = AdminSubsection::create([
+            'name' => 'همه مقالات',
+            'link' => '/admin/articles',
+            'icon' => 'fas fa-list',
+            'section_id' => $section->id,
+        ]);
+        $subsection->roles()->attach($role->id);
+        $editor = User::factory()->create(['email_verified_at' => now()]);
+        $editor->roles()->attach($role->id);
+
+        foreach (['/admin/articles', '/admin/articles/create', '/admin/articles/categories', '/admin/articles/tags'] as $path) {
+            $this->actingAs($editor)->get($path)->assertOk();
+        }
+
+        $this->actingAs($editor)
+            ->post('/admin/articles/media', [])
+            ->assertSessionHasErrors('file');
+
+        Livewire::test(ArticleForm::class)
+            ->set('title', 'مقاله فرم')
+            ->set('body', '<p>متن</p><script>x</script>')
+            ->set('status', Article::STATUS_DRAFT)
+            ->call('save')
+            ->assertHasNoErrors();
+
+        $this->assertDatabaseHas('articles', [
+            'title' => 'مقاله فرم',
+            'status' => Article::STATUS_DRAFT,
+        ]);
     }
 }

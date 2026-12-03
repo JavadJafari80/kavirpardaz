@@ -2,59 +2,60 @@
 
 namespace Database\Seeders;
 
+use App\Modules\ModuleManager;
 use Illuminate\Database\Seeder;
 
 /**
- * سیدر اصلی استقرار — همه ماژول‌ها با php artisan db:seed اجرا می‌شوند.
+ * سیدر استقرار. فقط داده پایه ماژول‌های روشن را می‌سازد و داده نمونه را صدا نمی‌زند.
  *
- * SmsPatternSeeder فقط alias برای SmsSystemSeeder است و جداگانه صدا زده نمی‌شود.
+ * داده نمونه: php artisan db:seed --class=Database\\Seeders\\DemoDataSeeder
+ * SmsPatternSeeder نام قدیمی SmsSystemSeeder است و اینجا جدا صدا زده نمی‌شود.
  */
 class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
         $this->call([
-            // ——— دسترسی و کاربران ———
             RolesSeeder::class,
             AdminUsersSeeder::class,
             AdminSectionsSeeder::class,
             RoleAccessSeeder::class,
             DefaultUserRolesSeeder::class,
-
-            // ——— جغرافیا ———
             ProvincesSeeder::class,
             CitiesSeeder::class,
-
-            // ——— تنظیمات پایه سایت / پرداخت / فروشگاه ———
             SiteSettingsSeeder::class,
             PaymentSettingsSeeder::class,
-            StoreSettingsSeeder::class,
-
-            // ——— اسناد نرم‌افزار ———
             SoftwareDocumentTemplateSeeder::class,
-
-            // ——— پیامک ———
             SmsSystemSeeder::class,
+        ]);
 
-            // ——— مشاوره ———
-            ConsultationSettingsSeeder::class,
-            ConsultationSeeder::class,
-
-            // ——— کاتالوگ نرم‌افزار و قیمت‌گذاری ———
-            // ترتیب مهم: ابتدا محصول demo سپیدار، سپس ماشین‌حساب‌ها
-            CatalogDemoSeeder::class,
+        $this->seedModule('Store', [
+            \Packages\Store\Database\Seeders\StoreSettingsSeeder::class,
+        ]);
+        $this->seedModule('Consultation', [
+            \Packages\Consultation\Database\Seeders\ConsultationSettingsSeeder::class,
+            \Packages\Consultation\Database\Seeders\ConsultationSeeder::class,
+        ]);
+        $this->seedModule('Catalog', [
             RahkaranProductsSeeder::class,
-            PricingPlanDemoSeeder::class,
-            PricingSystemSeeder::class,
-
-            // ——— فروشگاه سخت‌افزار ———
-            StoreShopDemoSeeder::class,
-
-            // ——— مقالات و اخبار ———
-            ArticlesDemoSeeder::class,
-
-            // ——— صفحه درباره ما ———
+        ]);
+        $this->seedModule('Pricing', [
+            \Packages\Pricing\Database\Seeders\PricingSystemSeeder::class,
+        ]);
+        $this->seedModule('Site', [
             AboutPageSeeder::class,
         ]);
+    }
+
+    /**
+     * @param  list<class-string<Seeder>>  $seeders
+     */
+    private function seedModule(string $module, array $seeders): void
+    {
+        if (! app(ModuleManager::class)->isEnabled($module)) {
+            return;
+        }
+
+        $this->call($seeders);
     }
 }

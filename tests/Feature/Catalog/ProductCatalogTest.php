@@ -2,12 +2,12 @@
 
 namespace Tests\Feature\Catalog;
 
-use App\Models\Product;
-use App\Models\ProductCategory;
+use Packages\Catalog\Models\Product;
+use Packages\Catalog\Models\ProductCategory;
 use App\Models\Role;
-use App\Models\Setting;
+use Packages\Settings\Models\Setting;
 use App\Models\User;
-use App\Services\ProductCatalogService;
+use Packages\Catalog\Services\ProductCatalogService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 

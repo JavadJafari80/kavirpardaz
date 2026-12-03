@@ -77,6 +77,23 @@ class AdminSectionsSeeder extends Seeder
                     ['name' => 'سرنخ‌ها', 'link' => '/admin/crm/leads', 'icon' => 'fas fa-comments'],
                 ],
             ],
+            'بازاریابی' => [
+                'icon' => 'fas fa-handshake',
+                'group' => 'عملیات',
+                'subsections' => [
+                    ['name' => 'داشبورد بازاریابی', 'link' => '/admin/marketer/dashboard', 'icon' => 'fas fa-chart-pie'],
+                    ['name' => 'تنظیمات قراردادها', 'link' => '/admin/marketer/contract-settings', 'icon' => 'fas fa-file-contract'],
+                    ['name' => 'درخواست‌های بازاریابی', 'link' => '/admin/marketer/applications', 'icon' => 'fas fa-user-plus'],
+                    ['name' => 'بازاریابان', 'link' => '/admin/marketer/marketers', 'icon' => 'fas fa-user-tie'],
+                    ['name' => 'مشتریان بازاریابی', 'link' => '/admin/marketer/customers', 'icon' => 'fas fa-address-book'],
+                    ['name' => 'سفارش‌های بازاریابان', 'link' => '/admin/marketer/orders', 'icon' => 'fas fa-file-invoice'],
+                    ['name' => 'نرخ پورسانت محصولات', 'link' => '/admin/marketer/product-rates', 'icon' => 'fas fa-percent'],
+                    ['name' => 'نرخ اختصاصی بازاریابان', 'link' => '/admin/marketer/marketer-rates', 'icon' => 'fas fa-sliders'],
+                    ['name' => 'پورسانت‌ها', 'link' => '/admin/marketer/commissions', 'icon' => 'fas fa-coins'],
+                    ['name' => 'درخواست‌های تسویه', 'link' => '/admin/marketer/payouts', 'icon' => 'fas fa-money-bill-transfer'],
+                    ['name' => 'گزارش‌های بازاریابی', 'link' => '/admin/marketer/reports', 'icon' => 'fas fa-chart-line'],
+                ],
+            ],
             'نرم‌افزار' => [
                 'icon' => 'fas fa-laptop-code',
                 'group' => 'کاتالوگ',
@@ -223,8 +240,8 @@ class AdminSectionsSeeder extends Seeder
                 }
             }
 
-            AdminSubsection::whereNotIn('id', $validSubsectionIds)->delete();
-            AdminSection::whereNotIn('id', $validSectionIds)->delete();
+            // Do NOT delete subsections/sections absent from this seeder.
+            // Custom admin menu items outside the managed catalog must be preserved.
 
             foreach ($accessByLink as $roleId => $links) {
                 if ($adminRole && $roleId === $adminRole->id) {

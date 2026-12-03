@@ -1,4 +1,4 @@
-@section('title','لیست کاربران' . ' | ' . App\Helpers\SettingsHelper::get('site_title'))
+@section('title','لیست کاربران' . ' | ' . Packages\Settings\Helpers\SettingsHelper::get('site_title'))
 <div class="border border-slate-200 bg-white" style="border-radius: 0.35rem">
 
     @if(session()->has('success'))

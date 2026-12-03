@@ -2,7 +2,7 @@
 
 namespace App\Livewire\Public;
 
-use App\Services\Catalog\UnifiedCatalogSearch;
+use Packages\Catalog\Services\UnifiedCatalogSearch;
 use Illuminate\Support\Facades\Log;
 use Livewire\Component;
 use Throwable;

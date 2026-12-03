@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Auth;
 
-use App\Helpers\SettingsHelper;
+use Packages\Settings\Helpers\SettingsHelper;
 use App\Http\Controllers\Controller;
 use App\Models\Role;
 use App\Models\User;

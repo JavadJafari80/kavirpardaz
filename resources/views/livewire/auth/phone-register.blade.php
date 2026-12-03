@@ -33,7 +33,7 @@
                 @error('phone') <div class="kpa-error">{{ $message }}</div> @enderror
             </div>
 
-            <button type="submit" class="kpa-btn" wire:loading.attr="disabled">
+            <button type="submit" class="kpa-btn" wire:loading.attr="disabled" wire:target="sendCode">
                 <span wire:loading.remove wire:target="sendCode">ادامه</span>
                 <span wire:loading wire:target="sendCode">در حال ارسال کد…</span>
             </button>
@@ -62,7 +62,7 @@
                 </div>
             @endif
 
-            <button type="submit" class="kpa-btn" wire:loading.attr="disabled">
+            <button type="submit" class="kpa-btn" wire:loading.attr="disabled" wire:target="verifyOtp">
                 <span wire:loading.remove wire:target="verifyOtp">تأیید</span>
                 <span wire:loading wire:target="verifyOtp">در حال بررسی…</span>
             </button>

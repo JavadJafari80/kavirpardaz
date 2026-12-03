@@ -2,12 +2,12 @@
 
 namespace Tests\Feature\Catalog;
 
-use App\Livewire\Public\CloudPricing;
-use App\Models\PricingPlan;
-use App\Models\Product;
-use App\Services\BundleQuestionService;
-use App\Services\ModulePricingService;
-use Database\Seeders\PricingSystemSeeder;
+use Packages\Pricing\Http\Livewire\Public\CloudPricing;
+use Packages\Pricing\Models\PricingPlan;
+use Packages\Catalog\Models\Product;
+use Packages\Pricing\Services\BundleQuestionService;
+use Packages\Pricing\Services\ModulePricingService;
+use Packages\Pricing\Database\Seeders\PricingSystemSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Tests\TestCase;
@@ -214,7 +214,7 @@ class CloudCalculatorTest extends TestCase
         $service = app(BundleQuestionService::class);
 
         $questions = $service->activeQuestions($product);
-        $usersQuestion = $questions->firstWhere('input_type', \App\Models\PricingQuestion::TYPE_USER_COUNT);
+        $usersQuestion = $questions->firstWhere('input_type', \Packages\Pricing\Models\PricingQuestion::TYPE_USER_COUNT);
 
         $this->assertNotNull($usersQuestion);
         $this->assertEqualsCanonicalizing(['path', 'invoice', 'tax', 'cashq', 'payroll', 'users'], $questions->pluck('code')->all());
@@ -222,6 +222,6 @@ class CloudCalculatorTest extends TestCase
 
     private function codesFor(array $moduleIds): array
     {
-        return \App\Models\PricingModule::whereIn('id', $moduleIds)->orderBy('code')->pluck('code')->all();
+        return \Packages\Pricing\Models\PricingModule::whereIn('id', $moduleIds)->orderBy('code')->pluck('code')->all();
     }
 }

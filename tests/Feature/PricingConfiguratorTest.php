@@ -2,9 +2,9 @@
 
 namespace Tests\Feature;
 
-use App\Livewire\Public\PricingConfigurator;
-use App\Models\Product;
-use App\Models\TaxRate;
+use Packages\Pricing\Http\Livewire\Public\PricingConfigurator;
+use Packages\Catalog\Models\Product;
+use Packages\Catalog\Models\TaxRate;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Tests\TestCase;

@@ -2,12 +2,12 @@
 
 namespace Tests\Feature\Consultation;
 
-use App\Models\Consultation\ConsultationPricingRule;
-use App\Models\Consultation\ConsultationReservation;
-use App\Models\Order;
+use Packages\Consultation\Models\ConsultationPricingRule;
+use Packages\Consultation\Models\ConsultationReservation;
+use Packages\Sales\Models\Order;
 use App\Models\Payment;
-use App\Services\Consultation\ConsultationPaymentCoordinator;
-use App\Services\Consultation\ConsultationReservationService;
+use Packages\Consultation\Services\ConsultationPaymentCoordinator;
+use Packages\Consultation\Services\ConsultationReservationService;
 use App\Services\PaymentService;
 
 /**

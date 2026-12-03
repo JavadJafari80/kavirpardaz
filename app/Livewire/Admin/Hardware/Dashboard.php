@@ -4,7 +4,7 @@ namespace App\Livewire\Admin\Hardware;
 
 use App\Models\Hardware\HwProduct;
 use App\Models\Hardware\HwProductReview;
-use App\Models\Order;
+use Packages\Sales\Models\Order;
 use Livewire\Component;
 
 class Dashboard extends Component

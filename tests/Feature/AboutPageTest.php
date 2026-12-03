@@ -2,11 +2,11 @@
 
 namespace Tests\Feature;
 
-use App\Models\Content\AboutMilestone;
-use App\Models\Content\AboutPartner;
-use App\Models\Content\AboutStat;
-use App\Models\Content\AboutTeamMember;
-use App\Services\Content\AboutPageService;
+use Packages\Site\Models\AboutMilestone;
+use Packages\Site\Models\AboutPartner;
+use Packages\Site\Models\AboutStat;
+use Packages\Site\Models\AboutTeamMember;
+use Packages\Site\Services\AboutPageService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 

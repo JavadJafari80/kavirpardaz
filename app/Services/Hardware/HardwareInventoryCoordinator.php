@@ -2,7 +2,7 @@
 
 namespace App\Services\Hardware;
 
-use App\Models\Order;
+use Packages\Sales\Models\Order;
 use App\Models\User;
 use App\Models\UserNotification;
 use Illuminate\Support\Facades\Log;

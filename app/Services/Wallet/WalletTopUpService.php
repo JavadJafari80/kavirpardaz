@@ -2,8 +2,8 @@
 
 namespace App\Services\Wallet;
 
-use App\Models\Order;
-use App\Models\OrderItem;
+use Packages\Sales\Models\Order;
+use Packages\Sales\Models\OrderItem;
 use App\Models\Payment;
 use App\Models\User;
 use App\Models\WalletTransaction;

@@ -4,7 +4,7 @@ namespace App\Livewire\Admin\Hardware;
 
 use App\Models\Hardware\HwOrderShipment;
 use App\Models\Hardware\HwOrderStatusHistory;
-use App\Models\Order;
+use Packages\Sales\Models\Order;
 use App\Services\Hardware\HardwareAccessService;
 use App\Services\Hardware\HardwareShipmentService;
 use App\Services\Hardware\StockReservationService;

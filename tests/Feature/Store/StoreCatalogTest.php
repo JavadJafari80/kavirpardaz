@@ -2,13 +2,13 @@
 
 namespace Tests\Feature\Store;
 
-use App\Models\Store\StoreBrand;
-use App\Models\Store\StoreCategory;
-use App\Models\Store\StoreProduct;
-use App\Services\Store\StoreAttributeService;
-use App\Services\Store\StoreBrandService;
-use App\Services\Store\StoreCategoryService;
-use App\Services\Store\StoreProductService;
+use Packages\Store\Models\StoreBrand;
+use Packages\Store\Models\StoreCategory;
+use Packages\Store\Models\StoreProduct;
+use Packages\Store\Services\StoreAttributeService;
+use Packages\Store\Services\StoreBrandService;
+use Packages\Store\Services\StoreCategoryService;
+use Packages\Store\Services\StoreProductService;
 use Illuminate\Validation\ValidationException;
 
 class StoreCatalogTest extends StoreTestCase

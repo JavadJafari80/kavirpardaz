@@ -25,6 +25,10 @@ class RolesSeeder extends Seeder
                 'role_name' => 'کاربر عادی',
                 'role_type' => 'user',
             ],
+            [
+                'role_name' => 'بازاریاب',
+                'role_type' => 'marketer',
+            ],
         ];
 
         foreach ($roles as $role) {

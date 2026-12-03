@@ -32,11 +32,41 @@
             "App\\": "app/",
             "Database\\Factories\\": "database/factories/",
             "Database\\Seeders\\": "database/seeders/",
-            "Sadad\\": "packages/sadad/src"
+            "Sadad\\": "packages/sadad/src",
+            "Packages\\Sample\\": "packages/Sample/src/",
+            "Packages\\Articles\\": "packages/Articles/src/",
+            "Packages\\Articles\\Database\\Seeders\\": "packages/Articles/database/seeders/",
+            "Packages\\Consultation\\": "packages/Consultation/src/",
+            "Packages\\Consultation\\Database\\Seeders\\": "packages/Consultation/database/seeders/",
+            "Packages\\Catalog\\": "packages/Catalog/src/",
+            "Packages\\Catalog\\Database\\Seeders\\": "packages/Catalog/database/seeders/",
+            "Packages\\Store\\": "packages/Store/src/",
+            "Packages\\Store\\Database\\Seeders\\": "packages/Store/database/seeders/",
+            "Packages\\Customers\\": "packages/Customers/src/",
+            "Packages\\Pricing\\": "packages/Pricing/src/",
+            "Packages\\Pricing\\Database\\Seeders\\": "packages/Pricing/database/seeders/",
+            "Packages\\Sales\\": "packages/Sales/src/",
+            "Packages\\Marketing\\": "packages/Marketing/src/",
+            "Packages\\Site\\": "packages/Site/src/",
+            "Packages\\Settings\\": "packages/Settings/src/",
+            "Packages\\Account\\": "packages/Account/src/"
         },
         "files": [
             "app/Helpers/FileHelper.php",
             "app/Helpers/FormatHelper.php"
+        ],
+        "classmap": [
+            "packages/Articles/ArticlesServiceProvider.php",
+            "packages/Consultation/ConsultationServiceProvider.php",
+            "packages/Catalog/CatalogServiceProvider.php",
+            "packages/Store/StoreServiceProvider.php",
+            "packages/Customers/CustomersServiceProvider.php",
+            "packages/Pricing/PricingServiceProvider.php",
+            "packages/Sales/SalesServiceProvider.php",
+            "packages/Marketing/MarketingServiceProvider.php",
+            "packages/Site/SiteServiceProvider.php",
+            "packages/Settings/SettingsServiceProvider.php",
+            "packages/Account/AccountServiceProvider.php"
         ]
     },
     "autoload-dev": {

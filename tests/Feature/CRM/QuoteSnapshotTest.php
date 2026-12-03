@@ -2,12 +2,12 @@
 
 namespace Tests\Feature\CRM;
 
-use App\Models\Discount;
-use App\Models\Product;
-use App\Models\ProductPrice;
-use App\Models\Quote;
+use Packages\Catalog\Models\Discount;
+use Packages\Catalog\Models\Product;
+use Packages\Catalog\Models\ProductPrice;
+use Packages\Sales\Models\Quote;
 use App\Models\User;
-use App\Services\PricingService;
+use Packages\Pricing\Services\PricingService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 

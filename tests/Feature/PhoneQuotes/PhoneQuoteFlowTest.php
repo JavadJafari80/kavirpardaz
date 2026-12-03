@@ -4,18 +4,18 @@ namespace Tests\Feature\PhoneQuotes;
 
 use App\Models\AdminSection;
 use App\Models\AdminSubsection;
-use App\Models\PricingPlan;
-use App\Models\Product;
-use App\Models\Quote;
+use Packages\Pricing\Models\PricingPlan;
+use Packages\Catalog\Models\Product;
+use Packages\Sales\Models\Quote;
 use App\Models\Role;
 use App\Models\User;
-use App\Services\PhoneQuotes\PhoneQuoteService;
-use Database\Seeders\CatalogDemoSeeder;
-use Database\Seeders\PricingPlanDemoSeeder;
-use Database\Seeders\PricingSystemSeeder;
+use Packages\Sales\Services\PhoneQuotes\PhoneQuoteService;
+use Packages\Catalog\Database\Seeders\CatalogDemoSeeder;
+use Packages\Pricing\Database\Seeders\PricingPlanDemoSeeder;
+use Packages\Pricing\Database\Seeders\PricingSystemSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Queue;
-use App\Jobs\SendPhoneQuoteSms;
+use Packages\Sales\Jobs\SendPhoneQuoteSms;
 use Tests\TestCase;
 
 class PhoneQuoteFlowTest extends TestCase

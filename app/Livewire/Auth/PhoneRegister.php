@@ -2,7 +2,7 @@
 
 namespace App\Livewire\Auth;
 
-use App\Helpers\SettingsHelper;
+use Packages\Settings\Helpers\SettingsHelper;
 use App\Services\Auth\AuthOtpService;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;

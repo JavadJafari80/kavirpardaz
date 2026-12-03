@@ -2,11 +2,11 @@
 
 namespace Tests\Feature\Account;
 
-use App\Models\Consultation\ConsultationMeetingType;
-use App\Models\Consultation\ConsultationPricingRule;
-use App\Models\Consultation\ConsultationReservation;
-use App\Models\Customer;
-use App\Models\Order;
+use Packages\Consultation\Models\ConsultationMeetingType;
+use Packages\Consultation\Models\ConsultationPricingRule;
+use Packages\Consultation\Models\ConsultationReservation;
+use Packages\Customers\Models\Customer;
+use Packages\Sales\Models\Order;
 use App\Models\Payment;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;

@@ -7,7 +7,7 @@ use App\Models\Hardware\HwInventoryStock;
 use App\Models\Hardware\HwProduct;
 use App\Models\Hardware\HwStockReservation;
 use App\Models\Hardware\HwWarehouse;
-use App\Models\Order;
+use Packages\Sales\Models\Order;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 

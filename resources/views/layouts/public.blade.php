@@ -1,5 +1,5 @@
 @php
-    use App\Helpers\SettingsHelper;
+    use Packages\Settings\Helpers\SettingsHelper;
 @endphp
 
 <!doctype html>
@@ -30,10 +30,9 @@
           href="{{ SettingsHelper::getLogoUrl('favicon', 'img/logo/logo11.png') }}">
     <link rel="apple-touch-icon" href="{{ SettingsHelper::getLogoUrl('favicon', 'img/logo/logo11.png') }}">
 
-    <!-- Font Awesome -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
+    <link rel="stylesheet" href="{{ asset('css/all.min.css') }}">
 
-    @vite(['resources/css/app.css', 'resources/css/public/sgkara.css', 'resources/css/public/brand-utils.css', 'resources/css/public/site-header.css', 'resources/css/public/page-shell.css', 'resources/css/public/app-shell.css', 'resources/css/public/skeleton.css', 'resources/js/app.js', 'resources/js/public/skeleton.js'])
+    @vite(['resources/css/app.css', 'resources/css/public/sgkara.css', 'resources/css/public/brand-utils.css', 'resources/css/public/site-header.css', 'resources/css/public/page-shell.css', 'resources/css/public/app-shell.css', 'resources/css/public/skeleton.css', 'resources/js/public/skeleton.js'])
     @stack('styles')
     <livewire:styles />
 
@@ -122,6 +121,7 @@
                     <li><a href="{{ route('about') }}">درباره ما</a></li>
                     <li><a href="{{ route('contact') }}">تماس با ما</a></li>
                     <li><a href="{{ route('consultation.booking') }}">درخواست مشاوره</a></li>
+                    <li><a href="{{ route('affiliate') }}">همکاری در فروش</a></li>
                 </ul>
             </div>
 
@@ -143,7 +143,7 @@
             <div>
                 <h4>عضویت در خبرنامه</h4>
                 <p class="kpa-ft__news-lead">از اخبار و خدمات جدید باخبر شوید.</p>
-                <form method="POST" action="{{ route('newsletter.store') }}" class="kpa-ft__news">
+                <form method="POST" action="{{ route('newsletter.store') }}" class="kpa-ft__news" onsubmit="var b=this.querySelector('[type=submit]'); if(b){b.disabled=true;}">
                     @csrf
                     <input type="email" name="email" required maxlength="255" placeholder="ایمیل شما" dir="ltr" aria-label="ایمیل خبرنامه">
                     <button type="submit">عضویت</button>

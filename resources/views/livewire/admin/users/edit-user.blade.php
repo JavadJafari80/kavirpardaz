@@ -1,4 +1,4 @@
-@section('title', 'ویرایش کاربر' . ' | ' . App\Helpers\SettingsHelper::get('site_title'))
+@section('title', 'ویرایش کاربر' . ' | ' . Packages\Settings\Helpers\SettingsHelper::get('site_title'))
 <div class="border border-slate-200 bg-white" style="border-radius: 0.35rem">
 
     <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-4 py-4">

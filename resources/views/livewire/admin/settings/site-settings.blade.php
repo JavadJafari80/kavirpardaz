@@ -1,4 +1,4 @@
-@section('title','تنظیمات' . ' | ' . App\Helpers\SettingsHelper::get('site_title'))
+@section('title','تنظیمات' . ' | ' . Packages\Settings\Helpers\SettingsHelper::get('site_title'))
 <div class="premium-settings-wrapper">
 
     <div class="settings-hero-header">

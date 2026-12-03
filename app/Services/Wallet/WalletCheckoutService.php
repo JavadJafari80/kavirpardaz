@@ -2,7 +2,7 @@
 
 namespace App\Services\Wallet;
 
-use App\Models\Order;
+use Packages\Sales\Models\Order;
 use App\Models\User;
 use App\Models\WalletHold;
 use App\Models\WalletTransaction;
@@ -107,7 +107,7 @@ class WalletCheckoutService
                 }
 
                 try {
-                    app(\App\Services\PhoneQuotes\PhoneQuoteService::class)->markPaidFromOrder($order->fresh());
+                    app(\Packages\Sales\Services\PhoneQuotes\PhoneQuoteService::class)->markPaidFromOrder($order->fresh());
                 } catch (\Throwable $e) {
                     report($e);
                 }

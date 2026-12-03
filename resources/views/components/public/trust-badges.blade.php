@@ -1,5 +1,5 @@
 @php
-    use App\Helpers\SettingsHelper;
+    use Packages\Settings\Helpers\SettingsHelper;
 
     $badges = [
         [

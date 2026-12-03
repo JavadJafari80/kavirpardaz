@@ -2,8 +2,8 @@
 
 namespace Tests\Feature;
 
-use App\Models\Lead;
-use App\Models\Product;
+use Packages\Customers\Models\Lead;
+use Packages\Catalog\Models\Product;
 use Database\Seeders\RahkaranProductsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;

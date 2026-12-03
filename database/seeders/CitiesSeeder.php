@@ -14,6 +14,10 @@ class CitiesSeeder extends Seeder
      */
     public function run()
     {
+        if (DB::table('cities')->exists()) {
+            return;
+        }
+
         $cities = [
             ['id' => 1, 'name' => 'اسکو', 'province_id' => 1, 'created_at' => null, 'updated_at' => null],
             ['id' => 2, 'name' => 'اهر', 'province_id' => 1, 'created_at' => null, 'updated_at' => null],

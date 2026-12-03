@@ -2,17 +2,17 @@
 
 namespace Tests\Feature\Checkout;
 
-use App\Livewire\Public\CheckoutForm;
-use App\Models\Customer;
-use App\Models\Order;
+use Packages\Sales\Http\Livewire\Public\CheckoutForm;
+use Packages\Customers\Models\Customer;
+use Packages\Sales\Models\Order;
 use App\Models\Payment;
-use App\Models\PricingPlan;
+use Packages\Pricing\Models\PricingPlan;
 use App\Models\User;
-use App\Services\CheckoutService;
+use Packages\Sales\Services\CheckoutService;
 use App\Services\Payment\Gateways\SandboxGateway;
-use Database\Seeders\CatalogDemoSeeder;
-use Database\Seeders\PricingPlanDemoSeeder;
-use Database\Seeders\PricingSystemSeeder;
+use Packages\Catalog\Database\Seeders\CatalogDemoSeeder;
+use Packages\Pricing\Database\Seeders\PricingPlanDemoSeeder;
+use Packages\Pricing\Database\Seeders\PricingSystemSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Tests\TestCase;

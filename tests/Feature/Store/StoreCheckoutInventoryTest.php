@@ -2,17 +2,17 @@
 
 namespace Tests\Feature\Store;
 
-use App\Models\Store\StoreInventoryStock;
-use App\Models\Store\StoreOrder;
-use App\Models\Store\StoreShippingMethod;
-use App\Models\Store\StoreStockReservation;
-use App\Models\Store\StoreWarehouse;
+use Packages\Store\Models\StoreInventoryStock;
+use Packages\Store\Models\StoreOrder;
+use Packages\Store\Models\StoreShippingMethod;
+use Packages\Store\Models\StoreStockReservation;
+use Packages\Store\Models\StoreWarehouse;
 use App\Services\Payment\Gateways\SandboxGateway;
-use App\Services\Store\StoreCartService;
-use App\Services\Store\StoreCheckoutService;
-use App\Services\Store\StoreInventoryService;
-use App\Services\Store\StorePaymentService;
-use App\Services\Store\StoreStockReservationService;
+use Packages\Store\Services\StoreCartService;
+use Packages\Store\Services\StoreCheckoutService;
+use Packages\Store\Services\StoreInventoryService;
+use Packages\Store\Services\StorePaymentService;
+use Packages\Store\Services\StoreStockReservationService;
 use Illuminate\Http\Request;
 
 class StoreCheckoutInventoryTest extends StoreTestCase

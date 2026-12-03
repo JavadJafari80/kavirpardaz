@@ -150,7 +150,7 @@ class HardwareProductService
     {
         $this->access->assertCanAccess($user, 'admin/hardware/products');
 
-        $ordered = \App\Models\OrderItem::query()
+        $ordered = \Packages\Sales\Models\OrderItem::query()
             ->where('line_kind', 'hardware_product')
             ->where('metadata->product_id', $product->id)
             ->exists();

@@ -2,9 +2,9 @@
 
 namespace Tests\Feature\Catalog;
 
-use App\Models\Product;
-use App\Models\ProductDependencyRule;
-use App\Services\ProductDependencyService;
+use Packages\Catalog\Models\Product;
+use Packages\Catalog\Models\ProductDependencyRule;
+use Packages\Catalog\Services\ProductDependencyService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Validation\ValidationException;
 use Tests\TestCase;

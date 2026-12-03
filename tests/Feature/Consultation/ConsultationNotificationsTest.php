@@ -2,12 +2,12 @@
 
 namespace Tests\Feature\Consultation;
 
-use App\Models\Consultation\ConsultationPricingRule;
+use Packages\Consultation\Models\ConsultationPricingRule;
 use Illuminate\Support\Facades\DB;
-use App\Models\Consultation\ConsultationReservation;
+use Packages\Consultation\Models\ConsultationReservation;
 use App\Models\Role;
 use App\Models\User;
-use App\Services\Consultation\NotificationService;
+use Packages\Consultation\Services\NotificationService;
 
 /**
  * سناریوهای ۱۷، ۱۸ مأموریت — مجوزهای پنل و غیرفعال‌بودن SMS بدون خطا
@@ -25,7 +25,7 @@ class ConsultationNotificationsTest extends ConsultationTestCase
     {
         $data = $this->seedBase();
 
-        return app(\App\Services\Consultation\ConsultationReservationService::class)->createFromBooking([
+        return app(\Packages\Consultation\Services\ConsultationReservationService::class)->createFromBooking([
             'first_name' => 'نگار', 'last_name' => 'محمدی', 'mobile' => '09125550000',
             'topic_ids' => [$data['topicA']->id],
             'meeting_type_key' => 'phone',
@@ -37,7 +37,7 @@ class ConsultationNotificationsTest extends ConsultationTestCase
     /** سناریو ۱۸: SMS غیرفعال → بدون خطا، لاگ skipped، بدون درخواست خارجی */
     public function test_sms_disabled_never_fails(): void
     {
-        \App\Helpers\SettingsHelper::set('consultation_sms_enabled', false, 'boolean');
+        \Packages\Settings\Helpers\SettingsHelper::set('consultation_sms_enabled', false, 'boolean');
         $reservation = $this->makeReservation();
 
         // notify هرگز Exception نمی‌دهد

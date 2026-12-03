@@ -2,7 +2,7 @@
 
 namespace App\Livewire\Admin\Hardware;
 
-use App\Helpers\SettingsHelper;
+use Packages\Settings\Helpers\SettingsHelper;
 use App\Services\Hardware\HardwareAccessService;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Component;

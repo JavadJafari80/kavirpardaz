@@ -36,7 +36,7 @@
                 <label class="form-label">وضعیت سفارش</label>
                 <div class="d-flex gap-2">
                     <select class="form-control" wire:model="newStatus">
-                        @foreach(\App\Models\Order::STATUSES as $k=>$v)<option value="{{ $k }}">{{ $v }}</option>@endforeach
+                        @foreach(\Packages\Sales\Models\Order::STATUSES as $k=>$v)<option value="{{ $k }}">{{ $v }}</option>@endforeach
                     </select>
                     <button class="btn-kp-primary" wire:click="updateStatus">ذخیره</button>
                 </div>

@@ -4,7 +4,7 @@
 ])
 
 @php
-    use App\Helpers\SettingsHelper;
+    use Packages\Settings\Helpers\SettingsHelper;
 
     $logoUrl = SettingsHelper::getLogoUrl('main', 'img/logo/logo11.png');
     $siteTitle = SettingsHelper::get('site_title', 'کویر پرداز ارگ');

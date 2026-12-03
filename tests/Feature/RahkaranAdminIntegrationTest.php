@@ -2,10 +2,10 @@
 
 namespace Tests\Feature;
 
-use App\Livewire\Admin\Catalog\ProductList;
+use Packages\Catalog\Http\Livewire\ProductList;
 use App\Livewire\Admin\Catalog\RahkaranPageManager;
-use App\Models\Lead;
-use App\Models\Product;
+use Packages\Customers\Models\Lead;
+use Packages\Catalog\Models\Product;
 use App\Models\Role;
 use App\Models\User;
 use App\Services\Content\RahkaranPageContent;

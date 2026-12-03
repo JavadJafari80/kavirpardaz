@@ -2,7 +2,7 @@
 
 namespace App\Models\Content;
 
-use App\Models\Product;
+use Packages\Catalog\Models\Product;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 

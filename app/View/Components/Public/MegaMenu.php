@@ -2,7 +2,7 @@
 
 namespace App\View\Components\Public;
 
-use App\Services\PublicMenuService;
+use Packages\Site\Services\PublicMenuService;
 use Illuminate\Contracts\View\View;
 use Illuminate\View\Component;
 

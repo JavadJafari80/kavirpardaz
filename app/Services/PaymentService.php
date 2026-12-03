@@ -67,7 +67,7 @@ class PaymentService
             }
 
             $order = $locked->order_id
-                ? \App\Models\Order::query()->whereKey($locked->order_id)->lockForUpdate()->first()
+                ? \Packages\Sales\Models\Order::query()->whereKey($locked->order_id)->lockForUpdate()->first()
                 : null;
 
             if ($order) {
@@ -115,13 +115,13 @@ class PaymentService
 
                 $order->refresh();
                 if ($order->isFullyPaid()) {
-                    $order->update(['payment_status' => \App\Models\Order::PAYMENT_PAID]);
-                    if ($order->canTransitionTo(\App\Models\Order::STATUS_PAID)) {
-                        $order->update(['status' => \App\Models\Order::STATUS_PAID]);
+                    $order->update(['payment_status' => \Packages\Sales\Models\Order::PAYMENT_PAID]);
+                    if ($order->canTransitionTo(\Packages\Sales\Models\Order::STATUS_PAID)) {
+                        $order->update(['status' => \Packages\Sales\Models\Order::STATUS_PAID]);
                     }
                 }
 
-                if ($order->source === \App\Models\Order::SOURCE_WALLET_TOPUP) {
+                if ($order->source === \Packages\Sales\Models\Order::SOURCE_WALLET_TOPUP) {
                     try {
                         $tx = app(\App\Services\Wallet\WalletTopUpService::class)->creditFromSuccessfulPayment($locked->fresh());
                         if ($tx && $order->user?->phone) {
@@ -145,7 +145,7 @@ class PaymentService
                 }
 
                 try {
-                    app(\App\Services\PhoneQuotes\PhoneQuoteService::class)->markPaidFromOrder($order->fresh());
+                    app(\Packages\Sales\Services\PhoneQuotes\PhoneQuoteService::class)->markPaidFromOrder($order->fresh());
                 } catch (\Throwable $e) {
                     report($e);
                 }
@@ -167,13 +167,13 @@ class PaymentService
             /** @var Payment $locked */
             $locked = Payment::query()->whereKey($payment->id)->lockForUpdate()->firstOrFail();
             $order = $locked->order_id
-                ? \App\Models\Order::query()->whereKey($locked->order_id)->lockForUpdate()->first()
+                ? \Packages\Sales\Models\Order::query()->whereKey($locked->order_id)->lockForUpdate()->first()
                 : null;
             $this->markFailedLocked($locked, $order, $reason);
         });
     }
 
-    private function markFailedLocked(Payment $payment, ?\App\Models\Order $order, ?string $reason = null): void
+    private function markFailedLocked(Payment $payment, ?\Packages\Sales\Models\Order $order, ?string $reason = null): void
     {
         if ($payment->status === Payment::STATUS_SUCCESS) {
             return;
@@ -191,11 +191,11 @@ class PaymentService
                 report($e);
             }
 
-            $order->update(['payment_status' => \App\Models\Order::PAYMENT_FAILED]);
+            $order->update(['payment_status' => \Packages\Sales\Models\Order::PAYMENT_FAILED]);
 
-            if ($order->status === \App\Models\Order::STATUS_PAYMENT_PROCESSING
-                && $order->canTransitionTo(\App\Models\Order::STATUS_PENDING_PAYMENT)) {
-                $order->update(['status' => \App\Models\Order::STATUS_PENDING_PAYMENT]);
+            if ($order->status === \Packages\Sales\Models\Order::STATUS_PAYMENT_PROCESSING
+                && $order->canTransitionTo(\Packages\Sales\Models\Order::STATUS_PENDING_PAYMENT)) {
+                $order->update(['status' => \Packages\Sales\Models\Order::STATUS_PENDING_PAYMENT]);
             }
         }
 
@@ -231,16 +231,16 @@ class PaymentService
                 report($e);
             }
 
-            $order->update(['payment_status' => \App\Models\Order::PAYMENT_UNPAID]);
+            $order->update(['payment_status' => \Packages\Sales\Models\Order::PAYMENT_UNPAID]);
 
-            if ($order->status === \App\Models\Order::STATUS_PAYMENT_PROCESSING
-                && $order->canTransitionTo(\App\Models\Order::STATUS_PENDING_PAYMENT)) {
-                $order->update(['status' => \App\Models\Order::STATUS_PENDING_PAYMENT]);
+            if ($order->status === \Packages\Sales\Models\Order::STATUS_PAYMENT_PROCESSING
+                && $order->canTransitionTo(\Packages\Sales\Models\Order::STATUS_PENDING_PAYMENT)) {
+                $order->update(['status' => \Packages\Sales\Models\Order::STATUS_PENDING_PAYMENT]);
             }
         }
     }
 
-    private function notifyAdminsAfterCommit(string $type, string $notificationClass, ?\App\Models\Order $order, string $title, string $message): void
+    private function notifyAdminsAfterCommit(string $type, string $notificationClass, ?\Packages\Sales\Models\Order $order, string $title, string $message): void
     {
         if (! $order) {
             return;

@@ -2,17 +2,17 @@
 
 namespace Tests\Feature\Store;
 
-use App\Models\Product;
-use App\Models\Store\StoreOrder;
-use App\Models\Store\StoreProduct;
-use App\Models\Store\StoreShippingMethod;
+use Packages\Catalog\Models\Product;
+use Packages\Store\Models\StoreOrder;
+use Packages\Store\Models\StoreProduct;
+use Packages\Store\Models\StoreShippingMethod;
 use App\Services\Payment\Gateways\SandboxGateway;
-use App\Services\Store\StoreCartService;
-use App\Services\Store\StoreCheckoutService;
-use App\Services\Store\StoreInventoryService;
-use App\Services\Store\StorePaymentService;
-use App\Services\Store\StoreProductService;
-use App\Services\Store\StoreStockReservationService;
+use Packages\Store\Services\StoreCartService;
+use Packages\Store\Services\StoreCheckoutService;
+use Packages\Store\Services\StoreInventoryService;
+use Packages\Store\Services\StorePaymentService;
+use Packages\Store\Services\StoreProductService;
+use Packages\Store\Services\StoreStockReservationService;
 use Illuminate\Http\Request;
 
 class StoreIndependenceTest extends StoreTestCase

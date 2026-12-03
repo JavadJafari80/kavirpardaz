@@ -2,11 +2,11 @@
 
 namespace App\Services\Account;
 
-use App\Models\Consultation\ConsultationReservation;
-use App\Models\Customer;
-use App\Models\Order;
+use Packages\Consultation\Models\ConsultationReservation;
+use Packages\Customers\Models\Customer;
+use Packages\Sales\Models\Order;
 use App\Models\Payment;
-use App\Models\Quote;
+use Packages\Sales\Models\Quote;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;

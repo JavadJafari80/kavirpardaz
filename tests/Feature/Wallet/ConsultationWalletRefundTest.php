@@ -2,14 +2,14 @@
 
 namespace Tests\Feature\Wallet;
 
-use App\Models\Consultation\ConsultationMeetingType;
-use App\Models\Consultation\ConsultationReservation;
-use App\Models\Customer;
-use App\Models\Order;
+use Packages\Consultation\Models\ConsultationMeetingType;
+use Packages\Consultation\Models\ConsultationReservation;
+use Packages\Customers\Models\Customer;
+use Packages\Sales\Models\Order;
 use App\Models\Payment;
 use App\Models\User;
 use App\Models\WalletTransaction;
-use App\Services\Consultation\ConsultationReservationService;
+use Packages\Consultation\Services\ConsultationReservationService;
 use App\Services\Wallet\ConsultationWalletRefundService;
 use App\Services\Wallet\WalletService;
 use Illuminate\Foundation\Testing\RefreshDatabase;

@@ -2,12 +2,12 @@
 
 namespace Tests\Feature\Catalog;
 
-use App\Models\PricingModule;
-use App\Models\PricingOption;
-use App\Models\PricingPeriod;
-use App\Models\PricingPlan;
-use App\Models\Product;
-use App\Services\ModulePricingService;
+use Packages\Pricing\Models\PricingModule;
+use Packages\Pricing\Models\PricingOption;
+use Packages\Pricing\Models\PricingPeriod;
+use Packages\Pricing\Models\PricingPlan;
+use Packages\Catalog\Models\Product;
+use Packages\Pricing\Services\ModulePricingService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Validation\ValidationException;
 use Tests\TestCase;

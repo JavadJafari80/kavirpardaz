@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Packages\Sales\Models\Order;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Support\Str;
@@ -20,6 +21,18 @@ class WalletTransaction extends Model
     public const TYPE_MANUAL_CREDIT = 'manual_credit';
 
     public const TYPE_MANUAL_DEBIT = 'manual_debit';
+
+    public const TYPE_COMMISSION_CREDIT = 'commission_credit';
+
+    public const TYPE_PAYOUT_DEBIT = 'payout_debit';
+
+    public const TYPE_PAYOUT_RELEASE = 'payout_release';
+
+    public const TYPE_ADJUSTMENT_CREDIT = 'adjustment_credit';
+
+    public const TYPE_ADJUSTMENT_DEBIT = 'adjustment_debit';
+
+    public const TYPE_COMMISSION_REVERSAL = 'commission_reversal';
 
     public const DIRECTION_CREDIT = 'credit';
 
@@ -40,6 +53,12 @@ class WalletTransaction extends Model
         self::TYPE_CONSULTATION_REFUND => 'بازگشت وجه لغو مشاوره',
         self::TYPE_MANUAL_CREDIT => 'افزایش توسط مدیر',
         self::TYPE_MANUAL_DEBIT => 'کسر توسط مدیر',
+        self::TYPE_COMMISSION_CREDIT => 'پورسانت بازاریابی',
+        self::TYPE_PAYOUT_DEBIT => 'رزرو/برداشت تسویه',
+        self::TYPE_PAYOUT_RELEASE => 'آزادسازی رزرو تسویه',
+        self::TYPE_ADJUSTMENT_CREDIT => 'اصلاح افزایش',
+        self::TYPE_ADJUSTMENT_DEBIT => 'اصلاح کسر',
+        self::TYPE_COMMISSION_REVERSAL => 'برگشت پورسانت',
     ];
 
     public const STATUSES = [

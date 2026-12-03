@@ -1,4 +1,4 @@
-@section('title', 'محتوای صفحات راهکاران | ' . App\Helpers\SettingsHelper::get('site_title'))
+@section('title', 'محتوای صفحات راهکاران | ' . Packages\Settings\Helpers\SettingsHelper::get('site_title'))
 
 <div class="kp-catalog-root">
     <div class="border border-slate-200 bg-white rounded-2xl shadow-sm overflow-hidden">

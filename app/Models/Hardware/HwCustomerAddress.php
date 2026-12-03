@@ -2,7 +2,7 @@
 
 namespace App\Models\Hardware;
 
-use App\Models\Customer;
+use Packages\Customers\Models\Customer;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;

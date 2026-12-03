@@ -2,21 +2,21 @@
 
 namespace Tests\Feature;
 
-use App\Livewire\Admin\Catalog\PricingPlanManager;
-use App\Livewire\Public\ModulePricing;
+use Packages\Pricing\Http\Livewire\Admin\PricingPlanManager;
+use Packages\Pricing\Http\Livewire\Public\ModulePricing;
 use App\Models\AdminSection;
 use App\Models\AdminSubsection;
-use App\Models\Discount;
-use App\Models\PricingModule;
-use App\Models\PricingOption;
-use App\Models\PricingPackage;
-use App\Models\PricingPlan;
-use App\Models\Product;
+use Packages\Catalog\Models\Discount;
+use Packages\Pricing\Models\PricingModule;
+use Packages\Pricing\Models\PricingOption;
+use Packages\Pricing\Models\PricingPackage;
+use Packages\Pricing\Models\PricingPlan;
+use Packages\Catalog\Models\Product;
 use App\Models\Role;
-use App\Models\TaxRate;
+use Packages\Catalog\Models\TaxRate;
 use App\Models\User;
-use App\Services\ModulePricingService;
-use Database\Seeders\PricingPlanDemoSeeder;
+use Packages\Pricing\Services\ModulePricingService;
+use Packages\Pricing\Database\Seeders\PricingPlanDemoSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Validation\ValidationException;
 use Livewire\Livewire;

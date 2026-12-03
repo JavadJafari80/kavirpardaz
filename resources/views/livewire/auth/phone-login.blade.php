@@ -37,7 +37,7 @@
                 <span>مرا به خاطر بسپار</span>
             </label>
 
-            <button type="submit" class="kpa-btn" wire:loading.attr="disabled">
+            <button type="submit" class="kpa-btn" wire:loading.attr="disabled" wire:target="sendCode">
                 <span wire:loading.remove wire:target="sendCode">ورود</span>
                 <span wire:loading wire:target="sendCode">در حال ارسال کد…</span>
             </button>
@@ -66,7 +66,7 @@
                 </div>
             @endif
 
-            <button type="submit" class="kpa-btn" wire:loading.attr="disabled">
+            <button type="submit" class="kpa-btn" wire:loading.attr="disabled" wire:target="verify">
                 <span wire:loading.remove wire:target="verify">تأیید و ورود</span>
                 <span wire:loading wire:target="verify">در حال بررسی…</span>
             </button>

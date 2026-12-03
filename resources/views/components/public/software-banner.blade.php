@@ -8,7 +8,7 @@
 
 @php
     use App\Helpers\FormatHelper;
-    use App\Helpers\SettingsHelper;
+    use Packages\Settings\Helpers\SettingsHelper;
 
     $features = $features ?? [
         'قیمت رسمی و به‌روز',

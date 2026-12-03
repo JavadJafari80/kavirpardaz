@@ -2,7 +2,7 @@
 
 namespace App\Livewire\Public;
 
-use App\Services\Catalog\UnifiedCatalogSearch;
+use Packages\Catalog\Services\UnifiedCatalogSearch;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;

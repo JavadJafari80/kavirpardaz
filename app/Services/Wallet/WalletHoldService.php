@@ -2,7 +2,7 @@
 
 namespace App\Services\Wallet;
 
-use App\Models\Order;
+use Packages\Sales\Models\Order;
 use App\Models\User;
 use App\Models\WalletHold;
 use App\Models\WalletTransaction;

@@ -2,9 +2,9 @@
 
 namespace Tests\Feature\CRM;
 
-use App\Models\Lead;
+use Packages\Customers\Models\Lead;
 use App\Models\User;
-use App\Services\LeadService;
+use Packages\Customers\Services\LeadService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 

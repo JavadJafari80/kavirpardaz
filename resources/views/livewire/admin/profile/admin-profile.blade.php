@@ -1,4 +1,4 @@
-@section('title', 'پروفایل من' . ' | ' . App\Helpers\SettingsHelper::get('site_title'))
+@section('title', 'پروفایل من' . ' | ' . Packages\Settings\Helpers\SettingsHelper::get('site_title'))
 <div class="border border-slate-200 bg-white" style="border-radius: 0.35rem">
 
     <div class="border-b border-slate-200 px-4 py-4">

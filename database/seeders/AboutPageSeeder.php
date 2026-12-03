@@ -2,12 +2,12 @@
 
 namespace Database\Seeders;
 
-use App\Models\Content\AboutMilestone;
-use App\Models\Content\AboutPartner;
-use App\Models\Content\AboutStat;
-use App\Models\Content\AboutTeamMember;
-use App\Models\Content\AboutValue;
-use App\Services\Content\AboutPageService;
+use Packages\Site\Models\AboutMilestone;
+use Packages\Site\Models\AboutPartner;
+use Packages\Site\Models\AboutStat;
+use Packages\Site\Models\AboutTeamMember;
+use Packages\Site\Models\AboutValue;
+use Packages\Site\Services\AboutPageService;
 use Illuminate\Database\Seeder;
 
 class AboutPageSeeder extends Seeder
@@ -16,6 +16,10 @@ class AboutPageSeeder extends Seeder
     {
         $service = app(AboutPageService::class);
         $settings = $service->settings();
+
+        if (filled($settings->hero_title) || AboutStat::query()->exists() || AboutTeamMember::query()->exists()) {
+            return;
+        }
 
         $settings->fill([
             'hero_badge' => 'درباره ما',

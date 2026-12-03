@@ -550,6 +550,39 @@ header .hidden.lg\:block nav .kpa-nav-drop.is-open .kpa-nav-drop-trigger::after 
     }
 }
 
+/* Affiliate CTA in primary nav */
+.kpa-sh-affiliate-btn {
+    display: inline-flex;
+    align-items: center;
+    margin-right: auto;
+    padding: 0.35rem 0.9rem;
+    border-radius: 999px;
+    background: #B2D235;
+    color: #042530 !important;
+    font-weight: 800;
+    font-size: 0.78rem;
+    line-height: 1.2;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+    box-shadow: 0 4px 12px rgba(178, 210, 53, 0.28);
+}
+
+.kpa-sh-affiliate-btn:hover,
+.kpa-sh-affiliate-btn.is-active {
+    background: #93B029;
+    color: #042530 !important;
+    transform: translateY(-1px);
+}
+
+@media (max-width: 1100px) {
+    .kpa-sh-affiliate-btn {
+        margin-right: 0;
+        padding: 0.3rem 0.7rem;
+        font-size: 0.72rem;
+    }
+}
+
 /* Account + cart — artifact middle-bar tools */
 .kpa-cart-artifact {
     position: relative;

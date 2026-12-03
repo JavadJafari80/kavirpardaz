@@ -2,10 +2,10 @@
 
 namespace App\Livewire\Admin\Components;
 
-use App\Models\Customer;
-use App\Models\Order;
-use App\Models\Product;
-use App\Models\Quote;
+use Packages\Customers\Models\Customer;
+use Packages\Sales\Models\Order;
+use Packages\Catalog\Models\Product;
+use Packages\Sales\Models\Quote;
 use Livewire\Attributes\Computed;
 use Livewire\Component;
 

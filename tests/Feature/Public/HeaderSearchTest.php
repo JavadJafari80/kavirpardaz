@@ -4,8 +4,8 @@ namespace Tests\Feature\Public;
 
 use App\Livewire\Public\CatalogSearchPage;
 use App\Livewire\Public\HeaderSearch;
-use App\Models\Product;
-use App\Models\Store\StoreProduct;
+use Packages\Catalog\Models\Product;
+use Packages\Store\Models\StoreProduct;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Tests\TestCase;

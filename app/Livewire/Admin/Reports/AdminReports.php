@@ -3,10 +3,10 @@
 namespace App\Livewire\Admin\Reports;
 
 use App\Helpers\FormatHelper;
-use App\Models\Customer;
-use App\Models\Lead;
-use App\Models\Order;
-use App\Models\OrderItem;
+use Packages\Customers\Models\Customer;
+use Packages\Customers\Models\Lead;
+use Packages\Sales\Models\Order;
+use Packages\Sales\Models\OrderItem;
 use App\Models\Payment;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;

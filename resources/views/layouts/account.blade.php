@@ -1,6 +1,6 @@
 @php
     use App\Helpers\FormatHelper;
-    use App\Helpers\SettingsHelper;
+    use Packages\Settings\Helpers\SettingsHelper;
 
     $authUser = auth()->user();
     $unreadNotifications = \App\Models\UserNotification::query()
@@ -21,7 +21,7 @@
 
     <link rel="stylesheet" href="{{ asset('admin/css/bootstrap.min.css') }}">
     @include('partials.fontawesome')
-    @vite(['resources/css/app.css', 'resources/css/public/sgkara.css', 'resources/css/account-panel.css', 'resources/css/public/app-shell.css', 'resources/js/app.js'])
+    @vite(['resources/css/app.css', 'resources/css/public/sgkara.css', 'resources/css/account-panel.css', 'resources/css/public/app-shell.css'])
     <title>@yield('title', 'پنل کاربری') | {{ SettingsHelper::get('site_title', 'کویر پرداز ارگ') }}</title>
     @stack('styles')
     <livewire:styles />

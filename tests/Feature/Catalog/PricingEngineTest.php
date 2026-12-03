@@ -2,14 +2,14 @@
 
 namespace Tests\Feature\Catalog;
 
-use App\Models\Discount;
-use App\Models\PriceList;
-use App\Models\Product;
-use App\Models\ProductPrice;
-use App\Models\Quote;
-use App\Models\TaxRate;
+use Packages\Catalog\Models\Discount;
+use Packages\Catalog\Models\PriceList;
+use Packages\Catalog\Models\Product;
+use Packages\Catalog\Models\ProductPrice;
+use Packages\Sales\Models\Quote;
+use Packages\Catalog\Models\TaxRate;
 use App\Models\User;
-use App\Services\PricingService;
+use Packages\Pricing\Services\PricingService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Validation\ValidationException;
 use Tests\TestCase;

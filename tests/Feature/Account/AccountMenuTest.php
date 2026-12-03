@@ -2,9 +2,9 @@
 
 namespace Tests\Feature\Account;
 
-use App\Models\Consultation\ConsultationReservation;
-use App\Models\Consultation\ConsultationMeetingType;
-use App\Models\Customer;
+use Packages\Consultation\Models\ConsultationReservation;
+use Packages\Consultation\Models\ConsultationMeetingType;
+use Packages\Customers\Models\Customer;
 use App\Models\Role;
 use App\Models\User;
 use App\Models\UserNotification;
@@ -108,7 +108,7 @@ class AccountMenuTest extends AccountTestCase
         app(AccountService::class)->notifyUser($this->userA, 'payment_confirmed', 'عنوان', 'متن');
         app(AccountService::class)->notifyUser($this->userA, 'payment_failed', 'عنوان۲', 'متن۲');
 
-        $component = \Livewire::actingAs($this->userA)->test(\App\Livewire\Account\Dashboard::class);
+        $component = \Livewire::actingAs($this->userA)->test(\Packages\Account\Http\Livewire\Dashboard::class);
         $unread = UserNotification::where('user_id', $this->userA->id)->where('is_read', false)->count();
         $this->assertEquals(2, $unread);
 

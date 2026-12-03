@@ -2,8 +2,8 @@
 
 namespace Tests\Feature\Consultation;
 
-use App\Models\Consultation\ConsultationPricingRule;
-use App\Services\Consultation\ConsultationPricingEngine;
+use Packages\Consultation\Models\ConsultationPricingRule;
+use Packages\Consultation\Services\ConsultationPricingEngine;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -175,12 +175,12 @@ class ConsultationPricingTest extends ConsultationTestCase
     {
         $data = $this->seedBase();
         $this->clearPricingRules();
-        \App\Helpers\SettingsHelper::set('consultation_default_price', 2500000, 'integer');
+        \Packages\Settings\Helpers\SettingsHelper::set('consultation_default_price', 2500000, 'integer');
 
         $q = $this->engine->quote([$data['topicC']], $data['phone'], 30);
         $this->assertEquals(2500000, $q['total']);
 
-        \App\Helpers\SettingsHelper::set('consultation_default_price', null);
+        \Packages\Settings\Helpers\SettingsHelper::set('consultation_default_price', null);
     }
 
     /** تغییر تعرفه بعدی، snapshot رزرو قدیمی را تغییر نمی‌دهد — سناریو ۹ */
@@ -192,7 +192,7 @@ class ConsultationPricingTest extends ConsultationTestCase
         ConsultationPricingRule::create(['title' => 'تlf ۳۰', 'rule_type' => 'duration', 'match_duration_id' => $data['d30']->id, 'amount' => 3500000, 'is_active' => true]);
 
         // رزرو با قیمت فعلی
-        $reservation = app(\App\Services\Consultation\ConsultationReservationService::class)->createFromBooking([
+        $reservation = app(\Packages\Consultation\Services\ConsultationReservationService::class)->createFromBooking([
             'first_name' => 'علی', 'last_name' => 'کریمی', 'mobile' => '09121110000',
             'topic_ids' => [$data['topicC']->id],
             'meeting_type_key' => 'phone',

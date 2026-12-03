@@ -4,18 +4,18 @@ namespace Tests\Feature;
 
 use App\Models\AdminSection;
 use App\Models\AdminSubsection;
-use App\Models\Customer;
-use App\Models\Discount;
-use App\Models\Lead;
-use App\Models\Order;
-use App\Models\PriceList;
-use App\Models\Product;
-use App\Models\ProductPrice;
-use App\Models\Quote;
+use Packages\Customers\Models\Customer;
+use Packages\Catalog\Models\Discount;
+use Packages\Customers\Models\Lead;
+use Packages\Sales\Models\Order;
+use Packages\Catalog\Models\PriceList;
+use Packages\Catalog\Models\Product;
+use Packages\Catalog\Models\ProductPrice;
+use Packages\Sales\Models\Quote;
 use App\Models\Role;
-use App\Models\TaxRate;
+use Packages\Catalog\Models\TaxRate;
 use App\Models\User;
-use App\Services\ProductCatalogService;
+use Packages\Catalog\Services\ProductCatalogService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -74,14 +74,14 @@ class SmokePagesTest extends TestCase
             ->assertRedirect(route('home'));
 
         // A product with an active plan redirects to its calculator.
-        $tax = \App\Models\TaxRate::create([
+        $tax = \Packages\Catalog\Models\TaxRate::create([
             'name' => 'مالیات تست',
             'rate' => 10,
             'effective_from' => now()->toDateString(),
             'is_active' => true,
         ]);
 
-        \App\Models\PricingPlan::create([
+        \Packages\Pricing\Models\PricingPlan::create([
             'product_id' => $product->id,
             'tax_rate_id' => $tax->id,
             'name' => 'طرح تست',
@@ -116,7 +116,7 @@ class SmokePagesTest extends TestCase
             'is_active' => true,
         ]);
 
-        \App\Models\PricingPlan::create([
+        \Packages\Pricing\Models\PricingPlan::create([
             'product_id' => $product->id,
             'name' => 'طرح منو',
             'slug' => 'mega-plan',
@@ -124,7 +124,7 @@ class SmokePagesTest extends TestCase
             'is_active' => true,
         ]);
 
-        $groups = app(\App\Services\PublicMenuService::class)->megaMenuGroups();
+        $groups = app(\Packages\Site\Services\PublicMenuService::class)->megaMenuGroups();
 
         $this->assertCount(1, $groups);
         $this->assertSame('گروه منو', $groups[0]['title']);
@@ -133,7 +133,7 @@ class SmokePagesTest extends TestCase
 
         // Hiding the product removes it from the menu.
         $product->update(['show_in_menu' => false]);
-        $this->assertSame([], app(\App\Services\PublicMenuService::class)->megaMenuGroups());
+        $this->assertSame([], app(\Packages\Site\Services\PublicMenuService::class)->megaMenuGroups());
     }
 
     public function test_admin_crm_pages_render(): void

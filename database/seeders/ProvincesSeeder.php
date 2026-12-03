@@ -12,6 +12,10 @@ class ProvincesSeeder extends Seeder
      */
     public function run(): void
     {
+        if (Province::query()->exists()) {
+            return;
+        }
+
         $provinces = [
             ['id' => 1, 'name' => 'آذربایجان شرقی', 'created_at' => '2023-07-04 01:12:08', 'updated_at' => null],
             ['id' => 2, 'name' => 'آذربایجان غربی', 'created_at' => '2023-06-11 03:55:22', 'updated_at' => null],

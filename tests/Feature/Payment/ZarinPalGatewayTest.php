@@ -2,8 +2,8 @@
 
 namespace Tests\Feature\Payment;
 
-use App\Models\Customer;
-use App\Models\Order;
+use Packages\Customers\Models\Customer;
+use Packages\Sales\Models\Order;
 use App\Models\Payment;
 use App\Services\Payment\Gateways\ZarinPalGateway;
 use App\Services\Payment\PaymentSettings;

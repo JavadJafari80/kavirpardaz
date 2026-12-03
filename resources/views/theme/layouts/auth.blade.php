@@ -1,5 +1,5 @@
 @php
-    use App\Helpers\SettingsHelper;
+    use Packages\Settings\Helpers\SettingsHelper;
 @endphp
 <!doctype html>
 <html lang="fa" dir="rtl">
@@ -10,7 +10,7 @@
     <title>{{ $title ?? SettingsHelper::get('site_title', 'کویر پرداز ارگ') }}</title>
     <link rel="icon" type="image/x-icon" href="{{ SettingsHelper::getLogoUrl('favicon', 'img/logo/logo11.png') }}">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
-    @vite(['resources/css/app.css', 'resources/css/public/sgkara.css', 'resources/css/auth-panel.css', 'resources/css/public/app-shell.css', 'resources/js/app.js'])
+    @vite(['resources/css/app.css', 'resources/css/public/sgkara.css', 'resources/css/auth-panel.css', 'resources/css/public/app-shell.css'])
     <livewire:styles />
     <style>[x-cloak] { display: none !important; }</style>
 </head>

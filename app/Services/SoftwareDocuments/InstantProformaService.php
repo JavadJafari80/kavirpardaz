@@ -2,13 +2,13 @@
 
 namespace App\Services\SoftwareDocuments;
 
-use App\Models\Customer;
-use App\Models\PricingPlan;
-use App\Models\Quote;
-use App\Models\QuoteItem;
+use Packages\Customers\Models\Customer;
+use Packages\Pricing\Models\PricingPlan;
+use Packages\Sales\Models\Quote;
+use Packages\Sales\Models\QuoteItem;
 use App\Models\User;
-use App\Services\CheckoutService;
-use App\Services\PricingService;
+use Packages\Sales\Services\CheckoutService;
+use Packages\Pricing\Services\PricingService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\StreamedResponse;

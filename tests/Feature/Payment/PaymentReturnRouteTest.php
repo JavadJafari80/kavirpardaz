@@ -2,8 +2,8 @@
 
 namespace Tests\Feature\Payment;
 
-use App\Models\Customer;
-use App\Models\Order;
+use Packages\Customers\Models\Customer;
+use Packages\Sales\Models\Order;
 use App\Models\Payment;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;

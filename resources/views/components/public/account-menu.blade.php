@@ -1,6 +1,6 @@
 @php
     use App\Helpers\FormatHelper;
-    use App\Models\Consultation\ConsultationReservation;
+    use Packages\Consultation\Models\ConsultationReservation;
     use App\Models\UserNotification;
     use Illuminate\Support\Facades\Auth;
 

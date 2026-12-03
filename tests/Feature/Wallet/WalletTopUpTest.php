@@ -3,7 +3,7 @@
 namespace Tests\Feature\Wallet;
 
 use App\Jobs\SendSmsPatternJob;
-use App\Models\Order;
+use Packages\Sales\Models\Order;
 use App\Models\Payment;
 use App\Models\User;
 use App\Models\WalletTransaction;
@@ -51,7 +51,7 @@ class WalletTopUpTest extends TestCase
         $user = User::factory()->create();
 
         Livewire::actingAs($user)
-            ->test(\App\Livewire\Account\WalletCharge::class)
+            ->test(\Packages\Account\Http\Livewire\WalletCharge::class)
             ->set('amount', '50000')
             ->call('charge')
             ->assertRedirect();

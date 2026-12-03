@@ -2,9 +2,9 @@
 
 namespace Tests\Feature\Account;
 
-use App\Models\Consultation\ConsultationReservation;
-use App\Models\Customer;
-use App\Models\Order;
+use Packages\Consultation\Models\ConsultationReservation;
+use Packages\Customers\Models\Customer;
+use Packages\Sales\Models\Order;
 use App\Models\UserNotification;
 use App\Services\Account\AccountService;
 
@@ -31,7 +31,7 @@ class AccountAccessTest extends AccountTestCase
     /** سناریو ۲: سفارش‌های خودش — شامل سفارش مهمان با موبایل تطبیقی */
     public function test_own_orders_listed_with_mobile_linked_guest_order(): void
     {
-        $component = \Livewire::actingAs($this->userA)->test(\App\Livewire\Account\OrdersList::class);
+        $component = \Livewire::actingAs($this->userA)->test(\Packages\Account\Http\Livewire\OrdersList::class);
         $ids = $component->viewData('orders')->getCollection()->pluck('id')->all();
 
         $this->assertContains($this->orderA->id, $ids);
@@ -41,7 +41,7 @@ class AccountAccessTest extends AccountTestCase
     /** کاربر ب سفارش‌های کاربر الف را نمی‌بیند */
     public function test_other_users_orders_hidden(): void
     {
-        $component = \Livewire::actingAs($this->userB)->test(\App\Livewire\Account\OrdersList::class);
+        $component = \Livewire::actingAs($this->userB)->test(\Packages\Account\Http\Livewire\OrdersList::class);
         $ids = $component->viewData('orders')->getCollection()->pluck('id')->all();
 
         $this->assertNotContains($this->orderA->id, $ids);
@@ -61,25 +61,25 @@ class AccountAccessTest extends AccountTestCase
         $this->actingAs($this->userA)->get(route('account.consultations.show', $this->reservationA))->assertOk();
         $this->actingAs($this->userB)->get(route('account.consultations.show', $this->reservationA))->assertNotFound();
 
-        $component = \Livewire::actingAs($this->userA)->test(\App\Livewire\Account\ConsultationsList::class, ['tab' => 'upcoming']);
+        $component = \Livewire::actingAs($this->userA)->test(\Packages\Account\Http\Livewire\ConsultationsList::class, ['tab' => 'upcoming']);
         $this->assertTrue($component->viewData('reservations')->getCollection()->contains('id', $this->reservationA->id));
     }
 
     /** سناریو ۶: پرداخت‌ها — فقط تراکنش‌های سفارش‌های خودش */
     public function test_payments_scope(): void
     {
-        $component = \Livewire::actingAs($this->userA)->test(\App\Livewire\Account\PaymentsList::class);
+        $component = \Livewire::actingAs($this->userA)->test(\Packages\Account\Http\Livewire\PaymentsList::class);
         $refs = $component->viewData('payments')->getCollection()->pluck('transaction_reference')->all();
         $this->assertContains('PAY-TEST-A1', $refs);
 
-        $componentB = \Livewire::actingAs($this->userB)->test(\App\Livewire\Account\PaymentsList::class);
+        $componentB = \Livewire::actingAs($this->userB)->test(\Packages\Account\Http\Livewire\PaymentsList::class);
         $this->assertNotContains('PAY-TEST-A1', $componentB->viewData('payments')->getCollection()->pluck('transaction_reference')->all());
     }
 
     /** سناریو ۷: ویرایش پروفایل + تغییر موبایل نیازمند رمز */
     public function test_profile_update_and_phone_change_requires_password(): void
     {
-        $component = \Livewire::actingAs($this->userA)->test(\App\Livewire\Account\ProfileForm::class);
+        $component = \Livewire::actingAs($this->userA)->test(\Packages\Account\Http\Livewire\ProfileForm::class);
         $component->set('name', 'کاربر الف ویرایش‌شده');
         $component->set('city', 'تهران');
         $component->call('saveProfile')->assertHasNoErrors();
@@ -107,7 +107,7 @@ class AccountAccessTest extends AccountTestCase
     /** تغییر رمز عبور — رمز فعلی اشتباه رد می‌شود */
     public function test_password_change_requires_current_password(): void
     {
-        $component = \Livewire::actingAs($this->userA)->test(\App\Livewire\Account\ProfileForm::class);
+        $component = \Livewire::actingAs($this->userA)->test(\Packages\Account\Http\Livewire\ProfileForm::class);
         $component->set('current_password', 'wrong');
         $component->set('new_password', 'newpass123');
         $component->set('new_password_confirmation', 'newpass123');
@@ -125,7 +125,7 @@ class AccountAccessTest extends AccountTestCase
             $this->userA, 'payment_confirmed', 'پرداخت تأیید شد', 'متن اعلان'
         );
 
-        $component = \Livewire::actingAs($this->userA)->test(\App\Livewire\Account\NotificationsCenter::class);
+        $component = \Livewire::actingAs($this->userA)->test(\Packages\Account\Http\Livewire\NotificationsCenter::class);
         $notification = UserNotification::where('user_id', $this->userA->id)->first();
         $this->assertNotNull($notification);
         $this->assertFalse($notification->is_read);
@@ -134,7 +134,7 @@ class AccountAccessTest extends AccountTestCase
         $this->assertTrue($notification->fresh()->is_read);
 
         // کاربر ب نمی‌تواند اعلان کاربر الف را تغییر دهد (اسکوپ user_id)
-        \Livewire::actingAs($this->userB)->test(\App\Livewire\Account\NotificationsCenter::class)
+        \Livewire::actingAs($this->userB)->test(\Packages\Account\Http\Livewire\NotificationsCenter::class)
             ->call('markRead', $notification->id);
         $this->assertTrue($notification->fresh()->is_read); // بدون تغییر
     }
@@ -153,7 +153,7 @@ class AccountAccessTest extends AccountTestCase
     /** اتصال سفارش مهمان: کد رهگیری درست → متصل؛ غلط → رد؛ دوباره → رد */
     public function test_claim_order_flow(): void
     {
-        $component = \Livewire::actingAs($this->userB)->test(\App\Livewire\Account\OrdersList::class);
+        $component = \Livewire::actingAs($this->userB)->test(\Packages\Account\Http\Livewire\OrdersList::class);
         $component->set('claim_number', 'O-TEST-G1');
         $component->set('claim_tracking', 'TRKG1CODE12345');
         $component->call('submitClaim')->assertHasNoErrors();
@@ -165,7 +165,7 @@ class AccountAccessTest extends AccountTestCase
         $component->call('submitClaim')->assertHasErrors(['claim']);
 
         // کد رهگیری غلط → سفارش کاربر الف دست‌نخورده می‌ماند
-        $component2 = \Livewire::actingAs($this->userB)->test(\App\Livewire\Account\OrdersList::class);
+        $component2 = \Livewire::actingAs($this->userB)->test(\Packages\Account\Http\Livewire\OrdersList::class);
         $component2->set('claim_number', 'O-TEST-A1');
         $component2->set('claim_tracking', 'WRONGCODE');
         $component2->call('submitClaim')->assertHasErrors(['claim']);
@@ -175,7 +175,7 @@ class AccountAccessTest extends AccountTestCase
     /** اتصال رزرو مهمان + جلوگیری از سرقت رزرو کاربر دیگر */
     public function test_claim_reservation_flow(): void
     {
-        $component = \Livewire::actingAs($this->userB)->test(\App\Livewire\Account\ConsultationsList::class);
+        $component = \Livewire::actingAs($this->userB)->test(\Packages\Account\Http\Livewire\ConsultationsList::class);
 
         // رزرو کاربر الف (متصل به userA) قابل سرقت نیست
         $component->set('claim_number', 'CR-TEST-A1');
@@ -204,7 +204,7 @@ class AccountAccessTest extends AccountTestCase
     public function test_invoice_ownership_and_pdf(): void
     {
         $customerA = Customer::where('mobile', '09121111111')->first();
-        $quote = \App\Models\Quote::create([
+        $quote = \Packages\Sales\Models\Quote::create([
             'quote_number' => 'Q-TEST-1', 'customer_id' => $customerA->id,
             'customer_name' => 'مشتری الف', 'status' => 'accepted', 'created_by' => 1,
             'subtotal' => 1000000, 'discount_amount' => 0, 'tax_amount' => 0, 'total_amount' => 1000000,

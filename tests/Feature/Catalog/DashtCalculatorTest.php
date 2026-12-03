@@ -2,11 +2,11 @@
 
 namespace Tests\Feature\Catalog;
 
-use App\Livewire\Public\DashtPricing;
-use App\Models\PricingPlan;
-use App\Models\Product;
-use App\Services\ModulePricingService;
-use Database\Seeders\PricingSystemSeeder;
+use Packages\Pricing\Http\Livewire\Public\DashtPricing;
+use Packages\Pricing\Models\PricingPlan;
+use Packages\Catalog\Models\Product;
+use Packages\Pricing\Services\ModulePricingService;
+use Packages\Pricing\Database\Seeders\PricingSystemSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Tests\TestCase;

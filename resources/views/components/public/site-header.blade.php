@@ -1,5 +1,5 @@
 @php
-    use App\Helpers\SettingsHelper;
+    use Packages\Settings\Helpers\SettingsHelper;
 
     $logoUrl = SettingsHelper::getLogoUrl('main', 'img/logo/logo11.png');
     $siteTitle = SettingsHelper::get('site_title', 'کویر پرداز ارگ');
@@ -28,6 +28,8 @@
                         </a>
                         <span class="h-3.5 w-px bg-brand-dark/20"></span>
                         <a href="{{ route('consultation.booking') }}" class="hover:text-brand-gold transition-colors">پشتیبانی</a>
+                        <span class="h-3.5 w-px bg-brand-dark/20"></span>
+                        <a href="{{ route('affiliate') }}" class="hover:text-brand-gold transition-colors {{ $navActive('affiliate*') ? 'text-brand-gold font-semibold' : '' }}">همکاری در فروش</a>
                         <span class="h-3.5 w-px bg-brand-dark/20"></span>
                         <a href="{{ route('contact') }}" class="hover:text-brand-gold transition-colors">تماس با ما</a>
                     </div>
@@ -98,6 +100,10 @@
                     <a href="{{ route('articles.index') }}" class="hover:text-brand-goldLight transition-colors py-2 {{ $navActive('articles.*') ? 'text-brand-goldLight' : '' }}">مقالات و اخبار</a>
                     <a href="{{ route('about') }}" class="hover:text-brand-goldLight transition-colors py-2 {{ $navActive('about') ? 'text-brand-goldLight' : '' }}">درباره ما</a>
                     <a href="{{ route('contact') }}" class="hover:text-brand-goldLight transition-colors py-2 {{ $navActive('contact') ? 'text-brand-goldLight' : '' }}">تماس با ما</a>
+                    <a href="{{ route('affiliate') }}"
+                       class="kpa-sh-affiliate-btn {{ $navActive('affiliate*') || $navActive('marketer.*') ? 'is-active' : '' }}">
+                        همکاری در فروش
+                    </a>
                 </nav>
             </div>
         </div>

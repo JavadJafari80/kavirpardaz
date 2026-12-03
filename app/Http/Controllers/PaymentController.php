@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Order;
+use Packages\Sales\Models\Order;
 use App\Models\Payment;
 use App\Services\Payment\GatewayManager;
 use App\Services\PaymentService;
@@ -266,7 +266,7 @@ class PaymentController extends Controller
     {
         // سفارش‌های جلسه مشاوره به صفحه وضعیت رزرو می‌روند
         if ($order) {
-            $reservation = \App\Models\Consultation\ConsultationReservation::query()
+            $reservation = \Packages\Consultation\Models\ConsultationReservation::query()
                 ->where('order_id', $order->id)
                 ->first();
             if ($reservation) {

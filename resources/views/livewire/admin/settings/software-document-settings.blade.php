@@ -45,7 +45,7 @@
     };
 @endphp
 
-@section('title', 'فاکتور و پیش‌فاکتور نرم‌افزار | '.App\Helpers\SettingsHelper::get('site_title'))
+@section('title', 'فاکتور و پیش‌فاکتور نرم‌افزار | '.Packages\Settings\Helpers\SettingsHelper::get('site_title'))
 
 <div class="premium-settings-wrapper swdoc-settings">
     <div class="settings-hero-header">

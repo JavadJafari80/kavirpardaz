@@ -2,7 +2,7 @@
 
 namespace App\Livewire\Admin\Settings;
 
-use App\Helpers\SettingsHelper;
+use Packages\Settings\Helpers\SettingsHelper;
 use App\Services\ActivityLogger;
 use App\Services\Payment\GatewayManager;
 use App\Services\Payment\PaymentSettings;

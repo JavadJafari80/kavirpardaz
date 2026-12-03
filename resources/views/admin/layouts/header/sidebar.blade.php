@@ -1,5 +1,5 @@
 @php
-    use App\Helpers\SettingsHelper;
+    use Packages\Settings\Helpers\SettingsHelper;
     use App\Helpers\FormatHelper;
     use App\View\Components\Admin\SideBar;
 

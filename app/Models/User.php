@@ -2,6 +2,13 @@
 
 namespace App\Models;
 
+use Packages\Customers\Models\Customer;
+use Packages\Customers\Models\Lead;
+use Packages\Marketing\Models\MarketerOrder;
+use Packages\Marketing\Models\MarketerProfile;
+use Packages\Sales\Models\Order;
+
+use App\Casts\CompatibleEncrypted;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -36,6 +43,7 @@ class User extends Authenticatable implements MustVerifyEmail
     protected $casts = [
         'email_verified_at' => 'datetime',
         'birthdate' => 'date',
+        'national_id' => CompatibleEncrypted::class,
     ];
 
     public function roles(): BelongsToMany
@@ -81,6 +89,27 @@ class User extends Authenticatable implements MustVerifyEmail
     public function isAdmin(): bool
     {
         return $this->roles()->whereIn('role_type', ['admin', 'support'])->exists();
+    }
+
+    public function isMarketer(): bool
+    {
+        return $this->roles()->where('role_type', 'marketer')->exists()
+            || $this->marketerProfile()->exists();
+    }
+
+    public function marketerProfile()
+    {
+        return $this->hasOne(MarketerProfile::class);
+    }
+
+    public function marketerCustomers(): HasMany
+    {
+        return $this->hasMany(Customer::class, 'marketer_user_id');
+    }
+
+    public function marketerOrders(): HasMany
+    {
+        return $this->hasMany(MarketerOrder::class, 'marketer_user_id');
     }
 
     public function getAllRoles()

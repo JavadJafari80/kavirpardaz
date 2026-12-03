@@ -2,12 +2,12 @@
 
 namespace Tests\Feature\Consultation;
 
-use App\Models\Consultation\ConsultationConsultant;
-use App\Models\Consultation\ConsultationDuration;
-use App\Models\Consultation\ConsultationMeetingType;
-use App\Models\Consultation\ConsultationPricingRule;
-use App\Models\Consultation\ConsultationTopic;
-use App\Models\Consultation\ConsultationWorkingHour;
+use Packages\Consultation\Models\ConsultationConsultant;
+use Packages\Consultation\Models\ConsultationDuration;
+use Packages\Consultation\Models\ConsultationMeetingType;
+use Packages\Consultation\Models\ConsultationPricingRule;
+use Packages\Consultation\Models\ConsultationTopic;
+use Packages\Consultation\Models\ConsultationWorkingHour;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;

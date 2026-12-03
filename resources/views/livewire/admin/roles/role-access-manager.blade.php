@@ -1,4 +1,4 @@
-@section('title', 'کنترل دسترسی نقش‌ها' . ' | ' . App\Helpers\SettingsHelper::get('site_title'))
+@section('title', 'کنترل دسترسی نقش‌ها' . ' | ' . Packages\Settings\Helpers\SettingsHelper::get('site_title'))
 <div class="premium-settings-wrapper">
 
     @if (session()->has('message'))

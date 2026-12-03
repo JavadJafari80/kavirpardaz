@@ -2,12 +2,12 @@
 
 namespace Tests\Feature\Admin;
 
-use App\Helpers\SettingsHelper;
+use Packages\Settings\Helpers\SettingsHelper;
 use App\Livewire\Admin\Settings\SiteSettings;
 use App\Models\AdminSection;
 use App\Models\AdminSubsection;
 use App\Models\Role;
-use App\Models\Setting;
+use Packages\Settings\Models\Setting;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;

@@ -3,7 +3,7 @@
 namespace App\Services\Content;
 
 use App\Models\Content\RahkaranLanding;
-use App\Models\Product;
+use Packages\Catalog\Models\Product;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 

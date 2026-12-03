@@ -2,11 +2,11 @@
 
 namespace Tests\Feature\Consultation;
 
-use App\Models\Consultation\ConsultationBlockedSlot;
-use App\Models\Consultation\ConsultationReservation;
-use App\Models\Consultation\ConsultationWorkingHour;
-use App\Services\Consultation\ConsultationAvailabilityService;
-use App\Services\Consultation\ConsultationReservationService;
+use Packages\Consultation\Models\ConsultationBlockedSlot;
+use Packages\Consultation\Models\ConsultationReservation;
+use Packages\Consultation\Models\ConsultationWorkingHour;
+use Packages\Consultation\Services\ConsultationAvailabilityService;
+use Packages\Consultation\Services\ConsultationReservationService;
 use Carbon\Carbon;
 
 /**
@@ -21,7 +21,7 @@ class ConsultationAvailabilityTest extends ConsultationTestCase
         parent::setUp();
         $this->availability = app(ConsultationAvailabilityService::class);
         $this->clearPricingRules();
-        \App\Helpers\SettingsHelper::set('consultation_default_price', 1000000, 'integer');
+        \Packages\Settings\Helpers\SettingsHelper::set('consultation_default_price', 1000000, 'integer');
     }
 
     /** سناریو ۱۰: رزرو زمان آزاد + نمایش ساعت‌های آزاد */

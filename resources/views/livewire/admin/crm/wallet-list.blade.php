@@ -1,4 +1,4 @@
-@section('title', 'کیف پول‌ها | ' . App\Helpers\SettingsHelper::get('site_title'))
+@section('title', 'کیف پول‌ها | ' . Packages\Settings\Helpers\SettingsHelper::get('site_title'))
 
 <div class="kp-crm-root">
     <div class="border border-slate-200 bg-white rounded-2xl shadow-sm overflow-hidden">

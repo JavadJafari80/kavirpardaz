@@ -3,6 +3,8 @@
 namespace App\Models;
 
 use App\Contracts\GatewayPayable;
+use Packages\Customers\Models\Customer;
+use Packages\Sales\Models\Order;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;

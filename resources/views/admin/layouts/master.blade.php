@@ -1,5 +1,5 @@
 @php
-    use App\Helpers\SettingsHelper;
+    use Packages\Settings\Helpers\SettingsHelper;
 @endphp
 <!doctype html>
 <html lang="fa" dir="rtl">
@@ -20,7 +20,7 @@
     {{-- استایل صفحات داخلی قدیمی (فرم‌ها، سوییچ‌ها، ماتریس دسترسی) — قبل از Design System تا بازنویسی شود --}}
     <link rel="stylesheet" href="{{ asset('admin/style.css') }}">
 
-    @vite(['resources/css/app.css', 'resources/css/public/sgkara.css', 'resources/js/app.js'])
+    @vite(['resources/css/app.css', 'resources/css/public/sgkara.css', 'resources/js/powergrid.js'])
     <title>@yield('title', SettingsHelper::get('site_title', 'پنل مدیریت'))</title>
     @stack('styles')
     <livewire:styles />

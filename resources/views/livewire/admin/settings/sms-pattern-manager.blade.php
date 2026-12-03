@@ -1,4 +1,4 @@
-@section('title', 'مدیریت پترن‌های پیامکی | ' . App\Helpers\SettingsHelper::get('site_title'))
+@section('title', 'مدیریت پترن‌های پیامکی | ' . Packages\Settings\Helpers\SettingsHelper::get('site_title'))
 
 <div class="premium-settings-wrapper" style="--sms-green:#0f3d2e;--sms-gold:#c9a227;">
     <div class="settings-hero-header">

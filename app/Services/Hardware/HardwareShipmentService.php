@@ -4,7 +4,7 @@ namespace App\Services\Hardware;
 
 use App\Models\Hardware\HwOrderShipment;
 use App\Models\Hardware\HwOrderStatusHistory;
-use App\Models\Order;
+use Packages\Sales\Models\Order;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 

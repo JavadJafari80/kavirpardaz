@@ -2,7 +2,7 @@
 
 namespace App\Support\SoftwareDocuments;
 
-use App\Helpers\SettingsHelper;
+use Packages\Settings\Helpers\SettingsHelper;
 
 class DefaultTemplateSettings
 {

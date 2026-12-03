@@ -2,9 +2,9 @@
 
 namespace Tests\Feature;
 
-use App\Models\PricingPlan;
-use App\Models\Product;
-use App\Models\ProductCategory;
+use Packages\Pricing\Models\PricingPlan;
+use Packages\Catalog\Models\Product;
+use Packages\Catalog\Models\ProductCategory;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Tests\TestCase;

@@ -2,10 +2,10 @@
 
 namespace Tests\Feature\Consultation;
 
-use App\Models\Consultation\ConsultationBlockedSlot;
-use App\Models\Consultation\ConsultationPricingRule;
-use App\Models\Consultation\ConsultationReservation;
-use App\Services\Consultation\ConsultationReservationService;
+use Packages\Consultation\Models\ConsultationBlockedSlot;
+use Packages\Consultation\Models\ConsultationPricingRule;
+use Packages\Consultation\Models\ConsultationReservation;
+use Packages\Consultation\Services\ConsultationReservationService;
 use Carbon\Carbon;
 use Illuminate\Validation\ValidationException;
 

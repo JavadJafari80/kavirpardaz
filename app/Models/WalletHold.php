@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Packages\Sales\Models\Order;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class WalletHold extends Model

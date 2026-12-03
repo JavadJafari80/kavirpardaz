@@ -2,14 +2,14 @@
 
 namespace App\Services\Hardware;
 
-use App\Models\Customer;
+use Packages\Customers\Models\Customer;
 use App\Models\Hardware\HwCart;
 use App\Models\Hardware\HwOrderShipment;
 use App\Models\Hardware\HwOrderStatusHistory;
-use App\Models\Order;
-use App\Models\OrderItem;
+use Packages\Sales\Models\Order;
+use Packages\Sales\Models\OrderItem;
 use App\Models\User;
-use App\Services\CheckoutService;
+use Packages\Sales\Services\CheckoutService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
