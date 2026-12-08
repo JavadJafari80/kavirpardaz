@@ -56,22 +56,22 @@
                     <div class="lg:col-span-6 space-y-6">
                         <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-brand-dark/6 border border-brand-dark/10 text-brand-dark text-xs font-bold">
                             <span class="w-2 h-2 rounded-full bg-brand-gold"></span>
-                            <span>نماینده فروش، استقرار و پشتیبانی سپیدار سیستم و دشت</span>
+                            <span>نماینده فروش راهکاران ابری، سپیدار و دشت</span>
                         </div>
 
                         <h1 class="text-3xl sm:text-4xl lg:text-[42px] font-black text-brand-dark leading-[1.35] tracking-tight">
-                            مدیریت هوشمند مالی و فروش؛ 
+                            استقرار صحیح سیستم‌های مالی؛
                             <span class="relative inline-block text-brand-primary" style="color:#076E57">
-                                از انتخاب نرم‌افزار
+                                از سپیدار و دشت
                                 <svg class="absolute -bottom-1.5 right-0 w-full h-2.5" viewBox="0 0 200 12" preserveAspectRatio="none" fill="none" aria-hidden="true">
                                     <path d="M2 9C60 2 140 2 198 9" stroke="#93B029" stroke-width="3.5" stroke-linecap="round"/>
                                 </svg>
                             </span>
-                            تا تجهیز کامل فروشگاه
+                            تا راهکاران ابری
                         </h1>
 
                         <p class="text-sm sm:text-base text-brand-muted leading-relaxed max-w-xl text-justify">
-                            در <strong class="font-bold text-brand-dark">کویر پرداز ارگ</strong>، تمامی نیازهای نرم‌افزاری (سپیدار و دشت) و سخت‌افزاری (صندوق فروشگاهی، بارکدخوان و فیش‌پرینتر) را همراه با مشاوره تخصصی، استقرار اصولی و آموزش کاربردی در یک مرجع مطمئن دریافت کنید.
+                            شرکت <strong class="font-bold text-brand-dark">کویر پرداز ارگ</strong> نماینده فروش راهکاران ابری، سپیدار و دشت است و با استقرار آنلاین و حضوری، آموزش و پشتیبانی، کسب‌وکارها را در مسیر بهره‌برداری صحیح از نرم‌افزارهای مالی همراهی می‌کند.
                         </p>
 
                         <!-- دکمه‌های فراخوان اصلی (CTAs) -->
@@ -127,12 +127,10 @@
                         </div>
                     </div>
 
-                    <!-- ستون چپ: تصویرسازی وکتوری اختصاصی شخصیت‌های انسانی (مدیر کسب‌وکار و حسابدار در فضای مدرن مالی) (۶ ستون) -->
+                    <!-- ستون چپ: تصویر میزکار مالی با لبه‌های محو (۶ ستون) -->
                     <div class="lg:col-span-6">
-                        <div class="relative mx-auto max-w-[580px]">
-                            
+                        <div class="relative mx-auto max-w-[640px]">
                             @include('public.partials.home-hero-picture', ['variant' => 'desktop'])
-
                         </div>
                     </div>
 
@@ -733,9 +731,9 @@
                     <div class="lg:col-span-7 space-y-6">
                         <div class="space-y-2.5">
                             <span class="inline-block px-3 py-1 rounded-xl bg-brand-primary/10 text-brand-primary text-xs font-bold">خدمات تخصصی کویر پرداز ارگ</span>
-                            <h2 class="text-2xl sm:text-3xl font-black text-brand-dark">همراهی کامل از نصب اولیه تا پشتیبانی روزانه</h2>
+                            <h2 class="text-2xl sm:text-3xl font-black text-brand-dark">از نیازسنجی و استقرار تا آموزش و پشتیبانی</h2>
                             <p class="text-sm text-brand-muted leading-relaxed">
-                                خرید نرم‌افزار آغاز کار است؛ تیم فنی ما با ارائه خدمات استقرار و آموزش اصولی، بهره‌برداری بدون دغدغه را برای شما تضمین می‌کند.
+                                خدمات ما فقط به فروش نرم‌افزار محدود نمی‌شود؛ از نیازسنجی و طراحی فرآیندها تا استقرار استاندارد، آموزش کاربران و پشتیبانی تخصصی همراه کسب‌وکار شما هستیم.
                             </p>
                         </div>
 
@@ -950,27 +948,27 @@
                         <span class="inline-block px-3 py-1 rounded-xl bg-brand-gold/20 text-brand-goldLight text-xs font-bold">ارزش‌های همکاری</span>
                         <h2 class="text-2xl sm:text-3xl font-black leading-snug">چرا کسب‌وکارها «کویر پرداز ارگ» را انتخاب می‌کنند؟</h2>
                         <p class="text-xs sm:text-sm text-white/75 leading-relaxed">
-                            تمرکز ما بر انتخاب دقیق راهکار متناسب با ساختار مالی شما و حذف هزینه‌های غیرضروری است.
+                            تمرکز ما بر استقرار صحیح، آموزش کامل و استفاده بهینه از نرم‌افزارهای مالی همکاران سیستم است.
                         </p>
                     </div>
 
                     <div class="lg:col-span-8 grid grid-cols-1 sm:grid-cols-3 gap-4">
                         <div class="p-5 rounded-3xl bg-white/8 border border-white/12 space-y-2.5">
                             <div class="w-10 h-10 rounded-xl bg-brand-gold text-brand-dark flex items-center justify-center font-black">✓</div>
-                            <h3 class="text-sm font-extrabold text-brand-goldLight">مشاوره صادقانه پیش از خرید</h3>
-                            <p class="text-xs text-white/75 leading-relaxed">پیشنهاد دقیق همان ماژول‌ها و تجهیزات فروشگاهی که کسب‌وکار شما واقعاً به آن نیاز دارد.</p>
+                            <h3 class="text-sm font-extrabold text-brand-goldLight">نمایندگی رسمی همکاران سیستم</h3>
+                            <p class="text-xs text-white/75 leading-relaxed">نماینده فروش راهکاران ابری، سپیدار و دشت با استقرار آنلاین و در محل.</p>
                         </div>
 
                         <div class="p-5 rounded-3xl bg-white/8 border border-white/12 space-y-2.5">
                             <div class="w-10 h-10 rounded-xl bg-brand-gold text-brand-dark flex items-center justify-center font-black">✓</div>
-                            <h3 class="text-sm font-extrabold text-brand-goldLight">یکپارچگی نرم‌افزار و سخت‌افزار</h3>
-                            <p class="text-xs text-white/75 leading-relaxed">تأمین تجهیزات سازگار با سپیدار و دشت تا در زمان راه‌اندازی با ناهماهنگی فنی مواجه نشوید.</p>
+                            <h3 class="text-sm font-extrabold text-brand-goldLight">استقرار و آموزش اصولی</h3>
+                            <p class="text-xs text-white/75 leading-relaxed">از نیازسنجی و طراحی فرآیندها تا استقرار استاندارد و آموزش حضوری یا آنلاین کاربران.</p>
                         </div>
 
                         <div class="p-5 rounded-3xl bg-white/8 border border-white/12 space-y-2.5">
                             <div class="w-10 h-10 rounded-xl bg-brand-gold text-brand-dark flex items-center justify-center font-black">✓</div>
-                            <h3 class="text-sm font-extrabold text-brand-goldLight">پاسخگویی و پیگیری شفاف</h3>
-                            <p class="text-xs text-white/75 leading-relaxed">امکان پیگیری پیش‌فاکتورها، سفارش‌ها و زمان جلسات مشاوره از طریق پنل کاربری مشتریان.</p>
+                            <h3 class="text-sm font-extrabold text-brand-goldLight">پشتیبانی پس از خرید</h3>
+                            <p class="text-xs text-white/75 leading-relaxed">تمام محصولات همراه با پشتیبانی و آموزش ارائه می‌شوند و امکان تمدید خدمات نیز وجود دارد.</p>
                         </div>
                     </div>
                 </div>
@@ -979,38 +977,38 @@
                 <div class="pt-10 border-t border-white/12">
                     <div class="text-center max-w-xl mx-auto mb-10 space-y-2">
                         <h3 class="text-xl sm:text-2xl font-black text-white">مراحل شروع همکاری با ما</h3>
-                        <p class="text-xs text-white/75">از نخستین مشاوره تا بهره‌برداری کامل در ۵ گام شفاف</p>
+                        <p class="text-xs text-white/75">بر اساس فرآیند واقعی خرید و استقرار در کویر پرداز ارگ</p>
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
                         <div class="p-5 rounded-2xl bg-white/6 border border-white/10">
                             <span class="inline-flex w-8 h-8 rounded-lg bg-brand-gold text-brand-dark font-black text-xs items-center justify-center mb-3">۱</span>
-                            <h4 class="text-sm font-bold text-white">ثبت درخواست مشاوره</h4>
-                            <p class="text-xs text-white/70 mt-1.5 leading-relaxed">تکمیل فرم آنلاین یا تماس تلفنی برای بیان نیاز اولیه.</p>
+                            <h4 class="text-sm font-bold text-white">ثبت درخواست</h4>
+                            <p class="text-xs text-white/70 mt-1.5 leading-relaxed">ثبت درخواست مشاوره، تماس تلفنی یا خرید آنلاین در صورت مشخص بودن نیاز.</p>
                         </div>
 
                         <div class="p-5 rounded-2xl bg-white/6 border border-white/10">
                             <span class="inline-flex w-8 h-8 rounded-lg bg-brand-gold text-brand-dark font-black text-xs items-center justify-center mb-3">۲</span>
-                            <h4 class="text-sm font-bold text-white">بررسی نیاز کسب‌وکار</h4>
-                            <p class="text-xs text-white/70 mt-1.5 leading-relaxed">تحلیل نوع فعالیت، تعداد کاربران و گردش مالی مجموعه.</p>
+                            <h4 class="text-sm font-bold text-white">نیازسنجی</h4>
+                            <p class="text-xs text-white/70 mt-1.5 leading-relaxed">مشاوران ما بر اساس نوع فعالیت شما، ماژول‌ها و زیرسیستم‌های مورد نیاز را مشخص می‌کنند.</p>
                         </div>
 
                         <div class="p-5 rounded-2xl bg-white/6 border border-white/10">
                             <span class="inline-flex w-8 h-8 rounded-lg bg-brand-gold text-brand-dark font-black text-xs items-center justify-center mb-3">۳</span>
-                            <h4 class="text-sm font-bold text-white">انتخاب راهکار مناسب</h4>
-                            <p class="text-xs text-white/70 mt-1.5 leading-relaxed">پیشنهاد بسته سپیدار یا دشت و صدور پیش‌فاکتور شفاف.</p>
+                            <h4 class="text-sm font-bold text-white">دمو و پیش‌فاکتور</h4>
+                            <p class="text-xs text-white/70 mt-1.5 leading-relaxed">جلسه دمو حضوری یا آنلاین امکانات اصلی را نشان می‌دهد و پیش‌فاکتور صادر می‌شود.</p>
                         </div>
 
                         <div class="p-5 rounded-2xl bg-white/6 border border-white/10">
                             <span class="inline-flex w-8 h-8 rounded-lg bg-brand-gold text-brand-dark font-black text-xs items-center justify-center mb-3">۴</span>
                             <h4 class="text-sm font-bold text-white">خرید و استقرار</h4>
-                            <p class="text-xs text-white/70 mt-1.5 leading-relaxed">نصب نرم‌افزار، تحویل سخت‌افزارها و پیکربندی اولیه.</p>
+                            <p class="text-xs text-white/70 mt-1.5 leading-relaxed">پس از پرداخت، استقرار اصولی نرم‌افزار و سازمان‌دهی فرآیندهای مالی انجام می‌شود.</p>
                         </div>
 
                         <div class="p-5 rounded-2xl bg-brand-primary border border-brand-gold/40">
                             <span class="inline-flex w-8 h-8 rounded-lg bg-brand-gold text-brand-dark font-black text-xs items-center justify-center mb-3">۵</span>
                             <h4 class="text-sm font-bold text-white">آموزش و پشتیبانی</h4>
-                            <p class="text-xs text-white/85 mt-1.5 leading-relaxed">آموزش کامل تیم شما و آغاز پشتیبانی مستمر فنی.</p>
+                            <p class="text-xs text-white/85 mt-1.5 leading-relaxed">آموزش کاربران و پشتیبانی تخصصی همراه محصول ارائه می‌شود و قابل تمدید است.</p>
                         </div>
                     </div>
                 </div>
@@ -1088,10 +1086,10 @@
                             شروع همکاری هوشمند
                         </span>
                         <h2 class="text-2xl sm:text-3xl lg:text-4xl font-black leading-snug">
-                            آماده‌اید سیستم مالی و فروشگاهی کسب‌وکار خود را متحول کنید؟
+                            آماده پاسخگویی برای انتخاب و استقرار نرم‌افزار مالی هستید؟
                         </h2>
                         <p class="text-xs sm:text-sm text-white/80 leading-relaxed">
-                            کارشناسان کویر پرداز ارگ آماده ارائه مشاوره تخصصی، محاسبه قیمت پکیج نرم‌افزاری و تأمین تجهیزات فروشگاهی مورد نیاز شما هستند.
+                            شرکت کویر پرداز ارگ از شنبه تا چهارشنبه ۹ تا ۲۱ و پنجشنبه‌ها ۹ تا ۱۴ برای مشاوره رایگان، دمو و استعلام قیمت سپیدار، دشت و راهکاران ابری آماده است.
                         </p>
                     </div>
 

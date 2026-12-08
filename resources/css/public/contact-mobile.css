@@ -4,14 +4,18 @@
     background: #fff;
 }
 
-/* ===== Mobile hero ===== */
+/* ===== Shared hero (mobile + desktop) ===== */
 .kpa-ct-hero {
     padding: 14px 14px 18px;
     border-bottom: 8px solid #F0F2F1;
     background:
-        radial-gradient(ellipse 80% 60% at 100% 0%, rgb(200 162 74 / 0.12), transparent 55%),
-        radial-gradient(ellipse 70% 50% at 0% 100%, rgb(29 89 72 / 0.08), transparent 50%),
+        radial-gradient(ellipse 80% 60% at 100% 0%, rgb(147 176 41 / 0.12), transparent 55%),
+        radial-gradient(ellipse 70% 50% at 0% 100%, rgb(7 110 87 / 0.08), transparent 50%),
         #fff;
+}
+
+.kpa-ct-hero__inner {
+    max-width: 42rem;
 }
 
 .kpa-ct-hero__eyebrow {
@@ -56,10 +60,49 @@
     font-weight: 700;
     text-decoration: none;
     box-shadow: 0 10px 24px -14px rgb(18 61 50 / 0.55);
+    transition: background-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .kpa-ct-hero__cta:hover {
     background: #076E57;
+}
+
+.kpa-ct-hero__cta:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px rgb(7 110 87 / 0.18);
+}
+
+@media (min-width: 768px) {
+    .kpa-ct-hero {
+        padding: 2.5rem 1.5rem 2.75rem;
+        border-bottom: 1px solid rgb(18 61 50 / 0.08);
+        background: linear-gradient(180deg, #fff 0%, #F7FBF9 100%);
+    }
+
+    .kpa-ct-hero__inner {
+        margin-inline: auto;
+        width: min(80rem, 100%);
+        padding-inline: 0.5rem;
+    }
+
+    .kpa-ct-hero__eyebrow {
+        font-size: 0.72rem;
+        padding: 0.35rem 0.85rem;
+        margin-bottom: 0.85rem;
+    }
+
+    .kpa-ct-hero h1 {
+        font-size: clamp(1.55rem, 2.8vw, 2.2rem);
+        font-weight: 900;
+        margin-bottom: 0.75rem;
+    }
+
+    .kpa-ct-hero p {
+        font-size: 0.92rem;
+        line-height: 1.85;
+        max-width: 40rem;
+        margin-bottom: 1.1rem;
+    }
 }
 
 /* ===== Layout ===== */

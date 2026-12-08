@@ -2,32 +2,45 @@
     $img = $product->primaryImage?->path;
     $onSale = $product->saleIsActive();
     $price = $product->effectiveUnitPrice();
+    $needsInquiry = $product->requiresPriceInquiry();
+    $disc = $onSale ? $product->discountPercent() : null;
 @endphp
 <article class="kps-card">
-    <a href="{{ route('shop.product', $product->slug) }}" class="kps-card__media" aria-label="{{ $product->name }}">
-        @if($onSale)
-            <span class="kps-badge"><i class="fas fa-tag"></i> فروش ویژه</span>
-        @endif
-        @if($img)
-            <img src="{{ asset('storage/'.$img) }}" alt="{{ $product->name }}" loading="lazy">
-        @else
-            <span class="kps-card__placeholder" aria-hidden="true"><i class="fas fa-microchip"></i></span>
-        @endif
+    <a href="{{ route('shop.product', $product->slug) }}" class="kps-card__link" aria-label="{{ $product->name }}">
+        <div class="kps-card__media">
+            @if ($onSale && $disc)
+                <span class="kps-card__tag">فروش ویژه</span>
+            @elseif ($needsInquiry)
+                <span class="kps-card__tag kps-card__tag--soft">استعلام قیمت</span>
+            @endif
+            @if ($img)
+                <img src="{{ asset('storage/'.$img) }}" alt="{{ $product->name }}" loading="lazy" width="320" height="320">
+            @else
+                <span class="kps-card__placeholder" aria-hidden="true"><i class="fas fa-microchip"></i></span>
+            @endif
+        </div>
+
+        <div class="kps-card__body">
+            <h2 class="kps-card__title">{{ $product->name }}</h2>
+
+            <div class="kps-card__price-row">
+                <div class="kps-card__price-main">
+                    @if ($needsInquiry)
+                        <div class="kps-card__inquiry">استعلام قیمت</div>
+                    @else
+                        @if ($onSale)
+                            <div class="kps-card__old">{{ number_format((float) $product->regular_price) }}</div>
+                        @endif
+                        <div class="kps-card__now">
+                            <span class="kps-card__amount">{{ number_format((float) $price) }}</span>
+                            <small>تومان</small>
+                        </div>
+                    @endif
+                </div>
+                @if ($disc)
+                    <span class="kps-card__disc" aria-label="{{ $disc }} درصد تخفیف">٪{{ $disc }}</span>
+                @endif
+            </div>
+        </div>
     </a>
-    <div class="kps-card__body">
-        @if($product->brand)
-            <div class="kps-card__brand">{{ $product->brand->name }}</div>
-        @endif
-        <h2><a href="{{ route('shop.product', $product->slug) }}">{{ $product->name }}</a></h2>
-        <div class="kps-price">
-            @if($onSale)<span class="old">{{ number_format((float) $product->regular_price) }}</span>@endif
-            <span class="now">{{ number_format((float) $price) }} تومان</span>
-        </div>
-        <div class="kps-card__actions">
-            <button type="button" class="kpa-btn kpa-btn--primary kpa-btn--sm" wire:click="addToCart({{ $product->id }})">
-                <i class="fas fa-cart-plus"></i>
-                <span class="kps-card__cta-label">افزودن به سبد</span>
-            </button>
-        </div>
-    </div>
 </article>

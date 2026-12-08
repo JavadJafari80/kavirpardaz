@@ -17,7 +17,7 @@
         aria-label="مرتب‌سازی محصولات"
         title="مرتب‌سازی"
     >
-        <i class="fas fa-arrow-down-short-wide" aria-hidden="true"></i>
+        <i class="fas fa-list-ul" aria-hidden="true"></i>
     </button>
     <div
         class="kps-sort__menu"

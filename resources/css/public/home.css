@@ -152,7 +152,7 @@
 
 .kph-product-grid {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 2rem;
 }
 
@@ -508,7 +508,7 @@
 
 @media (max-width: 1024px) {
     .kph-product-grid {
-        grid-template-columns: repeat(2, 1fr);
+        grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 1.2rem;
     }
 }
@@ -525,20 +525,48 @@
     }
 }
 
-.kpa-hero-picture {
+/* Hero photo — فقط لبهٔ نازک محو؛ خود تصویر واضح و بزرگ دیده شود */
+.kpa-hero-picture,
+.kpa-hero-photo {
+    position: relative;
     display: block;
     width: 100%;
-    aspect-ratio: 1024 / 384;
-    overflow: hidden;
-    border-radius: 1.5rem;
-    background: #e7efe9;
+    max-width: 100%;
+    aspect-ratio: 16 / 9;
+    overflow: visible;
+    background: transparent;
+    border-radius: 0;
+    /* محو فقط در حاشیهٔ ~8–10٪؛ مرکز کاملاً opaque */
+    -webkit-mask-image:
+        linear-gradient(to right, transparent 0%, #000 9%, #000 91%, transparent 100%),
+        linear-gradient(to bottom, transparent 0%, #000 10%, #000 90%, transparent 100%);
+    mask-image:
+        linear-gradient(to right, transparent 0%, #000 9%, #000 91%, transparent 100%),
+        linear-gradient(to bottom, transparent 0%, #000 10%, #000 90%, transparent 100%);
+    -webkit-mask-composite: source-in;
+    mask-composite: intersect;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-size: 100% 100%;
+    mask-size: 100% 100%;
 }
 
-.kpa-hero-picture__img {
+.kpa-hero-photo__img {
     display: block;
     width: 100%;
     height: 100%;
     object-fit: cover;
+    object-position: center;
+    border: 0;
+}
+
+.kpa-hero-photo__veil {
+    display: none;
+}
+
+.kpa-hero-photo--desktop {
+    max-width: 640px;
+    margin-inline: auto;
 }
 
 @media (max-width: 767.98px) {
@@ -549,9 +577,17 @@
         min-height: 0;
     }
 
-    .kpa-hero-picture {
+    .kpa-hero-picture,
+    .kpa-hero-photo {
         flex: 0 0 100%;
-        border-radius: 1rem 1rem 0 0;
+        border-radius: 0;
+        aspect-ratio: 16 / 10;
+        -webkit-mask-image:
+            linear-gradient(to right, transparent 0%, #000 7%, #000 93%, transparent 100%),
+            linear-gradient(to bottom, transparent 0%, #000 8%, #000 88%, transparent 100%);
+        mask-image:
+            linear-gradient(to right, transparent 0%, #000 7%, #000 93%, transparent 100%),
+            linear-gradient(to bottom, transparent 0%, #000 8%, #000 88%, transparent 100%);
     }
 
     .kpa-app-home__hero > div {

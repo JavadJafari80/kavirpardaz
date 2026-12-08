@@ -1,8 +1,10 @@
 <?php
 
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\SitemapDownloadController;
 use App\Http\Controllers\Admin\SoftwareDocumentPreviewController;
 use App\Http\Controllers\PaymentController;
+use App\Livewire\Admin\Seo\SitemapManager;
 use App\Livewire\Admin\Settings\SoftwareDocumentSettings;
 use App\Livewire\Admin\ActivityLogs\ActivityLogList;
 use App\Livewire\Admin\Crm\PaymentList;
@@ -51,6 +53,9 @@ Route::middleware(['web', 'auth', 'verified', 'AdminMiddleware', 'CheckRoleAcces
         Route::get('/settings/sms-logs', SmsLogList::class)->name('admin.settings.sms-logs');
         Route::get('/settings/software-documents', SoftwareDocumentSettings::class)->name('admin.settings.software-documents');
         Route::get('/settings/software-documents/preview', SoftwareDocumentPreviewController::class)->name('admin.settings.software-documents.preview');
+
+        Route::get('/sitemap', SitemapManager::class)->name('admin.sitemap');
+        Route::get('/sitemap/download', SitemapDownloadController::class)->name('admin.sitemap.download');
 
         Route::get('/menus', MenuManager::class)->name('admin.menus');
 

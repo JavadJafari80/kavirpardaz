@@ -21,8 +21,15 @@
         ?? $product->categories->first();
     $activeVariations = $product->variations->where('is_active', true)->values();
     $specPreview = $product->attributeValues->take(4);
-    $avgRating = $product->reviews->avg('rating');
-    $reviewCount = $product->reviews->count();
+    $approvedReviews = $approvedReviews ?? $product->approvedReviews;
+    $avgRating = $approvedReviews->avg('rating');
+    $reviewCount = $approvedReviews->count();
+    $ratingBuckets = [];
+    for ($star = 5; $star >= 1; $star--) {
+        $ratingBuckets[$star] = $approvedReviews->where('rating', $star)->count();
+    }
+    $needsInquiry = $product->requiresPriceInquiry()
+        || ($selectedVariation && (float) $price <= 0);
 @endphp
 @include('livewire.public.shop.partials.shop-assets')
 
@@ -115,7 +122,12 @@
             </div>
         @endif
 
-        @if ($lowStock)
+        @if ($needsInquiry)
+            <div class="kpa-pdp__stock">
+                <i class="fas fa-headset" aria-hidden="true"></i>
+                برای اطلاع از قیمت و موجودی، استعلام بگیرید
+            </div>
+        @elseif ($lowStock)
             <div class="kpa-pdp__stock kpa-pdp__stock--low">
                 <i class="fas fa-truck" aria-hidden="true"></i>
                 تنها {{ $sellable }} عدد باقی‌مانده در انبار
@@ -232,45 +244,50 @@
     <section class="kpa-pdp__section kpa-pdp__section--pad" id="kpa-pdp-reviews">
         <div class="kpa-pdp__section-head">
             <h2>نظرات خریداران</h2>
+            @if ($reviewCount > 0)
+                <span class="kpa-pdp__review-count-link">
+                    مشاهده {{ \App\Helpers\FormatHelper::faNum($reviewCount) }} نظر
+                    <i class="fas fa-chevron-left" aria-hidden="true"></i>
+                </span>
+            @endif
         </div>
-        @forelse ($product->reviews->take(3) as $review)
-            <article class="kpa-pdp__review">
-                <div class="kpa-pdp__review-head">
-                    <strong>{{ $review->author_name ?: 'کاربر' }}</strong>
-                    <span>
-                        @for ($i = 1; $i <= 5; $i++)
-                            <i class="{{ $i <= $review->rating ? 'fas' : 'far' }} fa-star"></i>
-                        @endfor
-                    </span>
-                </div>
-                @if ($review->title)<div class="kpa-pdp__review-title">{{ $review->title }}</div>@endif
-                <p>{{ $review->body }}</p>
-            </article>
-        @empty
-            <p class="kpa-pdp__muted">هنوز نظری ثبت نشده؛ اولین نفر باشید.</p>
-        @endforelse
 
-        <div class="kpa-pdp__review-form">
-            <div class="kps-field" style="margin:0">
-                <label>امتیاز</label>
-                <select class="kpa-input" wire:model="rating">
-                    @for ($i = 5; $i >= 1; $i--)
-                        <option value="{{ $i }}">{{ $i }} ستاره</option>
-                    @endfor
-                </select>
-            </div>
-            <div class="kps-field" style="margin:0">
-                <label>عنوان</label>
-                <input class="kpa-input" wire:model="reviewTitle" placeholder="عنوان نظر">
-            </div>
-            <div class="kps-field" style="margin:0">
-                <label>متن نظر</label>
-                <textarea class="kpa-input" wire:model="reviewBody" rows="3" placeholder="تجربه خرید خود را بنویسید"></textarea>
-            </div>
-            <button type="button" class="kpa-btn kpa-btn--gold" wire:click="submitReview">
-                <i class="fas fa-paper-plane"></i> ارسال نظر
-            </button>
+        <div class="kpa-pdp__review-headline">
+            <strong>{{ $reviewCount > 0 ? \App\Helpers\FormatHelper::faNumber($avgRating, 1) : '—' }}</strong>
+            <i class="fas fa-star" aria-hidden="true"></i>
+            <span>(از {{ \App\Helpers\FormatHelper::faNum($reviewCount) }} امتیاز)</span>
         </div>
+
+        @if ($approvedReviews->isNotEmpty())
+            <div class="kpa-pdp__review-rail" role="list" aria-label="نظرات خریداران">
+                @foreach ($approvedReviews->take(8) as $review)
+                    <article class="kpa-pdp__review-card" role="listitem">
+                        <div class="kpa-pdp__review-card-top">
+                            <div class="kpa-pdp__stars kpa-pdp__stars--sm" aria-label="{{ \App\Helpers\FormatHelper::faNum($review->rating) }} از ۵">
+                                @for ($i = 1; $i <= 5; $i++)
+                                    <i class="{{ $i <= $review->rating ? 'fas' : 'far' }} fa-star"></i>
+                                @endfor
+                            </div>
+                            <span class="kpa-pdp__review-badge">خریدار</span>
+                        </div>
+                        <div class="kpa-pdp__review-card-meta">
+                            <strong>{{ $review->author_name ?: 'کاربر' }}</strong>
+                            <time>{{ \App\Helpers\FormatHelper::faDate($review->created_at) }}</time>
+                        </div>
+                        @if ($review->title)
+                            <div class="kpa-pdp__review-title">{{ $review->title }}</div>
+                        @endif
+                        <p>{{ $review->body }}</p>
+                    </article>
+                @endforeach
+            </div>
+        @else
+            <p class="kpa-pdp__muted">هنوز نظری ثبت نشده؛ اولین نفر باشید.</p>
+        @endif
+
+        <button type="button" class="kpa-pdp__review-add-btn" wire:click="openReviewSheet">
+            افزودن نظر جدید
+        </button>
     </section>
 
     @if ($similar->isNotEmpty())
@@ -286,6 +303,7 @@
                         $simImg = $item->primaryImage?->path;
                         $simSale = $item->saleIsActive();
                         $simPrice = $item->effectiveUnitPrice();
+                        $simInquiry = $item->requiresPriceInquiry();
                     @endphp
                     <a href="{{ route('shop.product', $item->slug) }}" class="kpa-app-pcard">
                         <div class="kpa-app-pcard__media">
@@ -299,8 +317,12 @@
                             <h4>{{ $item->name }}</h4>
                             <div class="kpa-app-pcard__price">
                                 <div>
-                                    @if ($simSale)<div class="old">{{ number_format((float) $item->regular_price) }}</div>@endif
-                                    <div class="now">{{ number_format((float) $simPrice) }} <small>تومان</small></div>
+                                    @if ($simInquiry)
+                                        <div class="now">استعلام قیمت</div>
+                                    @else
+                                        @if ($simSale)<div class="old">{{ number_format((float) $item->regular_price) }}</div>@endif
+                                        <div class="now">{{ number_format((float) $simPrice) }} <small>تومان</small></div>
+                                    @endif
                                 </div>
                             </div>
                         </div>
@@ -320,33 +342,51 @@
         @endif
         <div class="kpa-pdp__buybar-main">
             <div class="kpa-pdp__buybar-price">
-                @if ($showOldPrice)
-                    <span class="old">{{ number_format((float) $regularForDisplay) }}</span>
+                @if ($needsInquiry)
+                    <strong><span class="num">استعلام قیمت</span></strong>
+                @else
+                    @if ($showOldPrice)
+                        <span class="old">{{ number_format((float) $regularForDisplay) }}</span>
+                    @endif
+                    <strong>
+                        <span class="num">{{ number_format((float) $price) }}</span>
+                        <small>تومان</small>
+                    </strong>
                 @endif
-                <strong>
-                    <span class="num">{{ number_format((float) $price) }}</span>
-                    <small>تومان</small>
-                </strong>
             </div>
-            <button type="button"
-                    class="kpa-pdp__buybar-cta"
-                    wire:click="addToCart"
-                    @disabled(! $product->isPurchasable())>
-                افزودن به سبد خرید
-            </button>
+            @if ($needsInquiry)
+                <a href="{{ $product->priceInquiryUrl() }}" class="kpa-pdp__buybar-cta">
+                    استعلام قیمت
+                </a>
+            @else
+                <button type="button"
+                        class="kpa-pdp__buybar-cta"
+                        wire:click="addToCart"
+                        @disabled(! $product->isPurchasable())>
+                    افزودن به سبد خرید
+                </button>
+            @endif
         </div>
-        <div class="kpa-pdp__buybar-qty" x-data>
-            <span>تعداد</span>
-            <div class="kpa-app-qty">
-                <button type="button" @click="$wire.set('qty', Math.max(1, (Number($wire.qty) || 1) - 1))" aria-label="کاهش">−</button>
-                <input type="number" min="1" wire:model="qty" aria-label="تعداد">
-                <button type="button" @click="$wire.set('qty', (Number($wire.qty) || 1) + 1)" aria-label="افزایش">+</button>
+        @if (! $needsInquiry)
+            <div class="kpa-pdp__buybar-qty" x-data>
+                <span>تعداد</span>
+                <div class="kpa-app-qty">
+                    <button type="button" @click="$wire.set('qty', Math.max(1, (Number($wire.qty) || 1) - 1))" aria-label="کاهش">−</button>
+                    <input type="number" min="1" wire:model="qty" aria-label="تعداد">
+                    <button type="button" @click="$wire.set('qty', (Number($wire.qty) || 1) + 1)" aria-label="افزایش">+</button>
+                </div>
+                <button type="button" class="kpa-pdp__wish" wire:click="toggleWishlist" aria-label="علاقه‌مندی">
+                    <i class="{{ $inWishlist ? 'fas' : 'far' }} fa-heart"></i>
+                </button>
             </div>
-            <button type="button" class="kpa-pdp__wish" wire:click="toggleWishlist" aria-label="علاقه‌مندی">
-                <i class="{{ $inWishlist ? 'fas' : 'far' }} fa-heart"></i>
-            </button>
-        </div>
-        @if (! $product->isPurchasable())
+        @else
+            <div class="kpa-pdp__buybar-qty">
+                <button type="button" class="kpa-pdp__wish" wire:click="toggleWishlist" aria-label="علاقه‌مندی">
+                    <i class="{{ $inWishlist ? 'fas' : 'far' }} fa-heart"></i>
+                </button>
+            </div>
+        @endif
+        @if (! $needsInquiry && ! $product->isPurchasable())
             <div class="kpa-pdp__buybar-err">این محصول در حال حاضر قابل خرید نیست.</div>
         @endif
     </div>
@@ -426,8 +466,12 @@
             @endif
 
             <div class="kps-price" style="margin-bottom:1rem">
-                @if ($showOldPrice)<span class="old">{{ number_format((float) $regularForDisplay) }}</span>@endif
-                <span class="now" style="font-size:1.35rem">{{ number_format((float) $price) }} تومان</span>
+                @if ($needsInquiry)
+                    <span class="now" style="font-size:1.35rem">استعلام قیمت</span>
+                @else
+                    @if ($showOldPrice)<span class="old">{{ number_format((float) $regularForDisplay) }}</span>@endif
+                    <span class="now" style="font-size:1.35rem">{{ number_format((float) $price) }} تومان</span>
+                @endif
             </div>
 
             @if ($product->short_description)
@@ -435,10 +479,16 @@
             @endif
 
             <div class="kps-buybar">
-                <input type="number" min="1" class="kpa-input kps-qty" wire:model="qty" aria-label="تعداد">
-                <button type="button" class="kpa-btn kpa-btn--primary" wire:click="addToCart" @disabled(! $product->isPurchasable())>
-                    <i class="fas fa-cart-plus"></i> افزودن به سبد
-                </button>
+                @if ($needsInquiry)
+                    <a href="{{ $product->priceInquiryUrl() }}" class="kpa-btn kpa-btn--primary">
+                        <i class="fas fa-headset"></i> استعلام قیمت
+                    </a>
+                @else
+                    <input type="number" min="1" class="kpa-input kps-qty" wire:model="qty" aria-label="تعداد">
+                    <button type="button" class="kpa-btn kpa-btn--primary" wire:click="addToCart" @disabled(! $product->isPurchasable())>
+                        <i class="fas fa-cart-plus"></i> افزودن به سبد
+                    </button>
+                @endif
                 <button type="button" class="kpa-btn kpa-btn--outline" wire:click="toggleWishlist">
                     <i class="{{ $inWishlist ? 'fas' : 'far' }} fa-heart"></i>
                     {{ $inWishlist ? 'حذف علاقه‌مندی' : 'علاقه‌مندی' }}
@@ -448,7 +498,7 @@
                 </a>
             </div>
 
-            @if (! $product->isPurchasable())
+            @if (! $needsInquiry && ! $product->isPurchasable())
                 <div class="kps-flash err">این محصول در حال حاضر قابل خرید نیست.</div>
             @endif
         </div>
@@ -475,46 +525,57 @@
         </section>
     @endif
 
-    <section class="kps-panel">
-        <h2 class="kps-panel__title">نظرات خریداران</h2>
-        @forelse ($product->reviews as $review)
-            <div class="kps-review">
-                <div class="kps-review__head">
-                    <strong>{{ $review->author_name ?: 'کاربر' }}</strong>
-                    <span class="kps-stars">
-                        @for ($i = 1; $i <= 5; $i++)
-                            <i class="{{ $i <= $review->rating ? 'fas' : 'far' }} fa-star"></i>
-                        @endfor
-                    </span>
+    <section class="kps-panel kps-reviews" id="kps-reviews">
+        <div class="kps-reviews__head">
+            <h2 class="kps-panel__title" style="margin:0">نظرات خریداران</h2>
+            <button type="button" class="kpa-btn kpa-btn--ghost" wire:click="openReviewSheet">
+                <i class="fas fa-pen" aria-hidden="true"></i> افزودن نظر
+            </button>
+        </div>
+
+        <div class="kps-reviews__summary">
+            <div class="kps-reviews__score">
+                <strong>{{ $reviewCount > 0 ? \App\Helpers\FormatHelper::faNumber($avgRating, 1) : '—' }}</strong>
+                <div class="kps-stars" aria-hidden="true">
+                    @for ($i = 1; $i <= 5; $i++)
+                        <i class="{{ $reviewCount > 0 && $i <= round((float) $avgRating) ? 'fas' : 'far' }} fa-star"></i>
+                    @endfor
                 </div>
-                @if ($review->title)<div style="font-weight:700">{{ $review->title }}</div>@endif
-                <p style="margin:.35rem 0 0;color:var(--kpa-muted);line-height:1.8">{{ $review->body }}</p>
+                <span>از مجموع {{ \App\Helpers\FormatHelper::faNum($reviewCount) }} نظر</span>
+            </div>
+            <div class="kps-reviews__bars">
+                @foreach ($ratingBuckets as $star => $count)
+                    @php $pct = $reviewCount > 0 ? round(($count / $reviewCount) * 100) : 0; @endphp
+                    <div class="kps-reviews__bar">
+                        <span>{{ \App\Helpers\FormatHelper::faNum($star) }} <i class="fas fa-star"></i></span>
+                        <div class="kps-reviews__bar-track"><em style="width:{{ $pct }}%"></em></div>
+                        <b>{{ \App\Helpers\FormatHelper::faNum($count) }}</b>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+
+        @forelse ($approvedReviews as $review)
+            <div class="kps-review">
+                <div class="kps-review__user">
+                    <span class="kps-review__avatar" aria-hidden="true">{{ \App\Helpers\FormatHelper::initialLetter($review->author_name ?: 'ک') }}</span>
+                    <div>
+                        <strong>{{ $review->author_name ?: 'کاربر' }}</strong>
+                        <div class="kps-stars">
+                            @for ($i = 1; $i <= 5; $i++)
+                                <i class="{{ $i <= $review->rating ? 'fas' : 'far' }} fa-star"></i>
+                            @endfor
+                        </div>
+                    </div>
+                    <time>{{ \App\Helpers\FormatHelper::faDate($review->created_at) }}</time>
+                </div>
+                @if ($review->title)<div class="kps-review__title">{{ $review->title }}</div>@endif
+                <p>{{ $review->body }}</p>
             </div>
         @empty
             <p style="color:var(--kpa-muted);margin:0">هنوز نظری ثبت نشده؛ اولین نفر باشید.</p>
         @endforelse
 
-        <div style="margin-top:1.15rem;display:grid;gap:.65rem;max-width:520px">
-            <div class="kps-field" style="margin:0">
-                <label>امتیاز</label>
-                <select class="kpa-input" wire:model="rating">
-                    @for ($i = 5; $i >= 1; $i--)
-                        <option value="{{ $i }}">{{ $i }} ستاره</option>
-                    @endfor
-                </select>
-            </div>
-            <div class="kps-field" style="margin:0">
-                <label>عنوان</label>
-                <input class="kpa-input" wire:model="reviewTitle" placeholder="عنوان نظر">
-            </div>
-            <div class="kps-field" style="margin:0">
-                <label>متن نظر</label>
-                <textarea class="kpa-input" wire:model="reviewBody" rows="3" placeholder="تجربه خرید خود را بنویسید"></textarea>
-            </div>
-            <button type="button" class="kpa-btn kpa-btn--gold" wire:click="submitReview">
-                <i class="fas fa-paper-plane"></i> ارسال نظر
-            </button>
-        </div>
     </section>
 
     @if ($similar->isNotEmpty())
@@ -549,4 +610,52 @@
     </script>
     </div>
 </div>
+
+@if ($showReviewSheet)
+    <div class="kpa-pdp__sheet-scrim" wire:click="closeReviewSheet" aria-hidden="true"></div>
+    <div class="kpa-pdp__sheet" role="dialog" aria-modal="true" aria-labelledby="kpa-review-sheet-title">
+        <div class="kpa-pdp__sheet-handle" aria-hidden="true"></div>
+        <div class="kpa-pdp__sheet-head">
+            <h3 id="kpa-review-sheet-title">ثبت نظر</h3>
+            <button type="button" class="kpa-pdp__sheet-close" wire:click="closeReviewSheet" aria-label="بستن">
+                <i class="fas fa-xmark" aria-hidden="true"></i>
+            </button>
+        </div>
+        <div class="kpa-pdp__sheet-body">
+            <div class="kpa-pdp__star-picker">
+                <span class="kpa-pdp__star-picker-label">امتیاز شما</span>
+                <div class="kpa-pdp__star-picker-row" role="radiogroup" aria-label="انتخاب امتیاز از ۱ تا ۵">
+                    @for ($i = 1; $i <= 5; $i++)
+                        <button
+                            type="button"
+                            class="kpa-pdp__star-btn {{ $i <= $rating ? 'is-active' : '' }}"
+                            wire:click="setRating({{ $i }})"
+                            role="radio"
+                            aria-checked="{{ $i === $rating ? 'true' : 'false' }}"
+                            aria-label="{{ \App\Helpers\FormatHelper::faNum($i) }} ستاره"
+                        >
+                            <i class="{{ $i <= $rating ? 'fas' : 'far' }} fa-star" aria-hidden="true"></i>
+                        </button>
+                    @endfor
+                </div>
+                @error('rating') <p class="kpa-pdp__field-error">{{ $message }}</p> @enderror
+            </div>
+            <div class="kps-field" style="margin:0">
+                <label>عنوان <small>(اختیاری)</small></label>
+                <input class="kpa-input" wire:model="reviewTitle" placeholder="مثلاً کیفیت عالی">
+            </div>
+            <div class="kps-field" style="margin:0">
+                <label>متن نظر</label>
+                <textarea class="kpa-input" wire:model="reviewBody" rows="3" placeholder="تجربه خرید خود را بنویسید"></textarea>
+                @error('body') <p class="kpa-pdp__field-error">{{ $message }}</p> @enderror
+            </div>
+        </div>
+        <div class="kpa-pdp__sheet-foot">
+            <button type="button" class="kpa-pdp__sheet-submit" wire:click="submitReview" wire:loading.attr="disabled">
+                <i class="fas fa-paper-plane" aria-hidden="true"></i>
+                ارسال نظر
+            </button>
+        </div>
+    </div>
+@endif
 </div>

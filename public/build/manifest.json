@@ -1,11 +1,11 @@
 {
   "resources/css/account-panel.css": {
-    "file": "assets/account-panel-DctnTbPY.css",
+    "file": "assets/account-panel-Pn1Ch98G.css",
     "src": "resources/css/account-panel.css",
     "isEntry": true
   },
   "resources/css/app.css": {
-    "file": "assets/app-BUHxTLld.css",
+    "file": "assets/app-Dr4pk74L.css",
     "src": "resources/css/app.css",
     "isEntry": true
   },
@@ -15,7 +15,7 @@
     "isEntry": true
   },
   "resources/css/public/about.css": {
-    "file": "assets/about-l8db0Jq4.css",
+    "file": "assets/about-CSAxN-9A.css",
     "src": "resources/css/public/about.css",
     "isEntry": true
   },
@@ -25,7 +25,7 @@
     "isEntry": true
   },
   "resources/css/public/app-shell.css": {
-    "file": "assets/app-shell-CNhAz7Cz.css",
+    "file": "assets/app-shell-Vy7KWhXn.css",
     "src": "resources/css/public/app-shell.css",
     "isEntry": true
   },
@@ -35,32 +35,37 @@
     "isEntry": true
   },
   "resources/css/public/calculator-mobile.css": {
-    "file": "assets/calculator-mobile-CcbW6L8Y.css",
+    "file": "assets/calculator-mobile-G7RaQiHl.css",
     "src": "resources/css/public/calculator-mobile.css",
     "isEntry": true
   },
   "resources/css/public/contact-mobile.css": {
-    "file": "assets/contact-mobile-CNTJQ2-W.css",
+    "file": "assets/contact-mobile-pBRcTloE.css",
     "src": "resources/css/public/contact-mobile.css",
     "isEntry": true
   },
+  "resources/css/public/error-pages.css": {
+    "file": "assets/error-pages-6QLvyIDq.css",
+    "src": "resources/css/public/error-pages.css",
+    "isEntry": true
+  },
   "resources/css/public/home.css": {
-    "file": "assets/home-BsSGBnOa.css",
+    "file": "assets/home-CxGNOPOO.css",
     "src": "resources/css/public/home.css",
     "isEntry": true
   },
   "resources/css/public/marketer-panel.css": {
-    "file": "assets/marketer-panel-DYpBthGU.css",
+    "file": "assets/marketer-panel-C8OslkQd.css",
     "src": "resources/css/public/marketer-panel.css",
     "isEntry": true
   },
   "resources/css/public/page-shell.css": {
-    "file": "assets/page-shell-CEhZLPyx.css",
+    "file": "assets/page-shell-0NDQUr9l.css",
     "src": "resources/css/public/page-shell.css",
     "isEntry": true
   },
   "resources/css/public/pricing-hub.css": {
-    "file": "assets/pricing-hub-rmW-n2JO.css",
+    "file": "assets/pricing-hub-D_H6-JYr.css",
     "src": "resources/css/public/pricing-hub.css",
     "isEntry": true
   },
@@ -75,7 +80,7 @@
     "isEntry": true
   },
   "resources/css/public/site-header.css": {
-    "file": "assets/site-header-sNMwvgrZ.css",
+    "file": "assets/site-header-BT0bPJCm.css",
     "src": "resources/css/public/site-header.css",
     "isEntry": true
   },
@@ -97,12 +102,12 @@
     "isEntry": true
   },
   "resources/js/public/shop.js": {
-    "file": "assets/shop-Qs10xRjZ.js",
+    "file": "assets/shop-DYZ9cqrw.js",
     "name": "shop",
     "src": "resources/js/public/shop.js",
     "isEntry": true,
     "css": [
-      "assets/shop-DYh8iPxU.css"
+      "assets/shop-Bw_rJtLD.css"
     ]
   },
   "resources/js/public/skeleton.js": {

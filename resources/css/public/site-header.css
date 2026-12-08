@@ -96,6 +96,15 @@ header .hidden.lg\:block nav .kpa-nav-drop.is-open .kpa-nav-drop-trigger {
     color: #B2D235 !important;
 }
 
+header .hidden.lg\:block nav .kpa-mh__link:focus-visible,
+header .hidden.lg\:block nav .kpa-mega-trigger:focus-visible,
+header .hidden.lg\:block nav .kpa-nav-drop-trigger:focus-visible {
+    outline: none;
+    color: #B2D235 !important;
+    box-shadow: 0 0 0 2px rgb(178 210 53 / 0.55);
+    border-radius: 0.4rem;
+}
+
 header .hidden.lg\:block {
     background: #042530;
 }
@@ -149,6 +158,7 @@ header .hidden.lg\:block {
 
 .kpa-nav-flyouts .kpa-mega-panel,
 .kpa-nav-flyouts .kpa-nav-drop-panel {
+    display: none;
     position: relative;
     z-index: 1;
     pointer-events: none;
@@ -160,6 +170,7 @@ header .hidden.lg\:block {
 
 .kpa-nav-flyouts .kpa-mega-panel.is-open,
 .kpa-nav-flyouts .kpa-nav-drop-panel.is-open {
+    display: block;
     pointer-events: auto;
     opacity: 1;
     visibility: visible;
@@ -197,9 +208,10 @@ header .hidden.lg\:block {
 
 .kpa-nav-flyouts .kpa-mega-inner {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
     gap: 1.1rem 1.35rem;
     padding: 1.25rem 1.25rem 1rem;
+    min-width: 0;
 }
 
 @media (min-width: 1024px) {
@@ -301,8 +313,14 @@ header .hidden.lg\:block {
     transition: background 0.15s ease;
 }
 
-.kpa-nav-flyouts .kpa-mega-item:hover {
+.kpa-nav-flyouts .kpa-mega-item:hover,
+.kpa-nav-flyouts .kpa-mega-item:focus-visible {
     background: rgb(29 89 72 / 0.07);
+}
+
+.kpa-nav-flyouts .kpa-mega-item:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px rgb(7 110 87 / 0.28);
 }
 
 .kpa-nav-flyouts .kpa-mega-item-dot {
@@ -545,16 +563,91 @@ header .hidden.lg\:block nav .kpa-nav-drop.is-open .kpa-nav-drop-trigger::after 
 @media (prefers-reduced-motion: reduce) {
     .kpa-sh-desktop,
     .kpa-sh-desktop-inner,
-    .kpa-sh-utility--mobile {
+    .kpa-sh-utility--mobile,
+    .kpa-nav-flyouts .kpa-mega-item,
+    .kpa-sh-affiliate-btn {
         transition: none;
     }
+
+    .kpa-sh-affiliate-hang:not(.is-hanging):not(.is-settled) .kpa-sh-affiliate-hang__swing,
+    .kpa-sh-affiliate-hang__swing {
+        animation: none !important;
+        transform: none !important;
+        opacity: 1 !important;
+        pointer-events: auto;
+    }
+
+    .kpa-sh-affiliate-hang__string {
+        opacity: 0.35;
+    }
+}
+
+/*
+ * Keep logo + utility links on the white S-curve shelf.
+ * Too far left → dark text sinks into teal; too far right → clips the right curl.
+ */
+.kpa-sh-utility--desktop > div:first-child,
+.kpa-sh-brand {
+    translate: 28px 0;
+}
+
+@media (min-width: 1280px) {
+    .kpa-sh-utility--desktop > div:first-child,
+    .kpa-sh-brand {
+        translate: 24px 0;
+    }
+}
+
+/* Affiliate hang wrapper — keeps nav layout stable */
+.kpa-sh-affiliate-hang {
+    display: inline-flex;
+    align-items: flex-start;
+    justify-content: center;
+    margin-right: auto;
+    margin-top: -10px;
+    margin-left: 8px;
+    padding-top: 0;
+    position: relative;
+    z-index: 5;
+    max-width: 100%;
+    /* Reserve final footprint so header height/nav flow never shift */
+    min-height: 2.35rem;
+}
+
+.kpa-sh-affiliate-hang__swing {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    transform-origin: top center;
+    will-change: transform;
+}
+
+/* Pre-enter: hold above the final slot until hang class starts */
+.kpa-sh-affiliate-hang:not(.is-hanging):not(.is-settled) .kpa-sh-affiliate-hang__swing {
+    transform: translateY(-22px);
+    opacity: 0;
+    pointer-events: none;
+}
+
+.kpa-sh-affiliate-hang__string {
+    display: block;
+    width: 1px;
+    height: 10px;
+    flex-shrink: 0;
+    border-radius: 1px;
+    background: linear-gradient(
+        to bottom,
+        rgb(255 255 255 / 0.12),
+        rgb(178 210 53 / 0.35) 40%,
+        rgb(147 176 41 / 0.7)
+    );
+    pointer-events: none;
 }
 
 /* Affiliate CTA in primary nav */
 .kpa-sh-affiliate-btn {
     display: inline-flex;
     align-items: center;
-    margin-right: auto;
     padding: 0.35rem 0.9rem;
     border-radius: 999px;
     background: #B2D235;
@@ -572,12 +665,65 @@ header .hidden.lg\:block nav .kpa-nav-drop.is-open .kpa-nav-drop-trigger::after 
 .kpa-sh-affiliate-btn.is-active {
     background: #93B029;
     color: #042530 !important;
+}
+
+.kpa-sh-affiliate-hang:hover .kpa-sh-affiliate-btn,
+.kpa-sh-affiliate-hang:focus-within .kpa-sh-affiliate-btn {
+    background: #93B029;
+    color: #042530 !important;
     transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(147, 176, 41, 0.36);
+}
+
+/* Drop-in + pendulum (played once after header-ready + 2s) */
+.kpa-sh-affiliate-hang.is-hanging .kpa-sh-affiliate-hang__swing {
+    animation: kpa-affiliate-enter 2.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Subtle residual sway (visible but calm) */
+.kpa-sh-affiliate-hang.is-settled .kpa-sh-affiliate-hang__swing {
+    animation: kpa-affiliate-idle 3.6s ease-in-out infinite;
+}
+
+/* Hover / focus: freeze pendulum, keep CTA polish */
+.kpa-sh-affiliate-hang.is-hanging:hover .kpa-sh-affiliate-hang__swing,
+.kpa-sh-affiliate-hang.is-hanging:focus-within .kpa-sh-affiliate-hang__swing,
+.kpa-sh-affiliate-hang.is-settled:hover .kpa-sh-affiliate-hang__swing,
+.kpa-sh-affiliate-hang.is-settled:focus-within .kpa-sh-affiliate-hang__swing {
+    animation: none;
+    transform: none;
+}
+
+@keyframes kpa-affiliate-enter {
+    0% {
+        transform: translateY(-22px) rotate(0deg);
+        opacity: 0;
+    }
+    12% {
+        transform: translateY(0) rotate(0deg);
+        opacity: 1;
+    }
+    24% { transform: rotate(9deg); }
+    38% { transform: rotate(-7.5deg); }
+    50% { transform: rotate(5deg); }
+    62% { transform: rotate(-3.2deg); }
+    74% { transform: rotate(1.8deg); }
+    86% { transform: rotate(-0.9deg); }
+    94% { transform: rotate(0.35deg); }
+    100% { transform: rotate(0deg); }
+}
+
+@keyframes kpa-affiliate-idle {
+    0%, 100% { transform: rotate(-1.6deg); }
+    50% { transform: rotate(1.6deg); }
 }
 
 @media (max-width: 1100px) {
-    .kpa-sh-affiliate-btn {
+    .kpa-sh-affiliate-hang {
         margin-right: 0;
+    }
+
+    .kpa-sh-affiliate-btn {
         padding: 0.3rem 0.7rem;
         font-size: 0.72rem;
     }

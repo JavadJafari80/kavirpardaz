@@ -8,45 +8,45 @@
     'actions' => '<a href="'.route('account.wallet.charge').'" class="acc-btn acc-btn--gold"><i class="fas fa-plus"></i> شارژ کیف پول</a>',
 ])
 
-<section style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px;">
+<section class="acc-kpi-grid">
     <div class="acc-card" style="padding:15px 17px;">
-        <div style="display:flex;align-items:center;justify-content:space-between;font-size:11px;color:#454C59;">
+        <div class="acc-kpi-card__label">
             موجودی قابل استفاده
-            <span style="display:grid;place-items:center;width:30px;height:30px;border-radius:8px;background:#E8F1EE;color:#245F4F;"><i class="fas fa-wallet"></i></span>
+            <span class="acc-kpi-card__icon" style="background:#E8F1EE;color:#245F4F;"><i class="fas fa-wallet"></i></span>
         </div>
-        <div style="font-size:22px;font-weight:800;margin-top:8px;color:#042530;">{{ FormatHelper::faMoney($wallet->available_balance) }}</div>
+        <div style="font-size:22px;font-weight:800;margin-top:8px;color:#042530;text-align:right;">{{ FormatHelper::faMoney($wallet->available_balance) }}</div>
     </div>
     <div class="acc-card" style="padding:15px 17px;">
-        <div style="display:flex;align-items:center;justify-content:space-between;font-size:11px;color:#454C59;">
+        <div class="acc-kpi-card__label">
             موجودی مسدودشده
-            <span style="display:grid;place-items:center;width:30px;height:30px;border-radius:8px;background:#F6F0E0;color:#92701F;"><i class="fas fa-lock"></i></span>
+            <span class="acc-kpi-card__icon" style="background:#F6F0E0;color:#92701F;"><i class="fas fa-lock"></i></span>
         </div>
-        <div style="font-size:22px;font-weight:800;margin-top:8px;">{{ FormatHelper::faMoney($wallet->held_balance) }}</div>
+        <div style="font-size:22px;font-weight:800;margin-top:8px;text-align:right;">{{ FormatHelper::faMoney($wallet->held_balance) }}</div>
     </div>
     <div class="acc-card" style="padding:15px 17px;">
-        <div style="display:flex;align-items:center;justify-content:space-between;font-size:11px;color:#454C59;">
+        <div class="acc-kpi-card__label">
             مجموع شارژ / بازگشت
-            <span style="display:grid;place-items:center;width:30px;height:30px;border-radius:8px;background:#EAF5EF;color:#267152;"><i class="fas fa-arrow-down"></i></span>
+            <span class="acc-kpi-card__icon" style="background:#EAF5EF;color:#267152;"><i class="fas fa-arrow-down"></i></span>
         </div>
-        <div style="font-size:22px;font-weight:800;margin-top:8px;color:#267152;">{{ FormatHelper::faMoney($stats['deposits']) }}</div>
+        <div style="font-size:22px;font-weight:800;margin-top:8px;color:#267152;text-align:right;">{{ FormatHelper::faMoney($stats['deposits']) }}</div>
     </div>
     <div class="acc-card" style="padding:15px 17px;">
-        <div style="display:flex;align-items:center;justify-content:space-between;font-size:11px;color:#454C59;">
+        <div class="acc-kpi-card__label">
             مجموع پرداخت‌ها
-            <span style="display:grid;place-items:center;width:30px;height:30px;border-radius:8px;background:#F8EDEC;color:#B84B42;"><i class="fas fa-arrow-up"></i></span>
+            <span class="acc-kpi-card__icon" style="background:#F8EDEC;color:#B84B42;"><i class="fas fa-arrow-up"></i></span>
         </div>
-        <div style="font-size:22px;font-weight:800;margin-top:8px;color:#B84B42;">{{ FormatHelper::faMoney($stats['purchases']) }}</div>
+        <div style="font-size:22px;font-weight:800;margin-top:8px;color:#B84B42;text-align:right;">{{ FormatHelper::faMoney($stats['purchases']) }}</div>
     </div>
 </section>
 
 <div class="acc-card">
-    <div style="display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:10px;padding:14px 18px;border-bottom:1px solid #EFF2EF;">
+    <div class="acc-filter-grid acc-filter-grid--3">
         <div>
-            <label style="display:block;font-size:10.5px;color:#454C59;margin-bottom:5px;">جستجو</label>
+            <label style="display:block;font-size:10.5px;color:#454C59;margin-bottom:5px;text-align:right;">جستجو</label>
             <input type="text" class="acc-input" wire:model.live.debounce.400ms="q" placeholder="جستجو در شرح / شناسه…">
         </div>
         <div>
-            <label style="display:block;font-size:10.5px;color:#454C59;margin-bottom:5px;">نوع تراکنش</label>
+            <label style="display:block;font-size:10.5px;color:#454C59;margin-bottom:5px;text-align:right;">نوع تراکنش</label>
             <select class="acc-input" wire:model.live="type">
                 <option value="">همه</option>
                 @foreach($types as $key => $label)
@@ -55,7 +55,7 @@
             </select>
         </div>
         <div>
-            <label style="display:block;font-size:10.5px;color:#454C59;margin-bottom:5px;">وضعیت</label>
+            <label style="display:block;font-size:10.5px;color:#454C59;margin-bottom:5px;text-align:right;">وضعیت</label>
             <select class="acc-input" wire:model.live="status">
                 <option value="">همه</option>
                 @foreach($statuses as $key => $label)
@@ -109,7 +109,7 @@
                 @endforeach
                 </tbody>
             </table>
-            <div class="kpa-app-acc-cards md:hidden">
+            <div class="kpa-app-acc-cards lg:hidden">
                 @foreach($transactions as $tx)
                     @php
                         $statusBadge = [

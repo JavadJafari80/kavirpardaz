@@ -31,6 +31,7 @@ class DatabaseSeeder extends Seeder
 
         $this->seedModule('Store', [
             \Packages\Store\Database\Seeders\StoreSettingsSeeder::class,
+            \Packages\Store\Database\Seeders\HardwareCatalogSeeder::class,
         ]);
         $this->seedModule('Consultation', [
             \Packages\Consultation\Database\Seeders\ConsultationSettingsSeeder::class,

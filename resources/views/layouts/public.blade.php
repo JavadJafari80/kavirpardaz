@@ -216,6 +216,103 @@
                 window.addEventListener('scroll', onScroll, { passive: true });
             }
 
+            /* ---- Affiliate CTA hang/pendulum (once per full page load; no Livewire/resize replay) ---- */
+            (function initAffiliateHang() {
+                var started = false;
+                /* In-memory only: full reload replays; Livewire morph/navigate does not */
+                if (typeof window.__kpaAffiliateHangPlayed === 'undefined') {
+                    window.__kpaAffiliateHangPlayed = false;
+                }
+                /* Drop legacy session lock from earlier builds */
+                try { window.sessionStorage.removeItem('kpaAffiliateHangPlayed'); } catch (e) {}
+
+                var getHang = function () {
+                    return document.getElementById('kpaAffiliateHang');
+                };
+
+                var settleHang = function (hang) {
+                    if (!hang) return;
+                    hang.classList.remove('is-hanging');
+                    hang.classList.add('is-settled');
+                };
+
+                var restoreHangState = function () {
+                    var hang = getHang();
+                    if (!hang) return;
+                    if (window.__kpaAffiliateHangPlayed || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+                        settleHang(hang);
+                    }
+                };
+
+                var begin = function () {
+                    if (started) return;
+                    var hang = getHang();
+                    if (!hang) return;
+
+                    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                        settleHang(hang);
+                        return;
+                    }
+
+                    /* Livewire soft-nav / morph already played this page lifetime */
+                    if (window.__kpaAffiliateHangPlayed) {
+                        settleHang(hang);
+                        return;
+                    }
+
+                    started = true;
+
+                    window.setTimeout(function () {
+                        hang = getHang();
+                        if (!hang || hang.classList.contains('is-hanging') || hang.classList.contains('is-settled')) return;
+
+                        hang.classList.add('is-hanging');
+                        window.__kpaAffiliateHangPlayed = true;
+
+                        var onEnterEnd = function (event) {
+                            if (event.target !== hang.querySelector('.kpa-sh-affiliate-hang__swing')) return;
+                            if (event.animationName !== 'kpa-affiliate-enter') return;
+                            settleHang(hang);
+                            hang.removeEventListener('animationend', onEnterEnd);
+                        };
+                        hang.addEventListener('animationend', onEnterEnd);
+                    }, 2000);
+                };
+
+                var whenHeaderReady = function (cb) {
+                    var run = function () {
+                        window.requestAnimationFrame(function () {
+                            window.requestAnimationFrame(cb);
+                        });
+                    };
+                    if (document.fonts && document.fonts.ready) {
+                        document.fonts.ready.then(run).catch(run);
+                    } else {
+                        run();
+                    }
+                };
+
+                if (document.readyState === 'loading') {
+                    document.addEventListener('DOMContentLoaded', function () {
+                        whenHeaderReady(begin);
+                    });
+                } else {
+                    whenHeaderReady(begin);
+                }
+
+                /* Keep settled state after Livewire morph / navigate — never replay enter */
+                document.addEventListener('livewire:navigated', restoreHangState);
+                if (window.Livewire && typeof window.Livewire.hook === 'function') {
+                    window.Livewire.hook('morph.updated', restoreHangState);
+                } else {
+                    document.addEventListener('livewire:init', function () {
+                        if (window.Livewire && typeof window.Livewire.hook === 'function') {
+                            window.Livewire.hook('morph.updated', restoreHangState);
+                        }
+                    });
+                }
+            })();
+
             /* ---- Desktop flyouts (mega + support) — docked outside overflow:hidden ---- */
             var flyouts = document.getElementById('kpaNavFlyouts');
             var flyoutScrim = document.getElementById('kpaNavFlyoutScrim');
@@ -249,7 +346,7 @@
                 panel.style.right = right + 'px';
                 panel.style.left = 'auto';
                 panel.style.width = width + 'px';
-                panel.style.maxWidth = 'calc(100vw - 2rem)';
+                panel.style.maxWidth = Math.min(width, Math.max(0, window.innerWidth - 32)) + 'px';
                 panel.style.margin = '0';
             }
 

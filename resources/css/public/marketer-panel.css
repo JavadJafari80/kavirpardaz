@@ -342,7 +342,7 @@ html:has(.kpa-marketer-body) {
     bottom: 0;
     z-index: 30;
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 2px;
     padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
     background: #fff;

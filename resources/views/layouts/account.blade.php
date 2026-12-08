@@ -7,6 +7,31 @@
         ->where('user_id', $authUser->id)
         ->where('is_read', false)
         ->count();
+
+    $accountPageTitles = [
+        'account.dashboard' => 'داشبورد',
+        'account.orders' => 'سفارش‌های من',
+        'account.orders.show' => 'جزئیات سفارش',
+        'account.store-orders' => 'سفارش‌های سخت‌افزار',
+        'account.wishlist' => 'علاقه‌مندی سخت‌افزار',
+        'account.consultations' => 'جلسات مشاوره من',
+        'account.consultations.show' => 'جزئیات مشاوره',
+        'account.payments' => 'پرداخت‌ها و تراکنش‌ها',
+        'account.wallet' => 'کیف پول من',
+        'account.wallet.charge' => 'شارژ کیف پول',
+        'account.invoices' => 'پیش‌فاکتورها',
+        'account.invoices.show' => 'جزئیات پیش‌فاکتور',
+        'account.notifications' => 'اعلان‌ها',
+        'account.profile' => 'اطلاعات حساب',
+        'account.support' => 'پشتیبانی و درخواست‌ها',
+    ];
+    $resolvedPageTitle = 'پنل کاربری';
+    foreach ($accountPageTitles as $routeName => $label) {
+        if (request()->routeIs($routeName)) {
+            $resolvedPageTitle = $label;
+            break;
+        }
+    }
 @endphp
 <!doctype html>
 <html lang="fa" dir="rtl">
@@ -30,11 +55,11 @@
 <body class="acc-body kpa-app kpa-root">
 @php
     $appHeaderTitle = trim($__env->yieldContent('page_title'));
-    if ($appHeaderTitle === '') {
-        $appHeaderTitle = 'پنل کاربری';
+    if ($appHeaderTitle === '' || $appHeaderTitle === 'پنل کاربری') {
+        $appHeaderTitle = $resolvedPageTitle;
     }
 @endphp
-<div class="md:hidden">
+<div class="lg:hidden">
     <x-public.app.header :title="$appHeaderTitle" />
 </div>
 <div class="acc-layout" x-data="{ mobileOpen: false }" :class="mobileOpen ? 'is-mobile-open' : ''">
@@ -118,18 +143,18 @@
                 </button>
                 <div style="min-width:0;">
                     <div class="acc-topbar__date">{{ \App\Helpers\FormatHelper::faDateLong(now()) }}</div>
-                    <div class="acc-topbar__title">@yield('page_title', 'پنل کاربری')</div>
+                    <div class="acc-topbar__title">{{ trim($__env->yieldContent('page_title')) !== '' && trim($__env->yieldContent('page_title')) !== 'پنل کاربری' ? trim($__env->yieldContent('page_title')) : $resolvedPageTitle }}</div>
                 </div>
             </div>
             <div class="acc-topbar__user">
-                <a href="{{ route('account.notifications') }}" class="acc-topbar__bell">
-                    <i class="far fa-bell"></i>
+                <span class="acc-topbar__name">{{ $authUser->name }}</span>
+                <span class="acc-avatar" aria-hidden="true">{{ \App\Helpers\FormatHelper::initialLetter($authUser->name) }}</span>
+                <a href="{{ route('account.notifications') }}" class="acc-topbar__bell" aria-label="اعلان‌ها">
+                    <i class="far fa-bell" aria-hidden="true"></i>
                     @if($unreadNotifications > 0)
                         <span class="acc-topbar__bell-dot">{{ \App\Helpers\FormatHelper::faNum(min($unreadNotifications, 9)) }}{{ $unreadNotifications > 9 ? '+' : '' }}</span>
                     @endif
                 </a>
-                <span class="acc-avatar">{{ \App\Helpers\FormatHelper::initialLetter($authUser->name) }}</span>
-                <span class="acc-topbar__name">{{ $authUser->name }}</span>
             </div>
         </header>
 

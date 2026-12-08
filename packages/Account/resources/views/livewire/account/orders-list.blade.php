@@ -23,10 +23,10 @@
     @if($showClaim)
         <form wire:submit.prevent="submitClaim" style="display:grid;grid-template-columns:1fr 1fr auto;gap:10px;padding:0 18px 16px;">
             <div class="acc-field">
-                <input type="text" class="acc-input" wire:model="claim_number" placeholder="شماره سفارش (مثلاً O-20261115-ABC123)" style="direction:ltr;">
+                <input type="text" class="acc-input acc-input--ltr" wire:model="claim_number" placeholder="شماره سفارش (مثلاً O-20261115-ABC123)" dir="ltr">
             </div>
             <div class="acc-field">
-                <input type="text" class="acc-input" wire:model="claim_tracking" placeholder="کد رهگیری سفارش" style="direction:ltr;">
+                <input type="text" class="acc-input acc-input--ltr" wire:model="claim_tracking" placeholder="کد رهگیری سفارش" dir="ltr">
             </div>
             <button type="submit" class="acc-btn acc-btn--primary">اتصال</button>
         </form>
@@ -36,13 +36,13 @@
 
 <div class="acc-card">
     {{-- فیلترها --}}
-    <div style="display:grid;grid-template-columns:1.2fr 1fr 1fr 1fr;gap:10px;padding:14px 18px;border-bottom:1px solid #EFF2EF;">
+    <div class="acc-filter-grid">
         <div>
-            <label style="display:block;font-size:10.5px;color:#454C59;margin-bottom:5px;">جستجو</label>
+            <label style="display:block;font-size:10.5px;color:#454C59;margin-bottom:5px;text-align:right;">جستجو</label>
             <input type="text" class="acc-input" wire:model.live.debounce.400ms="search" placeholder="شماره سفارش…">
         </div>
         <div>
-            <label style="display:block;font-size:10.5px;color:#454C59;margin-bottom:5px;">منبع</label>
+            <label style="display:block;font-size:10.5px;color:#454C59;margin-bottom:5px;text-align:right;">منبع</label>
             <select class="acc-input" wire:model.live="sourceFilter">
                 <option value="">همه</option>
                 @foreach($sources as $key => $label)
@@ -51,7 +51,7 @@
             </select>
         </div>
         <div>
-            <label style="display:block;font-size:10.5px;color:#454C59;margin-bottom:5px;">وضعیت سفارش</label>
+            <label style="display:block;font-size:10.5px;color:#454C59;margin-bottom:5px;text-align:right;">وضعیت سفارش</label>
             <select class="acc-input" wire:model="statusFilter">
                 <option value="">همه</option>
                 @foreach($statuses as $key => $label)
@@ -60,7 +60,7 @@
             </select>
         </div>
         <div>
-            <label style="display:block;font-size:10.5px;color:#454C59;margin-bottom:5px;">وضعیت پرداخت</label>
+            <label style="display:block;font-size:10.5px;color:#454C59;margin-bottom:5px;text-align:right;">وضعیت پرداخت</label>
             <select class="acc-input" wire:model="paymentFilter">
                 <option value="">همه</option>
                 @foreach($paymentStatuses as $key => $label)
@@ -69,8 +69,6 @@
             </select>
         </div>
     </div>
-
-        <div style="display:grid;place-items:center;padding:18px;color:#076E57;font-size:12px;"><i class="fas fa-spinner fa-spin" style="margin-inline-end:8px;"></i> در حال بارگذاری…</div>
 
     <div class="acc-table-wrap">
         @if($orders->isEmpty())
@@ -125,7 +123,7 @@
                 </tbody>
             </table>
 
-            <div class="kpa-app-acc-cards md:hidden">
+            <div class="kpa-app-acc-cards lg:hidden">
                 @foreach($orders as $order)
                     @php
                         $map = [

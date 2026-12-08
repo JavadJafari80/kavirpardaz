@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\RobotsController;
+use App\Http\Controllers\SitemapController;
 use Packages\Sales\Http\Controllers\CheckoutController;
 use App\Http\Controllers\Public\RahkaranController;
 use App\Http\Controllers\Public\SandboxGatewayController;
@@ -8,6 +10,10 @@ use App\Livewire\Auth\PhoneLogin;
 use App\Livewire\Auth\PhoneRegister;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
+
+// SEO: public, no auth — must stay outside private areas
+Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
+Route::get('/robots.txt', RobotsController::class)->name('robots');
 
 Auth::routes(['verify' => true, 'login' => false, 'register' => false]);
 

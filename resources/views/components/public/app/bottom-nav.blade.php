@@ -10,7 +10,7 @@
 
     $tabs = [
         [
-            'label' => 'فروشگاه',
+            'label' => 'صفحه اصلی',
             'icon' => 'fas fa-house',
             'url' => route('home'),
             'active' => request()->routeIs('home'),
@@ -22,13 +22,13 @@
             'active' => request()->routeIs('browse'),
         ],
         [
-            'label' => 'تخفیف‌ها',
-            'icon' => 'fas fa-percent',
+            'label' => 'فروشگاه',
+            'icon' => 'fas fa-store',
             'url' => route('shop.index'),
-            'active' => (request()->routeIs('shop.*') && ! request()->routeIs('shop.cart') && ! request()->routeIs('shop.checkout') && ! request()->routeIs('shop.payment*'))
-                || request()->routeIs('products.price')
-                || request()->routeIs('pricing')
-                || request()->routeIs('pricing.*'),
+            'active' => request()->routeIs('shop.*')
+                && ! request()->routeIs('shop.cart')
+                && ! request()->routeIs('shop.checkout')
+                && ! request()->routeIs('shop.payment*'),
         ],
         [
             'label' => 'سبد خرید',

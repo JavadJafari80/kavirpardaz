@@ -1,4 +1,38 @@
 /* Shared public page shell — Design System from homepage */
+
+/* Overflow hygiene (root causes, not page-level clip-only) */
+html {
+    overflow-x: clip;
+}
+
+body.kpa-root,
+body.acc-body,
+body.kpa-auth-page {
+    max-width: 100%;
+    overflow-x: clip;
+}
+
+img,
+video,
+canvas,
+iframe {
+    max-width: 100%;
+    height: auto;
+}
+
+/* Keep SVG sizing under component control (blobs/icons/logos). */
+svg {
+    max-width: 100%;
+}
+
+#main-content,
+.kpa-page,
+.kpa-page-wrap,
+.kpa-container {
+    max-width: 100%;
+    min-width: 0;
+}
+
 .kpa-page {
     background: #F7FBF9;
     color: #13141C;
@@ -55,18 +89,19 @@
 
 .kpa-page-hero h1 {
     margin: 0 0 0.75rem;
-    font-size: clamp(1.65rem, 3vw, 2.35rem);
+    font-size: clamp(1.55rem, 2.8vw, 2.2rem);
     font-weight: 900;
     color: #042530;
-    line-height: 1.35;
+    line-height: 1.4;
 }
 
 .kpa-page-hero p {
     margin: 0;
     font-size: 0.92rem;
     color: #454C59;
-    line-height: 1.9;
+    line-height: 1.85;
     font-weight: 500;
+    max-width: 40rem;
 }
 
 .kpa-page-hero__blob {

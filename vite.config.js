@@ -21,6 +21,7 @@ export default defineConfig({
                 'resources/css/public/affiliate.css',
                 'resources/css/public/app-shell.css',
                 'resources/css/public/calculator-mobile.css',
+                'resources/css/public/error-pages.css',
                 'resources/css/account-panel.css',
                 'resources/css/auth-panel.css',
                 'resources/js/powergrid.js',

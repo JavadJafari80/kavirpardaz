@@ -99,6 +99,11 @@ class StoreProduct extends Model
         return $this->hasMany(StoreProductReview::class, 'product_id');
     }
 
+    public function approvedReviews(): HasMany
+    {
+        return $this->reviews()->where('status', 'approved')->latest();
+    }
+
     public function relatedProducts(): BelongsToMany
     {
         return $this->belongsToMany(self::class, 'store_product_relations', 'product_id', 'related_product_id')
@@ -145,6 +150,26 @@ class StoreProduct extends Model
         return (string) $this->regular_price;
     }
 
+    /**
+     * وقتی قیمت عددی معتبر در ویترین وجود ندارد (مثل «تماس بگیرید» در سایت مرجع).
+     */
+    public function requiresPriceInquiry(?Carbon $at = null): bool
+    {
+        if ($this->saleIsActive($at)) {
+            return (float) $this->sale_price <= 0;
+        }
+
+        return (float) $this->regular_price <= 0;
+    }
+
+    public function priceInquiryUrl(): string
+    {
+        return route('contact', [
+            'service_type' => 'quote',
+            'subject' => 'استعلام قیمت: '.$this->name,
+        ]);
+    }
+
     public function discountPercent(?Carbon $at = null): ?int
     {
         if (! $this->saleIsActive($at)) {
@@ -162,6 +187,11 @@ class StoreProduct extends Model
     public function isPurchasable(): bool
     {
         if ($this->publish_status !== self::PUBLISH_PUBLISHED || ! $this->show_in_shop) {
+            return false;
+        }
+
+        // قیمت صفر / استعلام‌قیمت → قابل افزودن به سبد نیست
+        if ($this->requiresPriceInquiry()) {
             return false;
         }
 

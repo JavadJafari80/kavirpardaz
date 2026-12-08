@@ -14,20 +14,20 @@ class ContactController extends Controller
 {
     public function __invoke()
     {
-        $metaTitle = 'تماس با ما';
-        $metaDescription = 'تماس با شرکت کویر پرداز ارگ برای مشاوره، درخواست نمایشگاهی و استعلام قیمت';
+        $metaTitle = 'تماس با ما | کویر پرداز ارگ';
+        $metaDescription = 'تماس با شرکت کویر پرداز ارگ در بیرجند برای مشاوره، درخواست دمو و استعلام قیمت راهکاران ابری، سپیدار و دشت.';
 
         return view('public.contact', [
             'metaTitle' => $metaTitle,
             'metaDescription' => $metaDescription,
             'canonicalUrl' => route('contact'),
-            'contactEmail' => SettingsHelper::get('contact_email', 'info@kavirpardazarg.ir'),
-            'contactPhone' => SettingsHelper::get('contact_phone', '۰۲۱-۸۸۸۸۱۲۳۴'),
-            'contactPhone2' => SettingsHelper::get('contact_phone_2', ''),
+            'contactEmail' => SettingsHelper::get('contact_email', 'info@kavirpardaz.com'),
+            'contactPhone' => SettingsHelper::get('contact_phone', '056-33331999'),
+            'contactPhone2' => SettingsHelper::get('contact_phone_2', '09155612742'),
             'contactWhatsapp' => SettingsHelper::get('contact_whatsapp', ''),
             'contactBale' => SettingsHelper::get('contact_bale', ''),
-            'address' => SettingsHelper::get('address', 'تهران، خیابان شریعتی، پلاک ۱۲۳'),
-            'workingHours' => SettingsHelper::get('working_hours', ''),
+            'address' => SettingsHelper::get('address', 'خراسان جنوبی، بیرجند، نبش طالقانی ۴، ساختمان بانک پاسارگاد، طبقه ۴، واحد ۷'),
+            'workingHours' => SettingsHelper::get('working_hours', 'شنبه تا چهارشنبه از ساعت ۹ صبح تا ۹ شب و پنجشنبه‌ها از ساعت ۹ صبح تا ۱۴'),
             'socialInstagram' => SettingsHelper::get('social_instagram', ''),
             'socialTelegram' => SettingsHelper::get('social_telegram', ''),
             'socialLinkedin' => SettingsHelper::get('social_linkedin', ''),

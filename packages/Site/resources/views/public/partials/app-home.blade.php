@@ -14,8 +14,8 @@
     <a href="{{ route('consultation.booking') }}" class="kpa-app-home__hero">
         @include('public.partials.home-hero-picture', ['variant' => 'mobile'])
         <div>
-            <h2>مشاوره تخصصی رایگان<br>برای انتخاب نرم‌افزار</h2>
-            <p>سپیدار، دشت و تجهیزات فروشگاهی — با کارشناسان کویر پرداز ارگ</p>
+            <h2>نمایندگی رسمی<br>همکاران سیستم</h2>
+            <p>راهکاران ابری، سپیدار و دشت — استقرار آنلاین و حضوری</p>
         </div>
         <span class="kpa-app-home__hero-badge" aria-hidden="true"><i class="fas fa-gift"></i></span>
     </a>
@@ -86,6 +86,7 @@
                     $onSale = method_exists($product, 'saleIsActive') && $product->saleIsActive();
                     $price = method_exists($product, 'effectiveUnitPrice') ? $product->effectiveUnitPrice() : $product->regular_price;
                     $disc = $onSale && method_exists($product, 'discountPercent') ? $product->discountPercent() : null;
+                    $needsInquiry = method_exists($product, 'requiresPriceInquiry') && $product->requiresPriceInquiry();
                 @endphp
                 <a href="{{ route('shop.product', $product->slug) }}" class="kpa-app-pcard">
                     <div class="kpa-app-pcard__media">
@@ -102,12 +103,16 @@
                         <h4>{{ $product->name }}</h4>
                         <div class="kpa-app-pcard__price">
                             <div>
-                                @if($onSale)
-                                    <div class="old">{{ number_format((float) $product->regular_price) }}</div>
+                                @if($needsInquiry)
+                                    <div class="now">استعلام قیمت</div>
+                                @else
+                                    @if($onSale)
+                                        <div class="old">{{ number_format((float) $product->regular_price) }}</div>
+                                    @endif
+                                    <div class="now">{{ number_format((float) $price) }} <small>تومان</small></div>
                                 @endif
-                                <div class="now">{{ number_format((float) $price) }} <small>تومان</small></div>
                             </div>
-                            @if($disc)
+                            @if($disc && ! $needsInquiry)
                                 <span class="kpa-app-pcard__disc">%{{ $disc }}</span>
                             @endif
                         </div>

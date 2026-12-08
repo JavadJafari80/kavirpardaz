@@ -12,7 +12,7 @@ class StoreCatalogService
         $query = StoreProduct::query()
             ->shopVisible()
             ->with(['brand', 'primaryImage', 'categories'])
-            ->withAvg(['reviews as avg_rating' => fn ($q) => $q->where('status', 'approved')], 'rating');
+            ->withAvg('approvedReviews as avg_rating', 'rating');
 
         if (! empty($filters['q'])) {
             $q = '%'.trim($filters['q']).'%';

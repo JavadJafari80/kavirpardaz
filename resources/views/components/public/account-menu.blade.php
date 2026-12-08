@@ -62,11 +62,12 @@
         @if($user)
             @if($variant === 'nav')
                 <button type="button" class="kpa-am__artifact-btn" aria-expanded="false" aria-haspopup="true" data-am-toggle aria-label="حساب کاربری">
-                    <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <svg class="kpa-am__artifact-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <circle cx="12" cy="8" r="4"/>
                         <path d="M5 20c1.5 -3.5 4.5 -5 7 -5s5.5 1.5 7 5"/>
                     </svg>
-                    <span>{{ \Illuminate\Support\Str::limit($user->name, 14) }}</span>
+                    <span class="kpa-am__artifact-name">{{ $user->name }}</span>
+                    <i class="fas fa-chevron-down kpa-am__chevron" aria-hidden="true"></i>
                 </button>
             @else
                 <button type="button" class="kpa-am__trigger" aria-expanded="false" aria-haspopup="true" data-am-toggle>
@@ -135,11 +136,12 @@
         @else
             @if($variant === 'nav')
                 <button type="button" class="kpa-am__artifact-btn" aria-expanded="false" aria-haspopup="true" data-am-toggle aria-label="ورود / ثبت‌نام">
-                    <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <svg class="kpa-am__artifact-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <circle cx="12" cy="8" r="4"/>
                         <path d="M5 20c1.5 -3.5 4.5 -5 7 -5s5.5 1.5 7 5"/>
                     </svg>
-                    <span>ورود / ثبت‌نام</span>
+                    <span class="kpa-am__artifact-name">ورود / ثبت‌نام</span>
+                    <i class="fas fa-chevron-down kpa-am__chevron" aria-hidden="true"></i>
                 </button>
             @else
                 <button type="button" class="kpa-am__trigger" aria-expanded="false" aria-haspopup="true" data-am-toggle>
@@ -232,22 +234,76 @@
 
 <style>
     .kpa-am { position: relative; direction: rtl; font-family: inherit; }
+    /* تریگر هدر دسکتاپ — کادر RTL: آیکون کاربر | نام | chevron */
     .kpa-am__artifact-btn {
         display: inline-flex;
         align-items: center;
-        gap: 0.5rem;
-        padding: 0;
-        border: 0;
-        background: transparent;
+        gap: 0.45rem;
+        max-width: min(11.5rem, 32vw);
+        min-width: 0;
+        padding: 0.38rem 0.6rem;
+        border: 1px solid rgb(4 37 48 / 0.14);
+        border-radius: 0.55rem;
+        background: #fff;
+        box-shadow: 0 1px 2px rgb(4 37 48 / 0.04);
         cursor: pointer;
         font-family: inherit;
-        font-size: 0.875rem;
-        font-weight: 600;
+        font-size: 0.8125rem;
+        font-weight: 700;
+        line-height: 1.2;
         color: #042530;
-        white-space: nowrap;
-        transition: color 0.15s ease;
+        transition:
+            color 0.18s ease,
+            background-color 0.18s ease,
+            border-color 0.18s ease,
+            box-shadow 0.18s ease;
     }
-    .kpa-am__artifact-btn:hover { color: #076E57; }
+    .kpa-am__artifact-icon {
+        width: 1.05rem;
+        height: 1.05rem;
+        flex: 0 0 auto;
+        color: #076E57;
+    }
+    .kpa-am__artifact-name {
+        min-width: 0;
+        flex: 1 1 auto;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        text-align: right;
+    }
+    .kpa-am__artifact-btn .kpa-am__chevron {
+        flex: 0 0 auto;
+        font-size: 0.62rem;
+        color: #758078;
+        transition: transform 0.2s ease, color 0.18s ease;
+    }
+    .kpa-am__artifact-btn:hover {
+        color: #042530;
+        border-color: rgb(7 110 87 / 0.45);
+        background: #F7FBF9;
+        box-shadow: 0 2px 8px rgb(4 37 48 / 0.07);
+    }
+    .kpa-am__artifact-btn:hover .kpa-am__artifact-icon,
+    .kpa-am__artifact-btn:hover .kpa-am__chevron {
+        color: #076E57;
+    }
+    .kpa-am.is-open .kpa-am__artifact-btn {
+        border-color: #076E57;
+        background: #F7FBF9;
+        box-shadow: 0 2px 10px rgb(7 110 87 / 0.12);
+    }
+    .kpa-am.is-open .kpa-am__artifact-btn .kpa-am__chevron {
+        color: #076E57;
+    }
+    @media (max-width: 1100px) {
+        .kpa-am__artifact-btn {
+            max-width: min(9.5rem, 28vw);
+            padding: 0.32rem 0.5rem;
+            font-size: 0.75rem;
+            gap: 0.35rem;
+        }
+    }
     .kpa-am__trigger, .kpa-am__mtrigger {
         display: inline-flex; align-items: center; gap: 8px;
         border: 1px solid var(--kpa-border, #E6EBE7); background: #fff;
@@ -272,8 +328,8 @@
         position: fixed;
         top: 0;
         left: 0;
-        width: 290px;
-        max-width: calc(100vw - 20px);
+        width: min(290px, calc(100% - 20px));
+        max-width: min(290px, calc(100dvw - 20px));
         background: #fff;
         border: 1px solid var(--kpa-border, #E6EBE7);
         border-radius: 14px;

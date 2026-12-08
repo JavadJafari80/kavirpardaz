@@ -105,15 +105,15 @@ class RahkaranAdminIntegrationTest extends TestCase
 
     public function test_inquiry_lead_is_linked_to_product_and_visible_in_crm_context(): void
     {
-        $product = Product::where('slug', 'rahkaran-on-premise')->firstOrFail();
+        $product = Product::where('slug', 'rahkaran-cloud')->firstOrFail();
 
-        $this->from(route('products.rahkaran.on-premise'))
+        $this->from(route('products.rahkaran.cloud'))
             ->post(route('products.rahkaran.inquire'), [
-                'variant' => 'on-premise',
+                'variant' => 'cloud',
                 'name' => 'مدیر IT',
                 'phone' => '09123334455',
                 'company' => 'هلدینگ نمونه',
-                'message' => 'نیاز به استقرار On-Premise',
+                'message' => 'نیاز به استقرار راهکاران ابری',
                 'website' => '',
             ])
             ->assertRedirect();
@@ -123,6 +123,16 @@ class RahkaranAdminIntegrationTest extends TestCase
         $this->assertSame($product->id, $lead->product_id);
         $this->assertSame(Lead::SOURCE_CONSULTATION, $lead->source);
         $this->assertStringContainsString('راهکاران', (string) $lead->interested_service);
+    }
+
+    public function test_on_premise_product_exists_as_draft_for_admin_only(): void
+    {
+        $product = Product::where('slug', 'rahkaran-on-premise')->firstOrFail();
+
+        $this->assertFalse((bool) $product->is_active);
+        $this->assertSame(Product::PUBLISH_DRAFT, $product->publish_status);
+        $this->assertFalse((bool) $product->show_in_menu);
+        $this->get(route('products.rahkaran.on-premise'))->assertNotFound();
     }
 
     public function test_sepidar_style_products_still_use_calculator_types(): void

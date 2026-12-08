@@ -53,7 +53,13 @@
                     <tr>
                         <th>قیمت</th>
                         @foreach ($products as $p)
-                            <td style="font-weight:800;color:var(--kpa-green)">{{ number_format((float) $p->effectiveUnitPrice()) }} تومان</td>
+                            <td style="font-weight:800;color:var(--kpa-green)">
+                                @if ($p->requiresPriceInquiry())
+                                    استعلام قیمت
+                                @else
+                                    {{ number_format((float) $p->effectiveUnitPrice()) }} تومان
+                                @endif
+                            </td>
                         @endforeach
                     </tr>
                     @php

@@ -18,7 +18,7 @@
 
     {{-- اطلاعات پروفایل --}}
     <form wire:submit.prevent="saveProfile" class="acc-card" style="padding:18px 20px;">
-        <div style="font-size:13px;font-weight:800;margin-bottom:14px;display:flex;align-items:center;gap:8px;"><i class="far fa-id-badge" style="color:#076E57;"></i> اطلاعات شخصی و کسب‌وکار</div>
+        <div class="acc-section-title" style="margin-bottom:14px;"><i class="far fa-id-badge"></i> اطلاعات شخصی و کسب‌وکار</div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:13px;">
             <div class="acc-field">
                 <label>نام <span class="req">*</span></label>
@@ -31,7 +31,7 @@
             </div>
             <div class="acc-field">
                 <label>ایمیل</label>
-                <input type="email" class="acc-input" wire:model="email" style="direction:ltr;">
+                <input type="email" class="acc-input acc-input--ltr" wire:model="email" dir="ltr">
                 @error('email') <p class="acc-error-text">{{ $message }}</p> @enderror
             </div>
             <div class="acc-field">
@@ -44,7 +44,7 @@
             </div>
             <div class="acc-field">
                 <label>شناسه ملی / کد اقتصادی</label>
-                <input type="text" class="acc-input" wire:model="national_id" style="direction:ltr;">
+                <input type="text" class="acc-input acc-input--ltr" wire:model="national_id" dir="ltr">
             </div>
             <div class="acc-field" style="grid-column:1/-1;">
                 <label>آدرس</label>
@@ -60,7 +60,7 @@
     <div style="display:flex;flex-direction:column;gap:14px;">
         {{-- تغییر موبایل با OTP --}}
         <div class="acc-card" style="padding:18px 20px;">
-            <div style="font-size:13px;font-weight:800;margin-bottom:14px;display:flex;align-items:center;gap:8px;">
+            <div class="acc-section-title" style="margin-bottom:14px;">
                 <i class="fas fa-mobile-screen-button" style="color:#93B029;"></i> تغییر شماره موبایل
             </div>
             <div style="font-size:11px;color:#454C59;line-height:1.9;margin-bottom:10px;background:#FDFBF4;border:1px solid #F0E6CC;border-radius:9px;padding:8px 12px;">
@@ -68,18 +68,18 @@
             </div>
             <div class="acc-field" style="margin-bottom:11px;">
                 <label>شماره موبایل جدید</label>
-                <input type="tel" class="acc-input" wire:model="phone" style="direction:ltr;">
+                <input type="tel" class="acc-input acc-input--ltr" wire:model="phone" dir="ltr">
                 @error('phone') <p class="acc-error-text">{{ $message }}</p> @enderror
             </div>
             <div class="acc-field" style="margin-bottom:11px;">
                 <label>رمز عبور حساب</label>
-                <input type="password" class="acc-input" wire:model="phone_change_password" style="direction:ltr;" autocomplete="current-password">
+                <input type="password" class="acc-input acc-input--ltr" wire:model="phone_change_password" dir="ltr" autocomplete="current-password">
                 @error('phone_change_password') <p class="acc-error-text">{{ $message }}</p> @enderror
             </div>
             @if ($otpSent)
                 <div class="acc-field" style="margin-bottom:11px;">
                     <label>کد تأیید پیامک‌شده</label>
-                    <input type="text" class="acc-input" wire:model="phone_otp" style="direction:ltr;" maxlength="6" inputmode="numeric">
+                    <input type="text" class="acc-input acc-input--ltr" wire:model="phone_otp" dir="ltr" maxlength="6" inputmode="numeric">
                     @error('phone_otp') <p class="acc-error-text">{{ $message }}</p> @enderror
                 </div>
                 <button type="button" class="acc-btn acc-btn--primary" wire:click="confirmPhoneOtp" wire:loading.attr="disabled">تأیید و ذخیره شماره</button>
@@ -90,27 +90,27 @@
 
         {{-- تغییر رمز عبور --}}
         <form wire:submit.prevent="changePassword" class="acc-card" style="padding:18px 20px;">
-            <div style="font-size:13px;font-weight:800;margin-bottom:14px;display:flex;align-items:center;gap:8px;"><i class="fas fa-key" style="color:#076E57;"></i> تغییر رمز عبور</div>
+            <div class="acc-section-title" style="margin-bottom:14px;"><i class="fas fa-key"></i> تغییر رمز عبور</div>
             <div class="acc-field" style="margin-bottom:11px;">
                 <label>رمز عبور فعلی</label>
-                <input type="password" class="acc-input" wire:model="current_password" style="direction:ltr;" autocomplete="current-password">
+                <input type="password" class="acc-input acc-input--ltr" wire:model="current_password" dir="ltr" autocomplete="current-password">
                 @error('current_password') <p class="acc-error-text">{{ $message }}</p> @enderror
             </div>
             <div class="acc-field" style="margin-bottom:11px;">
                 <label>رمز عبور جدید (حداقل ۸ کاراکتر)</label>
-                <input type="password" class="acc-input" wire:model="new_password" style="direction:ltr;" autocomplete="new-password">
+                <input type="password" class="acc-input acc-input--ltr" wire:model="new_password" dir="ltr" autocomplete="new-password">
                 @error('new_password') <p class="acc-error-text">{{ $message }}</p> @enderror
             </div>
             <div class="acc-field" style="margin-bottom:11px;">
                 <label>تکرار رمز عبور جدید</label>
-                <input type="password" class="acc-input" wire:model="new_password_confirmation" style="direction:ltr;" autocomplete="new-password">
+                <input type="password" class="acc-input acc-input--ltr" wire:model="new_password_confirmation" dir="ltr" autocomplete="new-password">
             </div>
             <button type="submit" class="acc-btn acc-btn--primary">تغییر رمز عبور</button>
         </form>
 
         {{-- اطلاعات حساب --}}
         <div class="acc-card" style="padding:18px 20px;">
-            <div style="font-size:13px;font-weight:800;margin-bottom:12px;display:flex;align-items:center;gap:8px;"><i class="fas fa-shield-halved" style="color:#076E57;"></i> اطلاعات حساب</div>
+            <div class="acc-section-title" style="margin-bottom:12px;"><i class="fas fa-shield-halved"></i> اطلاعات حساب</div>
             <div style="font-size:12px;line-height:2.3;color:#13141C;">
                 <div style="display:flex;justify-content:space-between;"><span style="color:#454C59;">شماره موبایل فعلی:</span> <b style="direction:ltr;">{{ FormatHelper::faNum(auth()->user()->phone ?? '—') }}</b></div>
                 <div style="display:flex;justify-content:space-between;"><span style="color:#454C59;">تاریخ عضویت:</span> <b>{{ $memberSince }}</b></div>

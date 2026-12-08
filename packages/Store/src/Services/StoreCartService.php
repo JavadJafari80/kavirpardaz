@@ -88,6 +88,21 @@ class StoreCartService
             throw ValidationException::withMessages(['product' => 'این محصول قابل خرید نیست.']);
         }
 
+        $variation = $variationId
+            ? $product->variations()->whereKey($variationId)->first()
+            : null;
+
+        if ($variationId && ! $variation) {
+            throw ValidationException::withMessages(['product' => 'گزینه انتخاب‌شده معتبر نیست.']);
+        }
+
+        $unit = $this->pricing->unitPriceFor($product, $variation);
+        if ((float) $unit <= 0) {
+            throw ValidationException::withMessages([
+                'product' => 'این محصول قیمت مشخصی ندارد و قابل افزودن به سبد نیست؛ از استعلام قیمت استفاده کنید.',
+            ]);
+        }
+
         $this->inventory->assertSellable($product, $qty, $variationId);
 
         $item = $cart->items()
@@ -98,8 +113,6 @@ class StoreCartService
                     : $q->whereNull('variation_id');
             })
             ->first();
-
-        $unit = $this->pricing->unitPriceFor($product, $variationId ? $product->variations()->find($variationId) : null);
 
         if ($item) {
             $newQty = $item->quantity + $qty;

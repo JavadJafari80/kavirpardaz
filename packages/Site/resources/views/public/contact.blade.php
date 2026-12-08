@@ -20,26 +20,18 @@
 
 @section('content')
 <div class="kpa-page kpa-contact">
-    {{-- Desktop hero --}}
-    <div class="hidden md:block">
-        <x-public.ui.page-hero
-            eyebrow="ارتباط با ما"
-            title="تماس با کویر پرداز ارگ"
-            lead="برای مشاوره، درخواست دموی رایگان و استعلام قیمت، با تیم ما در ارتباط باشید"
-        />
-    </div>
-
-    {{-- Mobile hero --}}
-    <header class="kpa-ct-hero md:hidden">
-        <span class="kpa-ct-hero__eyebrow">ارتباط با ما</span>
-        <h1>تماس با کویر پرداز ارگ</h1>
-        <p>برای مشاوره، دمو و استعلام قیمت، از راه‌های زیر با ما در ارتباط باشید.</p>
-        @if ($phoneRaw !== '')
-            <a href="tel:{{ $phoneRaw }}" class="kpa-ct-hero__cta">
-                <i class="fas fa-phone" aria-hidden="true"></i>
-                تماس تلفنی
-            </a>
-        @endif
+    <header class="kpa-ct-hero">
+        <div class="kpa-ct-hero__inner">
+            <span class="kpa-ct-hero__eyebrow">ارتباط با ما</span>
+            <h1>تماس با کویر پرداز ارگ</h1>
+            <p>آماده پاسخگویی هستیم؛ برای مشاوره، دمو حضوری یا آنلاین و استعلام قیمت با ما در ارتباط باشید.</p>
+            @if ($phoneRaw !== '')
+                <a href="tel:{{ $phoneRaw }}" class="kpa-ct-hero__cta">
+                    <i class="fas fa-phone" aria-hidden="true"></i>
+                    تماس تلفنی
+                </a>
+            @endif
+        </div>
     </header>
 
     <div class="kpa-page-wrap pb-16 kpa-ct-wrap">
@@ -190,7 +182,7 @@
                         </div>
                         <div class="kpa-ui-field kpa-ct-fields__full">
                             <label for="contact-subject">موضوع پیام *</label>
-                            <input id="contact-subject" type="text" name="subject" value="{{ old('subject') }}" placeholder="موضوع پیام را بنویسید" required>
+                            <input id="contact-subject" type="text" name="subject" value="{{ old('subject', request('subject')) }}" placeholder="موضوع پیام را بنویسید" required>
                             @error('subject') <span class="error">{{ $message }}</span> @enderror
                         </div>
                         <div class="kpa-ui-field kpa-ct-fields__full">
@@ -203,7 +195,7 @@
                                     'support' => 'پشتیبانی فنی',
                                 ] as $val => $label)
                                     <label class="kpa-ct-service">
-                                        <input type="radio" name="service_type" value="{{ $val }}" {{ old('service_type') === $val ? 'checked' : '' }}>
+                                        <input type="radio" name="service_type" value="{{ $val }}" {{ old('service_type', request('service_type')) === $val ? 'checked' : '' }}>
                                         <span>{{ $label }}</span>
                                     </label>
                                 @endforeach

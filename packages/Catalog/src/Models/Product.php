@@ -94,7 +94,7 @@ class Product extends Model
 
     public const LANDING_ROUTES = [
         'rahkaran-cloud' => 'products.rahkaran.cloud',
-        'rahkaran-on-premise' => 'products.rahkaran.on-premise',
+        // rahkaran-on-premise عمداً حذف شده؛ نمایندگی On-Premise نداریم و در سایت عمومی نباید لینک شود.
     ];
 
     protected $fillable = [

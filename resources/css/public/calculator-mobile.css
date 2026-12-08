@@ -1,42 +1,93 @@
 /* =========================================================
-   Mobile Software Pricing Calculators — ≤767px
-   Adapts Snapp-like app chrome to Sepidar / Dasht / Cloud
+   Software Pricing Calculators
+   Shared hero + mobile (≤767px) chrome
    Brand: #042530 #076E57 #93B029
    ========================================================= */
+
+.kpa-calc-mhead {
+    padding: 12px 16px 14px;
+    background: linear-gradient(180deg, #fff 0%, #F7FBF9 100%);
+    border-bottom: 1px solid #E8EBE9;
+}
+
+.kpa-calc-mhead__inner {
+    max-width: 42rem;
+}
+
+.kpa-calc-mhead__eyebrow {
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: #8A9590;
+    margin-bottom: 4px;
+}
+
+.kpa-calc-mhead__title {
+    margin: 0 0 6px;
+    font-size: 1.15rem;
+    font-weight: 900;
+    color: #042530;
+    line-height: 1.4;
+}
+
+.kpa-calc-mhead__lead {
+    margin: 0;
+    font-size: 0.78rem;
+    line-height: 1.65;
+    color: #454C59;
+}
+
+.kpa-calc-mhead__actions {
+    display: none;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+    margin-top: 1rem;
+}
+
+@media (min-width: 768px) {
+    .kpa-calc-mhead {
+        padding: 2.5rem 1.5rem 2.75rem;
+        border-bottom: 1px solid rgb(18 61 50 / 0.08);
+    }
+
+    .kpa-calc-mhead__inner {
+        margin-inline: auto;
+        width: min(80rem, 100%);
+        padding-inline: 0.5rem;
+    }
+
+    .kpa-calc-mhead__eyebrow {
+        display: inline-flex;
+        align-items: center;
+        font-size: 0.72rem;
+        font-weight: 800;
+        color: #076E57;
+        background: rgba(29, 89, 72, 0.1);
+        border-radius: 999px;
+        padding: 0.35rem 0.85rem;
+        margin-bottom: 0.85rem;
+    }
+
+    .kpa-calc-mhead__title {
+        font-size: clamp(1.55rem, 2.8vw, 2.2rem);
+        margin-bottom: 0.75rem;
+    }
+
+    .kpa-calc-mhead__lead {
+        font-size: 0.92rem;
+        line-height: 1.85;
+        max-width: 40rem;
+    }
+
+    .kpa-calc-mhead__actions {
+        display: flex;
+    }
+}
 
 @media (max-width: 767.98px) {
     :root {
         --kpa-calc-sticky-h: 5.75rem;
         --kpa-app-tab-h: 3.6rem;
         --kpa-app-safe-bottom: env(safe-area-inset-bottom, 0px);
-    }
-
-    .kpa-calc-mhead {
-        padding: 12px 16px 8px;
-        background: #fff;
-        border-bottom: 1px solid #E8EBE9;
-    }
-
-    .kpa-calc-mhead__eyebrow {
-        font-size: 0.68rem;
-        font-weight: 700;
-        color: #8A9590;
-        margin-bottom: 4px;
-    }
-
-    .kpa-calc-mhead__title {
-        margin: 0 0 6px;
-        font-size: 1.15rem;
-        font-weight: 900;
-        color: #042530;
-        line-height: 1.4;
-    }
-
-    .kpa-calc-mhead__lead {
-        margin: 0;
-        font-size: 0.78rem;
-        line-height: 1.65;
-        color: #454C59;
     }
 
     .kpa-page-pricing .kpa-page-wrap {
@@ -358,7 +409,8 @@
     .kpa-cl-plans::-webkit-scrollbar { display: none; }
 
     .kpa-cl-plan {
-        flex: 0 0 min(82vw, 300px);
+        flex: 0 0 min(82%, 300px);
+        max-width: 100%;
         scroll-snap-align: start;
         padding: 14px !important;
     }

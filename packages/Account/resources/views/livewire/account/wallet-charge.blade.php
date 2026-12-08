@@ -16,7 +16,7 @@
 
         <div class="acc-field" style="margin-bottom:14px;">
             <label>مبلغ (تومان) <span class="req">*</span></label>
-            <input type="number" class="acc-input" wire:model="amount" min="10000" step="1000" placeholder="مثلاً 100000" style="direction:ltr;">
+            <input type="number" class="acc-input acc-input--ltr" wire:model="amount" min="10000" step="1000" placeholder="مثلاً 100000" dir="ltr">
             @error('amount') <p class="acc-error-text">{{ $message }}</p> @enderror
         </div>
 

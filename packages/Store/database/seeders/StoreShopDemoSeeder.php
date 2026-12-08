@@ -16,13 +16,17 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 /**
- * داده نمایشی فروشگاه سخت‌افزار مستقل (store_*).
- * اجرا: php artisan db:seed --class=StoreShopDemoSeeder
+ * داده نمایشی قدیمی فروشگاه (لپ‌تاپ/مانیتور ساختگی).
+ * کاتالوگ رسمی: HardwareCatalogSeeder — این seeder را در Production اجرا نکنید.
+ *
+ * php artisan db:seed --class="Packages\\Store\\Database\\Seeders\\StoreShopDemoSeeder"
  */
 class StoreShopDemoSeeder extends Seeder
 {
     public function run(): void
     {
+        $this->command?->warn('StoreShopDemoSeeder داده نمایشی می‌سازد؛ برای کاتالوگ رسمی از HardwareCatalogSeeder استفاده کنید.');
+
         DB::transaction(function () {
             StoreWarehouse::defaultWarehouse();
 

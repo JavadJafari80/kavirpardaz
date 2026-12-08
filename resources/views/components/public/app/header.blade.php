@@ -31,20 +31,52 @@
         }
     }
 
-    $pageTitle = $title
-        ?? ($isPdp ? 'جزئیات محصول' : null)
-        ?? ($isCalc ? 'محاسبه قیمت' : null)
-        ?? ($isCart ? 'سبد خرید' : null)
-        ?? ($isAbout ? 'درباره ما' : null)
-        ?? ($isContact ? 'تماس با ما' : null)
-        ?? ($isAuth ? 'ورود / ثبت‌نام' : null)
-        ?? ($isAccount ? 'پروفایل' : null);
+    $accountTitles = [
+        'account.dashboard' => 'پنل کاربری',
+        'account.orders' => 'سفارش‌های من',
+        'account.orders.show' => 'جزئیات سفارش',
+        'account.store-orders' => 'سفارش‌های سخت‌افزار',
+        'account.wishlist' => 'علاقه‌مندی‌ها',
+        'account.consultations' => 'جلسات مشاوره',
+        'account.consultations.show' => 'جزئیات مشاوره',
+        'account.payments' => 'پرداخت‌ها',
+        'account.wallet' => 'کیف پول',
+        'account.wallet.charge' => 'شارژ کیف پول',
+        'account.invoices' => 'پیش‌فاکتورها',
+        'account.invoices.show' => 'جزئیات پیش‌فاکتور',
+        'account.notifications' => 'اعلان‌ها',
+        'account.profile' => 'اطلاعات حساب',
+        'account.support' => 'پشتیبانی',
+    ];
+
+    $accountTitle = null;
+    foreach ($accountTitles as $routeName => $label) {
+        if (request()->routeIs($routeName)) {
+            $accountTitle = $label;
+            break;
+        }
+    }
+
+    $pageTitle = ($title !== null && trim((string) $title) !== '' && trim((string) $title) !== 'پنل کاربری')
+        ? $title
+        : ($accountTitle
+            ?? ($isPdp ? 'جزئیات محصول' : null)
+            ?? ($isCalc ? 'محاسبه قیمت' : null)
+            ?? ($isCart ? 'سبد خرید' : null)
+            ?? ($isAbout ? 'درباره ما' : null)
+            ?? ($isContact ? 'تماس با ما' : null)
+            ?? ($isAuth ? 'ورود / ثبت‌نام' : null)
+            ?? ($isAccount ? 'پنل کاربری' : null));
+
+    $backUrl = url()->previous() !== url()->current()
+        ? url()->previous()
+        : ($isAccount ? route('account.dashboard') : route('home'));
 @endphp
 
 <div class="kpa-app-header kpa-app-header--{{ $variant }}" @if($variant === 'search') x-data="{ searchOpen: false }" @endif>
     @if ($variant === 'profile')
         <div class="kpa-app-header__profile-bar">
-            <h1 class="kpa-app-header__profile-title">{{ $pageTitle ?? 'پروفایل' }}</h1>
+            <p class="kpa-app-header__profile-title">{{ $pageTitle ?? 'پروفایل' }}</p>
             <a href="{{ route('consultation.booking') }}" class="kpa-app-header__support">
                 <i class="fas fa-headset" aria-hidden="true"></i>
                 <span>پشتیبانی</span>
@@ -52,12 +84,12 @@
         </div>
     @elseif ($variant === 'pdp' || $variant === 'title')
         <div class="kpa-app-header__title-bar">
-            <a href="{{ url()->previous() !== url()->current() ? url()->previous() : route('shop.index') }}"
+            <a href="{{ $isAccount ? $backUrl : (url()->previous() !== url()->current() ? url()->previous() : route('shop.index')) }}"
                class="kpa-app-header__back"
                aria-label="بازگشت">
                 <i class="fas fa-arrow-right" aria-hidden="true"></i>
             </a>
-            <h1 class="kpa-app-header__title">{{ $pageTitle ?? $siteTitle }}</h1>
+            <p class="kpa-app-header__title">{{ $pageTitle ?? $siteTitle }}</p>
             @if ($variant === 'pdp')
                 <div class="kpa-app-header__pdp-actions">
                     <button type="button"

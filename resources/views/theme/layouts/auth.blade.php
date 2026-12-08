@@ -15,7 +15,7 @@
     <style>[x-cloak] { display: none !important; }</style>
 </head>
 <body class="kpa-auth-page kpa-app kpa-app--auth" dir="rtl">
-    <div class="md:hidden">
+    <div class="lg:hidden">
         <x-public.app.header :title="$title ?? 'ورود / ثبت‌نام'" />
     </div>
 
@@ -37,7 +37,7 @@
         {{ $slot }}
     </main>
 
-    <footer class="kpa-auth-page__foot hidden md:block">
+    <footer class="kpa-auth-page__foot hidden lg:block">
         © {{ now()->year }} کویر پرداز ارگ
     </footer>
 

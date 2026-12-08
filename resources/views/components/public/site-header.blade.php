@@ -3,15 +3,15 @@
 
     $logoUrl = SettingsHelper::getLogoUrl('main', 'img/logo/logo11.png');
     $siteTitle = SettingsHelper::get('site_title', 'کویر پرداز ارگ');
-    $phone = SettingsHelper::get('phone', '021-12345678');
-    $phoneDisplay = SettingsHelper::get('phone_display', '۰۲۱-۱۲۳۴۵۶۷۸');
+    $phone = SettingsHelper::get('phone', '۰۹۱۵۵۶۱۲۷۴۲');
+    $phoneDisplay = SettingsHelper::get('phone_display', '۰۹۱۵۵۶۱۲۷۴۲');
     $workingHours = SettingsHelper::get('working_hours', 'شنبه تا چهارشنبه ۸ الی ۱۷');
     $navActive = fn (string $pattern) => request()->routeIs($pattern);
 @endphp
 
 <header id="kpaHeader" class="sticky top-0 z-40 shadow-soft" data-home="0">
-    {{-- Desktop / tablet S-Curve header (768px+) --}}
-    <div class="hidden md:block relative bg-[#042530] kpa-sh-desktop">
+    {{-- Desktop S-Curve header (1024px+) — tablet keeps app chrome to avoid clipped nav --}}
+    <div class="hidden lg:block relative bg-[#042530] kpa-sh-desktop">
         <div class="kpa-sh-desktop-inner">
             <div class="absolute inset-0 pointer-events-none overflow-hidden" aria-hidden="true">
                 <svg class="w-full h-full kpa-sh-curve" viewBox="0 0 1440 164" preserveAspectRatio="none" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -21,7 +21,7 @@
 
             <div class="relative z-10 max-w-[1400px] mx-auto px-6 xl:px-10">
                 <div class="kpa-sh-utility kpa-sh-utility--desktop h-[42px] flex items-center justify-between text-xs pl-[310px] xl:pl-[340px]">
-                    <div class="flex items-center gap-4 text-brand-dark">
+                    <div class="flex items-center gap-2.5 text-brand-dark">
                         <a href="tel:{{ preg_replace('/\D+/', '', $phone) }}" class="inline-flex items-center gap-1.5 font-medium hover:text-brand-gold transition-colors" dir="ltr">
                             <span class="tracking-wide">{{ $phoneDisplay }}</span>
                             <svg class="w-3.5 h-3.5 text-brand-gold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5l-2.5 1.5a11 11 0 0 0 5 5l1.5 -2.5l5 2v4a2 2 0 0 1 -2 2a16 16 0 0 1 -15 -15a2 2 0 0 1 2 -2"/></svg>
@@ -30,8 +30,6 @@
                         <a href="{{ route('consultation.booking') }}" class="hover:text-brand-gold transition-colors">پشتیبانی</a>
                         <span class="h-3.5 w-px bg-brand-dark/20"></span>
                         <a href="{{ route('affiliate') }}" class="hover:text-brand-gold transition-colors {{ $navActive('affiliate*') ? 'text-brand-gold font-semibold' : '' }}">همکاری در فروش</a>
-                        <span class="h-3.5 w-px bg-brand-dark/20"></span>
-                        <a href="{{ route('contact') }}" class="hover:text-brand-gold transition-colors">تماس با ما</a>
                     </div>
                     <div class="flex items-center gap-2 text-white/90">
                         <svg class="w-4 h-4 text-brand-goldLight" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
@@ -40,7 +38,7 @@
                 </div>
 
                 <div class="kpa-sh-middle h-[80px] flex items-center justify-between gap-6">
-                    <a href="{{ route('home') }}" class="kpa-sh-brand flex items-center gap-3.5 shrink-0 -mt-5 pr-1 group" aria-label="{{ $siteTitle }}">
+                    <a href="{{ route('home') }}" class="kpa-sh-brand flex items-center gap-3.5 shrink-0 -mt-5 pr-0 group" aria-label="{{ $siteTitle }}">
                         <img src="{{ $logoUrl }}" alt="{{ $siteTitle }}" class="w-12 h-12 object-contain shrink-0 transition-transform duration-300 group-hover:scale-105" width="48" height="48">
                         <span class="text-2xl xl:text-[26px] font-extrabold text-[#042530] tracking-tight">{{ $siteTitle }}</span>
                     </a>
@@ -100,10 +98,15 @@
                     <a href="{{ route('articles.index') }}" class="hover:text-brand-goldLight transition-colors py-2 {{ $navActive('articles.*') ? 'text-brand-goldLight' : '' }}">مقالات و اخبار</a>
                     <a href="{{ route('about') }}" class="hover:text-brand-goldLight transition-colors py-2 {{ $navActive('about') ? 'text-brand-goldLight' : '' }}">درباره ما</a>
                     <a href="{{ route('contact') }}" class="hover:text-brand-goldLight transition-colors py-2 {{ $navActive('contact') ? 'text-brand-goldLight' : '' }}">تماس با ما</a>
-                    <a href="{{ route('affiliate') }}"
-                       class="kpa-sh-affiliate-btn {{ $navActive('affiliate*') || $navActive('marketer.*') ? 'is-active' : '' }}">
-                        همکاری در فروش
-                    </a>
+                    <span class="kpa-sh-affiliate-hang" id="kpaAffiliateHang" data-affiliate-hang>
+                        <span class="kpa-sh-affiliate-hang__swing">
+                            <span class="kpa-sh-affiliate-hang__string" aria-hidden="true"></span>
+                            <a href="{{ route('affiliate') }}"
+                               class="kpa-sh-affiliate-btn {{ $navActive('affiliate*') || $navActive('marketer.*') ? 'is-active' : '' }}">
+                                همکاری در فروش
+                            </a>
+                        </span>
+                    </span>
                 </nav>
             </div>
         </div>
@@ -114,8 +117,8 @@
         <button type="button" class="kpa-nav-flyouts__scrim" id="kpaNavFlyoutScrim" tabindex="-1" aria-label="بستن منو" hidden></button>
     </div>
 
-    {{-- Phone app header (≤767px) — no hamburger; secondary links via browse/home --}}
-    <div class="md:hidden">
+    {{-- Phone/tablet app header (≤1023px) — no hamburger; secondary links via browse/home --}}
+    <div class="lg:hidden">
         <x-public.app.header />
     </div>
 </header>

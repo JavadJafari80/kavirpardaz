@@ -28,13 +28,20 @@ class RahkaranPagesTest extends TestCase
             ->assertDontSee('ماشین‌حساب قیمت');
     }
 
-    public function test_rahkaran_on_premise_page_renders(): void
+    public function test_rahkaran_on_premise_page_is_not_public(): void
     {
-        $this->get(route('products.rahkaran.on-premise'))
+        $this->get(route('products.rahkaran.on-premise'))->assertNotFound();
+
+        $this->get(route('home'))
             ->assertOk()
-            ->assertSee('راهکاران On-Premise')
-            ->assertSee('زیرساخت')
-            ->assertSee('ثبت درخواست مشاوره');
+            ->assertDontSee('راهکاران On-Premise')
+            ->assertDontSee(route('products.rahkaran.on-premise'), false);
+
+        // درخواست جدا تا previous URL صفحهٔ تست on-premise نشود
+        $this->get(route('products.rahkaran.cloud'))
+            ->assertOk()
+            ->assertDontSee('راهکاران On-Premise')
+            ->assertDontSee('مدل دیگر خانواده راهکاران');
     }
 
     public function test_inquiry_form_creates_lead(): void

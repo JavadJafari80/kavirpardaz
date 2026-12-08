@@ -21,7 +21,7 @@ class DemoDataSeeder extends Seeder
             \Packages\Pricing\Database\Seeders\PricingPlanDemoSeeder::class,
         ]);
         $this->seedModule('Store', [
-            \Packages\Store\Database\Seeders\StoreShopDemoSeeder::class,
+            \Packages\Store\Database\Seeders\HardwareCatalogSeeder::class,
         ]);
         $this->seedModule('Articles', [
             \Packages\Articles\Database\Seeders\ArticlesDemoSeeder::class,

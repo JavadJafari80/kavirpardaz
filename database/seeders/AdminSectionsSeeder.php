@@ -167,6 +167,7 @@ class AdminSectionsSeeder extends Seeder
                 'group' => 'سیستم',
                 'subsections' => [
                     ['name' => 'منوها', 'link' => '/admin/menus', 'icon' => 'fas fa-list-ul'],
+                    ['name' => 'نقشه سایت', 'link' => '/admin/sitemap', 'icon' => 'fas fa-sitemap'],
                     ['name' => 'صفحه درباره ما', 'link' => '/admin/about-page', 'icon' => 'fas fa-building'],
                     ['name' => 'برندینگ', 'link' => '/admin/settings?tab=branding', 'icon' => 'fas fa-copyright'],
                     ['name' => 'اطلاعات تماس', 'link' => '/admin/settings?tab=contact', 'icon' => 'fas fa-address-book'],

@@ -12,17 +12,17 @@ class RahkaranProductsSeeder extends Seeder
 {
     public function run(): void
     {
-        $category = ProductCategory::query()->firstOrCreate(
+        $category = ProductCategory::query()->updateOrCreate(
             ['slug' => 'rahkaran'],
             [
                 'name' => 'راهکاران',
                 'menu_title' => 'راهکاران',
-                'description' => 'خانواده ERP سازمانی راهکاران همکاران سیستم — مدل ابری و On-Premise',
+                'description' => 'خانواده ERP سازمانی راهکاران همکاران سیستم — مدل ابری',
                 'icon' => 'fas fa-building-columns',
                 'is_active' => true,
                 'sort_order' => 25,
                 'meta_title' => 'راهکاران',
-                'meta_description' => 'معرفی راهکاران ابری و On-Premise',
+                'meta_description' => 'معرفی راهکاران ابری',
             ]
         );
 
@@ -51,7 +51,8 @@ class RahkaranProductsSeeder extends Seeder
             ]
         );
 
-        $onPrem = Product::query()->firstOrCreate(
+        // On-Premise فعلاً در سایت عمومی نمایش داده نمی‌شود (نمایندگی نداریم).
+        $onPrem = Product::query()->updateOrCreate(
             ['slug' => 'rahkaran-on-premise'],
             [
                 'category_id' => $category->id,
@@ -60,15 +61,15 @@ class RahkaranProductsSeeder extends Seeder
                 'name' => 'راهکاران On-Premise',
                 'name_en' => 'Rahkaran On-Premise',
                 'menu_title' => 'راهکاران On-Premise',
-                'show_in_menu' => true,
+                'show_in_menu' => false,
                 'short_description' => 'استقرار ERP راهکاران روی زیرساخت سازمان — مشاوره و پیاده‌سازی',
                 'description' => 'صفحه معرفی راهکاران On-Premise؛ بدون فروش آنلاین و ماشین‌حساب قیمت.',
                 'base_price' => 0,
                 'price_type' => Product::PRICE_INQUIRY,
                 'calculator_type' => Product::CALCULATOR_INQUIRY,
-                'is_active' => true,
-                'publish_status' => Product::PUBLISH_PUBLISHED,
-                'is_featured' => true,
+                'is_active' => false,
+                'publish_status' => Product::PUBLISH_DRAFT,
+                'is_featured' => false,
                 'sort_order' => 20,
                 'cta_label' => 'درخواست مشاوره',
                 'meta_title' => 'راهکاران On-Premise',

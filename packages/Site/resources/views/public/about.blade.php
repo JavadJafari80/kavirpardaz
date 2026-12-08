@@ -149,8 +149,8 @@
         <section class="kab-section">
             <div class="kab-wrap">
                 <header class="kab-section-head kab-section-head--center">
-                    <span class="kab-eyebrow"><i class="fas fa-gem" aria-hidden="true"></i> ارزش‌ها</span>
-                    <h2>{{ $settings->values_title ?: 'ارزش‌هایی که روی آن‌ها ایستاده‌ایم' }}</h2>
+                    <span class="kab-eyebrow"><i class="fas fa-gem" aria-hidden="true"></i> خدمات و اهداف</span>
+                    <h2>{{ $settings->values_title ?: 'خدمات و اهداف کویر پرداز ارگ' }}</h2>
                 </header>
                 <div class="kab-values">
                     @foreach ($values as $value)

@@ -7,11 +7,11 @@
 @endphp
 
 {{-- Mobile profile shell --}}
-<div class="kpa-app-profile md:hidden">
+<div class="kpa-app-profile lg:hidden">
     <div class="kpa-app-profile__hero">
         <a href="{{ route('account.profile') }}" class="kpa-app-profile__user">
-            <span class="kpa-app-profile__avatar"><i class="far fa-user"></i></span>
-            <span>
+            <span class="kpa-app-profile__avatar" aria-hidden="true"><i class="far fa-user"></i></span>
+            <span class="kpa-app-profile__meta">
                 <strong>{{ $userName ?: 'کاربر' }}</strong>
                 @if($phone !== '')
                     <span>{{ FormatHelper::faNum($phone) }}</span>
@@ -48,7 +48,7 @@
                 مشاوره ({{ FormatHelper::faNum($stats['consultations']) }})
             </a>
             <a href="{{ route('account.consultations') }}" class="kpa-app-profile__status">
-                <div class="kpa-app-profile__status-icon" style="color:#2F6FED"><i class="far fa-clock"></i></div>
+                <div class="kpa-app-profile__status-icon" style="color:#076E57"><i class="far fa-clock"></i></div>
                 آینده ({{ FormatHelper::faNum($stats['upcoming']) }})
             </a>
         </div>
@@ -71,7 +71,7 @@
     </nav>
 </div>
 
-<div class="hidden md:block">
+<div class="hidden lg:block">
 @include('livewire.account.partials.page-head', [
     'title' => 'سلام '.(\Illuminate\Support\Str::of($userName)->explode(' ')->first() ?? '').' 👋',
     'subtitle' => 'خوش آمدید به پنل کاربری شما — همه سفارش‌ها، پرداخت‌ها و جلسات مشاوره در یک نگاه.',
@@ -95,22 +95,22 @@
 </a>
 
 {{-- کارت‌های آماری --}}
-<section style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px;">
+<section class="acc-kpi-grid">
     <a href="{{ route('account.orders') }}" class="acc-card" style="padding:15px 17px;text-decoration:none;color:inherit;">
-        <div style="display:flex;align-items:center;justify-content:space-between;font-size:11px;color:#454C59;">سفارش‌های من<span style="display:grid;place-items:center;width:30px;height:30px;border-radius:8px;background:#E8F1EE;color:#245F4F;"><i class="fas fa-cart-shopping"></i></span></div>
-        <div style="font-size:22px;font-weight:800;margin-top:8px;">{{ FormatHelper::faNum($stats['orders']) }}</div>
+        <div class="acc-kpi-card__label">سفارش‌های من<span class="acc-kpi-card__icon" style="background:#E8F1EE;color:#245F4F;"><i class="fas fa-cart-shopping"></i></span></div>
+        <div style="font-size:22px;font-weight:800;margin-top:8px;text-align:right;">{{ FormatHelper::faNum($stats['orders']) }}</div>
     </a>
     <a href="{{ route('account.consultations') }}" class="acc-card" style="padding:15px 17px;text-decoration:none;color:inherit;">
-        <div style="display:flex;align-items:center;justify-content:space-between;font-size:11px;color:#454C59;">جلسات مشاوره<span style="display:grid;place-items:center;width:30px;height:30px;border-radius:8px;background:#F6F0E0;color:#92701F;"><i class="far fa-calendar-check"></i></span></div>
-        <div style="font-size:22px;font-weight:800;margin-top:8px;">{{ FormatHelper::faNum($stats['consultations']) }}</div>
+        <div class="acc-kpi-card__label">جلسات مشاوره<span class="acc-kpi-card__icon" style="background:#F6F0E0;color:#92701F;"><i class="far fa-calendar-check"></i></span></div>
+        <div style="font-size:22px;font-weight:800;margin-top:8px;text-align:right;">{{ FormatHelper::faNum($stats['consultations']) }}</div>
     </a>
     <a href="{{ route('account.payments') }}" class="acc-card" style="padding:15px 17px;text-decoration:none;color:inherit;">
-        <div style="display:flex;align-items:center;justify-content:space-between;font-size:11px;color:#454C59;">پرداخت‌های موفق<span style="display:grid;place-items:center;width:30px;height:30px;border-radius:8px;background:#EAF5EF;color:#267152;"><i class="fas fa-circle-check"></i></span></div>
-        <div style="font-size:22px;font-weight:800;margin-top:8px;">{{ FormatHelper::faNum($stats['payments']) }}</div>
+        <div class="acc-kpi-card__label">پرداخت‌های موفق<span class="acc-kpi-card__icon" style="background:#EAF5EF;color:#267152;"><i class="fas fa-circle-check"></i></span></div>
+        <div style="font-size:22px;font-weight:800;margin-top:8px;text-align:right;">{{ FormatHelper::faNum($stats['payments']) }}</div>
     </a>
     <a href="{{ route('account.consultations') }}" class="acc-card" style="padding:15px 17px;text-decoration:none;color:inherit;">
-        <div style="display:flex;align-items:center;justify-content:space-between;font-size:11px;color:#454C59;">جلسات آینده<span style="display:grid;place-items:center;width:30px;height:30px;border-radius:8px;background:#EDF3F0;color:#076E57;"><i class="far fa-clock"></i></span></div>
-        <div style="font-size:22px;font-weight:800;margin-top:8px;">{{ FormatHelper::faNum($stats['upcoming']) }}</div>
+        <div class="acc-kpi-card__label">جلسات آینده<span class="acc-kpi-card__icon" style="background:#EDF3F0;color:#076E57;"><i class="far fa-clock"></i></span></div>
+        <div style="font-size:22px;font-weight:800;margin-top:8px;text-align:right;">{{ FormatHelper::faNum($stats['upcoming']) }}</div>
     </a>
 </section>
 
@@ -197,7 +197,7 @@
                 @endforeach
                 </tbody>
             </table>
-            <div class="kpa-app-acc-cards md:hidden">
+            <div class="kpa-app-acc-cards lg:hidden">
                 @foreach($recentPayments as $payment)
                     <div class="kpa-app-acc-card">
                         <div class="kpa-app-acc-card__top">
@@ -221,6 +221,6 @@
         [style*="grid-template-columns:1.3fr 1fr"] { grid-template-columns:1fr !important; }
     }
 </style>
-</div>{{-- /.hidden.md:block desktop dashboard --}}
+</div>{{-- /.hidden.lg:block desktop dashboard --}}
 
 </div>

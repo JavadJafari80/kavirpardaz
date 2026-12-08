@@ -19,9 +19,15 @@ class SiteSettingsSeeder extends Seeder
 
         $defaults = [
             'site_title' => ['کویر پرداز ارگ', 'string'],
-            'site_description' => ['فروش، استقرار و پشتیبانی نرم‌افزارهای سپیدار و دشت', 'string'],
-            'company_name' => ['شرکت کویر پرداز ارگ', 'string'],
+            'site_description' => ['نماینده فروش راهکاران ابری، سپیدار و دشت؛ استقرار آنلاین و حضوری، آموزش و پشتیبانی تخصصی', 'string'],
+            'company_name' => ['شرکت پشتیبانی، مدیریت خدمات و ارتباطات کویر پرداز ارگ', 'string'],
             'website' => ['https://kavirpardaz.com', 'string'],
+            'contact_phone' => ['056-33331999', 'string'],
+            'contact_phone_2' => ['09155612742', 'string'],
+            'contact_email' => ['info@kavirpardaz.com', 'string'],
+            'address' => ['خراسان جنوبی، بیرجند، نبش طالقانی ۴، ساختمان بانک پاسارگاد، طبقه ۴، واحد ۷', 'string'],
+            'working_hours' => ['شنبه تا چهارشنبه از ساعت ۹ صبح تا ۹ شب و پنجشنبه‌ها از ساعت ۹ صبح تا ۱۴', 'string'],
+            'social_instagram' => ['https://instagram.com/Kavir.pardaz.arg', 'string'],
             'allow_registration' => ['1', 'boolean'],
             'email_verification_required' => ['0', 'boolean'],
             'maintenance_mode' => ['0', 'boolean'],

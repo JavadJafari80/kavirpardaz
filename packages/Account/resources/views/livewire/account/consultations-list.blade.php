@@ -27,7 +27,7 @@
     @if($showClaim)
         <form wire:submit.prevent="submitClaim" style="display:grid;grid-template-columns:1fr auto;gap:10px;padding:0 18px 16px;">
             <div class="acc-field">
-                <input type="text" class="acc-input" wire:model="claim_number" placeholder="شماره رزرو (مثلاً CR-20261115-ABC123)" style="direction:ltr;">
+                <input type="text" class="acc-input acc-input--ltr" wire:model="claim_number" placeholder="شماره رزرو (مثلاً CR-20261115-ABC123)" dir="ltr">
             </div>
             <button type="submit" class="acc-btn acc-btn--primary">اتصال</button>
         </form>
@@ -45,8 +45,6 @@
             </button>
         @endforeach
     </div>
-
-        <div style="display:grid;place-items:center;padding:18px;color:#076E57;font-size:12px;"><i class="fas fa-spinner fa-spin" style="margin-inline-end:8px;"></i> در حال بارگذاری…</div>
 
     @if($reservations->isEmpty())
         <div class="acc-empty">

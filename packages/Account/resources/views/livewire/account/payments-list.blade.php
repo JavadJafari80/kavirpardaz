@@ -8,9 +8,9 @@
 ])
 
 <div class="acc-card">
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:14px 18px;border-bottom:1px solid #EFF2EF;">
+    <div class="acc-filter-grid acc-filter-grid--3" style="grid-template-columns:1fr 1fr;">
         <div>
-            <label style="display:block;font-size:10.5px;color:#454C59;margin-bottom:5px;">وضعیت تراکنش</label>
+            <label style="display:block;font-size:10.5px;color:#454C59;margin-bottom:5px;text-align:right;">وضعیت تراکنش</label>
             <select class="acc-input" wire:model="statusFilter">
                 <option value="">همه</option>
                 @foreach($statuses as $key => $label)
@@ -19,7 +19,7 @@
             </select>
         </div>
         <div>
-            <label style="display:block;font-size:10.5px;color:#454C59;margin-bottom:5px;">نوع</label>
+            <label style="display:block;font-size:10.5px;color:#454C59;margin-bottom:5px;text-align:right;">نوع</label>
             <select class="acc-input" wire:model="kindFilter">
                 <option value="">همه</option>
                 @foreach($kindLabels as $key => $label)

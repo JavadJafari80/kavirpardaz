@@ -66,7 +66,7 @@
                 </div>
             @endif
 
-            <button type="submit" class="kpa-btn" wire:loading.attr="disabled" wire:target="verify">
+            <button type="submit" class="kpa-btn" wire:loading.attr="disabled">
                 <span wire:loading.remove wire:target="verify">تأیید و ورود</span>
                 <span wire:loading wire:target="verify">در حال بررسی…</span>
             </button>

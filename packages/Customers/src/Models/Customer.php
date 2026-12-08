@@ -185,7 +185,7 @@ class Customer extends Model
     {
         return $this->hasMany(ActivityLog::class)
             ->where(function ($query) {
-                $query->where('subject_type', $this->getMorphClass())
+                $query->where('subject_type', self::class)
                     ->orWhere('module', 'crm');
             })
             ->orderByDesc('created_at');

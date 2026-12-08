@@ -14,9 +14,9 @@ class HomeController extends Controller
 {
     public function __invoke()
     {
-        $metaTitle = SettingsHelper::get('site_title', 'کویر پرداز ارگ').' | فروش و پشتیبانی نرم‌افزارهای سپیدار و دشت';
+        $metaTitle = SettingsHelper::get('site_title', 'کویر پرداز ارگ').' | نماینده فروش راهکاران ابری، سپیدار و دشت';
         $metaDescription = SettingsHelper::get('site_description')
-            ?: 'فروش، استقرار، آموزش و پشتیبانی نرم‌افزارهای حسابداری سپیدار، دشت و سپیدار ابری با محاسبه آنلاین قیمت و صدور پیش‌فاکتور.';
+            ?: 'شرکت کویر پرداز ارگ؛ نماینده فروش راهکاران ابری، سپیدار و دشت با استقرار آنلاین و حضوری، آموزش و پشتیبانی تخصصی.';
 
         $homeArticlesLimit = (int) SettingsHelper::get('home_articles_count', 3);
         if ($homeArticlesLimit < 1) {

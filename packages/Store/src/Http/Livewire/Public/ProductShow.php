@@ -26,6 +26,8 @@ class ProductShow extends Component
 
     public int $rating = 5;
 
+    public bool $showReviewSheet = false;
+
     public function mount(string $slug): void
     {
         $this->product = StoreProduct::query()
@@ -36,7 +38,7 @@ class ProductShow extends Component
                 'variations' => fn ($q) => $q->where('is_active', true),
                 'attributeValues.attribute', 'attributeValues.value',
                 'relatedProducts.primaryImage',
-                'reviews' => fn ($q) => $q->where('status', 'approved')->latest(),
+                'approvedReviews',
             ])
             ->firstOrFail();
 
@@ -84,6 +86,21 @@ class ProductShow extends Component
         }
     }
 
+    public function openReviewSheet(): void
+    {
+        $this->showReviewSheet = true;
+    }
+
+    public function closeReviewSheet(): void
+    {
+        $this->showReviewSheet = false;
+    }
+
+    public function setRating(int $value): void
+    {
+        $this->rating = max(1, min(5, $value));
+    }
+
     public function submitReview(StoreReviewService $reviews): void
     {
         $reviews->submit($this->product, [
@@ -95,11 +112,17 @@ class ProductShow extends Component
 
         $this->reset(['reviewTitle', 'reviewBody']);
         $this->rating = 5;
-        session()->flash('success', 'نظر شما ثبت شد و پس از تأیید نمایش داده می‌شود.');
+        $this->showReviewSheet = false;
+        session()->flash('success', 'نظر شما ثبت شد و پس از تأیید ادمین نمایش داده می‌شود.');
     }
 
     public function render()
     {
+        // Always reload approved-only reviews: Livewire rehydrates $product without
+        // mount eager-loads, so a plain reviews() relation would leak pending items.
+        $this->product->unsetRelation('approvedReviews');
+        $this->product->load('approvedReviews');
+
         $similar = StoreProduct::shopVisible()
             ->where('id', '!=', $this->product->id)
             ->where('brand_id', $this->product->brand_id)
@@ -113,7 +136,9 @@ class ProductShow extends Component
         $descriptionHtml = app(\Packages\Store\Services\StoreProductService::class)
             ->publicHtml($this->product->description);
 
-        return view('livewire.public.shop.product-show', compact('similar', 'inWishlist', 'descriptionHtml'))
+        $approvedReviews = $this->product->approvedReviews;
+
+        return view('livewire.public.shop.product-show', compact('similar', 'inWishlist', 'descriptionHtml', 'approvedReviews'))
             ->layout('layouts.public');
     }
 }

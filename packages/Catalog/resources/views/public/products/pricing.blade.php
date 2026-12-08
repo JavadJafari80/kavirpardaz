@@ -23,23 +23,18 @@
     @endphp
 
     <div class="kpa-page kpa-page-pricing">
-        <div class="hidden md:block">
-            <x-public.ui.page-hero
-                :eyebrow="'آخرین بروزرسانی قیمت‌ها: '.$updatedLabel"
-                :title="'قیمت نرم‌افزار '.$product->name.' و دریافت پیش‌فاکتور آنلاین'"
-                :lead="$subtitle"
-            >
-                <x-public.ui.btn href="#kpa-calculator" variant="primary">شروع محاسبه قیمت</x-public.ui.btn>
-                <x-public.ui.btn :href="route('consultation.booking')" variant="ghost">تماس با مشاور</x-public.ui.btn>
-                <x-public.ui.btn :href="route('consultation.booking')" variant="gold">نیازسنج هوشمند + پیش‌فاکتور</x-public.ui.btn>
-            </x-public.ui.page-hero>
-        </div>
-
-        <div class="kpa-calc-mhead md:hidden">
-            <div class="kpa-calc-mhead__eyebrow">آخرین بروزرسانی: {{ $updatedLabel }}</div>
-            <h1 class="kpa-calc-mhead__title">قیمت {{ $product->name }}</h1>
-            <p class="kpa-calc-mhead__lead">{{ \Illuminate\Support\Str::limit($subtitle, 110) }}</p>
-        </div>
+        <header class="kpa-calc-mhead">
+            <div class="kpa-calc-mhead__inner">
+                <div class="kpa-calc-mhead__eyebrow">آخرین بروزرسانی قیمت‌ها: {{ $updatedLabel }}</div>
+                <h1 class="kpa-calc-mhead__title">قیمت {{ $product->name }} و دریافت پیش‌فاکتور آنلاین</h1>
+                <p class="kpa-calc-mhead__lead">{{ $subtitle }}</p>
+                <div class="kpa-calc-mhead__actions">
+                    <x-public.ui.btn href="#kpa-calculator" variant="primary">شروع محاسبه قیمت</x-public.ui.btn>
+                    <x-public.ui.btn :href="route('consultation.booking')" variant="ghost">تماس با مشاور</x-public.ui.btn>
+                    <x-public.ui.btn :href="route('consultation.booking')" variant="gold">نیازسنج هوشمند + پیش‌فاکتور</x-public.ui.btn>
+                </div>
+            </div>
+        </header>
 
         <div class="kpa-page-wrap kpa-page-section pt-0 pb-16">
             <div class="hidden md:block">
