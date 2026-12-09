@@ -1143,6 +1143,99 @@ body {
 }
 .stripe-btn.btn-secondary { background-color: #ffffff; color: #334155; border: 1px solid #cbd5e1; }
 .stripe-btn.btn-primary { background-color: #1D5948 !important; color: #ffffff !important; }
+.stripe-btn.btn-danger { background-color: #b91c1c !important; color: #ffffff !important; }
+.tool-action-stripe--danger {
+    background-color: #fff5f5;
+    border-color: #fecaca;
+}
+
+.tool-action-stripe__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: flex-end;
+}
+
+.tool-status-banner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    padding: 16px 18px;
+    border-radius: 12px;
+    margin-bottom: 18px;
+    border: 1px solid #e2e8f0;
+}
+.tool-status-banner.is-ok {
+    background: #f0fdf4;
+    border-color: #bbf7d0;
+}
+.tool-status-banner.is-bad {
+    background: #fff7ed;
+    border-color: #fed7aa;
+}
+.tool-status-banner__text {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+.tool-status-banner__text strong {
+    font-size: 13px;
+    color: #0f172a;
+}
+.tool-status-banner__text span {
+    font-size: 12px;
+    color: #475569;
+    line-height: 1.6;
+}
+.tool-seeder-select {
+    margin-top: 10px;
+}
+.tool-seeder-select select {
+    width: min(100%, 420px);
+    padding: 9px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background: #fff;
+    font-family: inherit;
+    font-size: 12.5px;
+    color: #0f172a;
+}
+.tool-console {
+    margin-top: 18px;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #0f172a;
+}
+.tool-console__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    background: #1e293b;
+    color: #e2e8f0;
+    font-size: 12.5px;
+}
+.tool-console__body {
+    margin: 0;
+    padding: 14px 16px;
+    max-height: 280px;
+    overflow: auto;
+    color: #d1fae5;
+    font-size: 12px;
+    line-height: 1.55;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+.stripe-info code {
+    font-size: 11px;
+    background: #e2e8f0;
+    color: #334155;
+    padding: 1px 6px;
+    border-radius: 4px;
+}
 
 /* آلرت موفقیت */
 .premium-alert-toast {
@@ -1188,6 +1281,10 @@ button:focus {
     .premium-save-btn { width: 100%; justify-content: center; }
     .tool-action-stripe { flex-direction: column; align-items: flex-start; }
     .stripe-btn { width: 100%; }
+    .tool-status-banner { flex-direction: column; align-items: flex-start; }
+    .tool-action-stripe__actions { width: 100%; }
+    .tool-action-stripe__actions .stripe-btn { width: 100%; }
+    .tool-seeder-select select { width: 100%; }
 }
 
 

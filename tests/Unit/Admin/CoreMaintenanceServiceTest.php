@@ -1,0 +1,42 @@
+<?php
+
+namespace Tests\Unit\Admin;
+
+use App\Services\Admin\CoreMaintenanceService;
+use Tests\TestCase;
+
+class CoreMaintenanceServiceTest extends TestCase
+{
+    public function test_storage_link_status_reports_structure(): void
+    {
+        $status = app(CoreMaintenanceService::class)->storageLinkStatus();
+
+        $this->assertArrayHasKey('ok', $status);
+        $this->assertArrayHasKey('status', $status);
+        $this->assertArrayHasKey('label', $status);
+        $this->assertArrayHasKey('detail', $status);
+        $this->assertArrayHasKey('link', $status);
+        $this->assertArrayHasKey('target', $status);
+        $this->assertArrayHasKey('mode', $status);
+    }
+
+    public function test_ensure_storage_link_creates_or_keeps_healthy_link(): void
+    {
+        $result = app(CoreMaintenanceService::class)->ensureStorageLink();
+
+        $this->assertArrayHasKey('ok', $result);
+        $this->assertArrayHasKey('message', $result);
+        $this->assertArrayHasKey('status', $result);
+        $this->assertTrue(is_dir(storage_path('app/public')));
+        $this->assertTrue($result['ok'], $result['message']."\n".$result['output']);
+        $this->assertContains($result['status']['status'], ['healthy', 'direct_public']);
+    }
+
+    public function test_run_seeder_rejects_unknown_class(): void
+    {
+        $result = app(CoreMaintenanceService::class)->runSeeder('App\\Evil\\Seeder');
+
+        $this->assertFalse($result['ok']);
+        $this->assertSame('کلاس سیدر مجاز نیست.', $result['message']);
+    }
+}

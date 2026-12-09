@@ -578,8 +578,8 @@
 
         <div class="premium-card {{ $activeTab === 'tools' ? 'active' : '' }}">
             <div class="card-inner-header">
-                <h3>ابزارهای نگهداری و مانیتورینگ</h3>
-                <p>عملیات‌های مستقیم روی کش، حافظه موقت سیستم و جداول پایگاه داده</p>
+                <h3>ابزارهای هسته بدون ترمینال</h3>
+                <p>اجرای عملیات نگهداری لاراول از پنل ادمین؛ مناسب هاست‌هایی که SSH ندارند.</p>
             </div>
 
             @if (session()->has('tools_success'))
@@ -596,29 +596,169 @@
                 </div>
             @endif
 
+            @php
+                $linkOk = (bool) ($storageLinkStatus['ok'] ?? false);
+                $linkLabel = $storageLinkStatus['label'] ?? 'نامشخص';
+                $linkDetail = $storageLinkStatus['detail'] ?? '';
+            @endphp
+
+            <div class="tool-status-banner {{ $linkOk ? 'is-ok' : 'is-bad' }}">
+                <div class="tool-status-banner__text">
+                    <strong>وضعیت لینک فایل‌های عمومی (storage)</strong>
+                    <span>{{ $linkLabel }} — {{ $linkDetail }}</span>
+                </div>
+                <button type="button" wire:click="refreshStorageLinkStatus" wire:loading.attr="disabled" class="stripe-btn btn-secondary">
+                    <span wire:loading.remove wire:target="refreshStorageLinkStatus"><i class="fas fa-rotate"></i> بروزرسانی وضعیت</span>
+                    <span wire:loading wire:target="refreshStorageLinkStatus"><i class="fas fa-spinner fa-spin"></i></span>
+                </button>
+            </div>
+
             <div class="maintenance-tools-layout">
                 <div class="tool-action-stripe">
                     <div class="stripe-info">
+                        <h5>بررسی و ساخت سیم‌لینک storage</h5>
+                        <p>
+                            معادل <code>php artisan storage:link</code>.
+                            اگر پوشه واقعی یا لینک خراب باشد، جابه‌جا/بازسازی می‌کند.
+                            اگر هاست symlink را بسته باشد، خودکار به حالت مستقیم <code>public/storage</code> سوییچ می‌کند.
+                        </p>
+                    </div>
+                    <button type="button" wire:click="ensureStorageLink" wire:loading.attr="disabled" class="stripe-btn btn-primary">
+                        <span wire:loading.remove wire:target="ensureStorageLink"><i class="fas fa-link"></i> بررسی / ساخت لینک</span>
+                        <span wire:loading wire:target="ensureStorageLink"><i class="fas fa-spinner fa-spin"></i> در حال بررسی...</span>
+                    </button>
+                </div>
+
+                <div class="tool-action-stripe">
+                    <div class="stripe-info">
                         <h5>پاک‌سازی کل حافظه پنهان</h5>
-                        <p>تخلیه آنی کش‌های کانفیگ، روت‌ها و ویوهای کامپایل شده لاراول برای اعمال تغییرات سخت‌افزاری.</p>
+                        <p>معادل <code>optimize:clear</code> به‌همراه تخلیه کش کانفیگ، روت، ویو و ایونت.</p>
                     </div>
                     <button type="button" wire:click="clearCache" wire:loading.attr="disabled" class="stripe-btn btn-secondary">
-                        <span wire:loading.remove wire:target="clearCache"><i class="fas fa-trash-can"></i> تخلیه لایو کش</span>
-                        <span wire:loading wire:target="clearCache"><i class="fas fa-spinner fa-spin"></i> پایش...</span>
+                        <span wire:loading.remove wire:target="clearCache"><i class="fas fa-trash-can"></i> تخلیه کش</span>
+                        <span wire:loading wire:target="clearCache"><i class="fas fa-spinner fa-spin"></i> در حال تخلیه...</span>
+                    </button>
+                </div>
+
+                <div class="tool-action-stripe">
+                    <div class="stripe-info">
+                        <h5>بهینه‌سازی برای تولید</h5>
+                        <p>ساخت کش کانفیگ، روت، ویو و ایونت برای سرعت بیشتر. بعد از تغییر .env دوباره تخلیه کش بزنید.</p>
+                    </div>
+                    <button type="button"
+                            wire:click="optimizeApplication"
+                            wire:confirm="کش‌های production ساخته می‌شوند. ادامه می‌دهید؟"
+                            wire:loading.attr="disabled"
+                            class="stripe-btn btn-primary">
+                        <span wire:loading.remove wire:target="optimizeApplication"><i class="fas fa-gauge-high"></i> Optimize</span>
+                        <span wire:loading wire:target="optimizeApplication"><i class="fas fa-spinner fa-spin"></i> در حال بهینه‌سازی...</span>
+                    </button>
+                </div>
+
+                <div class="tool-action-stripe">
+                    <div class="stripe-info">
+                        <h5>اجرای مایگریشن‌ها</h5>
+                        <p>معادل <code>php artisan migrate --force</code>. ساختار دیتابیس را به‌روز می‌کند.</p>
+                    </div>
+                    <div class="tool-action-stripe__actions">
+                        <button type="button" wire:click="showMigrationStatus" wire:loading.attr="disabled" class="stripe-btn btn-secondary">
+                            <span wire:loading.remove wire:target="showMigrationStatus"><i class="fas fa-list-check"></i> وضعیت</span>
+                            <span wire:loading wire:target="showMigrationStatus"><i class="fas fa-spinner fa-spin"></i></span>
+                        </button>
+                        <button type="button"
+                                wire:click="runMigrations"
+                                wire:confirm="مایگریشن‌ها روی دیتابیس اجرا می‌شوند. مطمئن هستید؟"
+                                wire:loading.attr="disabled"
+                                class="stripe-btn btn-primary">
+                            <span wire:loading.remove wire:target="runMigrations"><i class="fas fa-database"></i> اجرای Migrate</span>
+                            <span wire:loading wire:target="runMigrations"><i class="fas fa-spinner fa-spin"></i> در حال اجرا...</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="tool-action-stripe tool-action-stripe--danger">
+                    <div class="stripe-info">
+                        <h5>Migrate Fresh (خطرناک)</h5>
+                        <p>
+                            معادل <code>php artisan migrate:fresh --force</code>.
+                            <strong>تمام جداول و داده‌ها حذف</strong> و از نو ساخته می‌شوند.
+                            فقط برای نصب اولیه یا ریست کامل استفاده کنید.
+                        </p>
+                    </div>
+                    <div class="tool-action-stripe__actions">
+                        <button type="button"
+                                wire:click="runMigrateFresh"
+                                wire:confirm="هشدار جدی: همه داده‌های دیتابیس پاک می‌شود و جداول از نو ساخته می‌شوند. ادامه می‌دهید؟"
+                                wire:loading.attr="disabled"
+                                class="stripe-btn btn-danger">
+                            <span wire:loading.remove wire:target="runMigrateFresh"><i class="fas fa-bomb"></i> Migrate Fresh</span>
+                            <span wire:loading wire:target="runMigrateFresh"><i class="fas fa-spinner fa-spin"></i> در حال ریست...</span>
+                        </button>
+                        <button type="button"
+                                wire:click="runMigrateFreshSeed"
+                                wire:confirm="هشدار جدی: همه داده‌ها پاک می‌شود، جداول از نو ساخته می‌شوند و سیدر پایه هم اجرا می‌شود. ادامه؟"
+                                wire:loading.attr="disabled"
+                                class="stripe-btn btn-danger">
+                            <span wire:loading.remove wire:target="runMigrateFreshSeed"><i class="fas fa-bomb"></i> Fresh + Seed</span>
+                            <span wire:loading wire:target="runMigrateFreshSeed"><i class="fas fa-spinner fa-spin"></i> در حال ریست...</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="tool-action-stripe">
+                    <div class="stripe-info">
+                        <h5>اجرای سیدرها</h5>
+                        <p>معادل <code>php artisan db:seed --class=...</code>. روی دیتای زنده با احتیاط استفاده کنید.</p>
+                        <div class="tool-seeder-select">
+                            <select wire:model.live="selectedSeeder">
+                                @foreach($availableSeeders as $class => $label)
+                                    <option value="{{ $class }}">{{ $label }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                    </div>
+                    <button type="button"
+                            wire:click="runSelectedSeeder"
+                            wire:confirm="سیدر انتخاب‌شده اجرا می‌شود و ممکن است داده را تغییر دهد. ادامه؟"
+                            wire:loading.attr="disabled"
+                            class="stripe-btn btn-primary">
+                        <span wire:loading.remove wire:target="runSelectedSeeder"><i class="fas fa-seedling"></i> اجرای Seeder</span>
+                        <span wire:loading wire:target="runSelectedSeeder"><i class="fas fa-spinner fa-spin"></i> در حال اجرا...</span>
+                    </button>
+                </div>
+
+                <div class="tool-action-stripe">
+                    <div class="stripe-info">
+                        <h5>کشف مجدد پکیج‌ها</h5>
+                        <p>معادل <code>php artisan package:discover</code> برای بازسازی کش پکیج‌های Laravel.</p>
+                    </div>
+                    <button type="button" wire:click="discoverPackages" wire:loading.attr="disabled" class="stripe-btn btn-secondary">
+                        <span wire:loading.remove wire:target="discoverPackages"><i class="fas fa-boxes-stacked"></i> Package Discover</span>
+                        <span wire:loading wire:target="discoverPackages"><i class="fas fa-spinner fa-spin"></i> در حال اجرا...</span>
                     </button>
                 </div>
 
                 <div class="tool-action-stripe">
                     <div class="stripe-info">
                         <h5>پاک‌سازی رکوردهای منقضی</h5>
-                        <p>اجرای دستور model:prune برای حذف رکوردهای منقضی‌شده مدل‌هایی که Prunable دارند.</p>
+                        <p>اجرای <code>model:prune</code> برای حذف رکوردهای منقضی مدل‌هایی که Prunable دارند.</p>
                     </div>
-                    <button type="button" wire:click="pruneExpiredRecords" wire:loading.attr="disabled" class="stripe-btn btn-primary">
+                    <button type="button" wire:click="pruneExpiredRecords" wire:loading.attr="disabled" class="stripe-btn btn-secondary">
                         <span wire:loading.remove wire:target="pruneExpiredRecords"><i class="fas fa-broom"></i> پاک‌سازی رکوردها</span>
                         <span wire:loading wire:target="pruneExpiredRecords"><i class="fas fa-spinner fa-spin"></i> در حال پردازش...</span>
                     </button>
                 </div>
             </div>
+
+            @if ($toolsOutput !== '')
+                <div class="tool-console">
+                    <div class="tool-console__head">
+                        <strong>خروجی آخرین دستور</strong>
+                        <button type="button" wire:click="$set('toolsOutput', '')" class="stripe-btn btn-secondary" style="padding:6px 10px;">پاک کردن</button>
+                    </div>
+                    <pre class="tool-console__body" dir="ltr">{{ $toolsOutput }}</pre>
+                </div>
+            @endif
         </div>
 
     </div>

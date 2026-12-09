@@ -4,6 +4,7 @@ namespace App\Livewire\Admin\Settings;
 
 use Packages\Settings\Helpers\SettingsHelper;
 use App\Services\ActivityLogger;
+use App\Services\Admin\CoreMaintenanceService;
 use App\Services\Payment\GatewayManager;
 use App\Services\Payment\PaymentSettings;
 use App\Services\Sms\SmsSender;
@@ -98,6 +99,13 @@ class SiteSettings extends Component
 
     public string $sms_test_mobile = '';
 
+    /** @var array{ok: bool, status: string, label: string, detail: string, link: string, target: string}|null */
+    public ?array $storageLinkStatus = null;
+
+    public string $toolsOutput = '';
+
+    public string $selectedSeeder = \Database\Seeders\DatabaseSeeder::class;
+
     public function mount(): void
     {
         // deep-link منوها به تب مشخص (?tab=branding و…)
@@ -161,37 +169,100 @@ class SiteSettings extends Component
             config('sms.smsir.line_number')
         );
         $this->sms_test_mobile = (string) (SettingsHelper::get('contact_phone') ?? '');
+        $this->refreshStorageLinkStatus();
     }
 
     public function changeTab(string $tabName): void
     {
         $this->activeTab = $tabName;
+
+        if ($tabName === 'tools') {
+            $this->refreshStorageLinkStatus();
+        }
+    }
+
+    public function refreshStorageLinkStatus(): void
+    {
+        $this->storageLinkStatus = app(CoreMaintenanceService::class)->storageLinkStatus();
+    }
+
+    public function ensureStorageLink(): void
+    {
+        $result = app(CoreMaintenanceService::class)->ensureStorageLink();
+        $this->storageLinkStatus = $result['status'];
+        $this->flashToolResult($result, 'بررسی/ساخت لینک storage');
     }
 
     public function clearCache(): void
     {
-        try {
-            \Artisan::call('cache:clear');
-            \Artisan::call('config:clear');
-            \Artisan::call('view:clear');
-            \Artisan::call('route:clear');
+        $result = app(CoreMaintenanceService::class)->clearCaches();
+        $this->flashToolResult($result, 'تخلیه حافظه پنهان سیستم');
+    }
 
-            ActivityLogger::log('update', 'تخلیه حافظه پنهان سیستم', 'settings');
-            session()->flash('tools_success', 'حافظه پنهان سیستم با موفقیت تخلیه شد.');
-        } catch (\Throwable $e) {
-            session()->flash('tools_error', 'خطا در تخلیه کش: '.$e->getMessage());
-        }
+    public function optimizeApplication(): void
+    {
+        $result = app(CoreMaintenanceService::class)->optimize();
+        $this->flashToolResult($result, 'بهینه‌سازی سیستم');
+    }
+
+    public function runMigrations(): void
+    {
+        $result = app(CoreMaintenanceService::class)->runMigrations();
+        $this->flashToolResult($result, 'اجرای مایگریشن‌ها');
+    }
+
+    public function runMigrateFresh(): void
+    {
+        $result = app(CoreMaintenanceService::class)->runMigrateFresh(false);
+        $this->flashToolResult($result, 'اجرای migrate:fresh');
+    }
+
+    public function runMigrateFreshSeed(): void
+    {
+        $result = app(CoreMaintenanceService::class)->runMigrateFresh(true);
+        $this->flashToolResult($result, 'اجرای migrate:fresh --seed');
+    }
+
+    public function showMigrationStatus(): void
+    {
+        $result = app(CoreMaintenanceService::class)->migrationStatus();
+        $this->flashToolResult($result, 'وضعیت مایگریشن‌ها');
+    }
+
+    public function runSelectedSeeder(): void
+    {
+        $result = app(CoreMaintenanceService::class)->runSeeder($this->selectedSeeder);
+        $this->flashToolResult($result, 'اجرای سیدر');
     }
 
     public function pruneExpiredRecords(): void
     {
-        try {
-            \Artisan::call('model:prune');
-            ActivityLogger::log('update', 'پاک‌سازی رکوردهای منقضی', 'settings');
-            session()->flash('tools_success', 'رکوردهای منقضی‌شده با موفقیت پاک‌سازی شدند.');
-        } catch (\Throwable $e) {
-            session()->flash('tools_error', 'خطا در پاک‌سازی: '.$e->getMessage());
+        $result = app(CoreMaintenanceService::class)->pruneExpired();
+        $this->flashToolResult($result, 'پاک‌سازی رکوردهای منقضی');
+    }
+
+    public function discoverPackages(): void
+    {
+        $result = app(CoreMaintenanceService::class)->discoverPackages();
+        $this->flashToolResult($result, 'کشف پکیج‌ها');
+    }
+
+    /**
+     * @param  array{ok: bool, message: string, output?: string}  $result
+     */
+    private function flashToolResult(array $result, string $activityLabel): void
+    {
+        $output = trim((string) ($result['output'] ?? ''));
+        $this->toolsOutput = $output !== '' ? $output : (string) $result['message'];
+
+        if ($result['ok']) {
+            ActivityLogger::log('update', $activityLabel, 'settings');
+            session()->flash('tools_success', $result['message']);
+
+            return;
         }
+
+        session()->flash('tools_error', $result['message']);
     }
 
     public function updatedFavicon(): void
@@ -487,6 +558,13 @@ class SiteSettings extends Component
         return view('livewire.admin.settings.site-settings', [
             'paymentGateways' => app(GatewayManager::class)->registered(),
             'smsProviders' => SmsSettings::PROVIDER_LABELS,
+            'availableSeeders' => [
+                \Database\Seeders\DatabaseSeeder::class => 'سیدر پایه استقرار (DatabaseSeeder)',
+                \Database\Seeders\DemoDataSeeder::class => 'داده نمونه دمو (DemoDataSeeder) — خطرناک',
+                \Database\Seeders\SiteSettingsSeeder::class => 'تنظیمات سایت',
+                \Database\Seeders\AdminSectionsSeeder::class => 'منوهای ادمین',
+                \Packages\Store\Database\Seeders\HardwareCatalogSeeder::class => 'کاتالوگ سخت‌افزار فروشگاه',
+            ],
         ])->layout('admin.layouts.master');
     }
 }

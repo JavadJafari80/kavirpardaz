@@ -21,6 +21,13 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // هاست‌هایی که symlink ندارند: دیسک public روی public/storage
+        try {
+            app(\App\Services\Admin\CoreMaintenanceService::class)->applyFilesystemOverrides();
+        } catch (\Throwable) {
+            // ابزار نگهداری نباید بوت اپ را بشکند
+        }
+
         Event::listen(Login::class, [LogAuthenticationActivity::class, 'handleLogin']);
         Event::listen(Login::class, function (Login $event): void {
             if ($event->user && request()) {

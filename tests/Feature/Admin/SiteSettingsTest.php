@@ -143,6 +143,55 @@ class SiteSettingsTest extends TestCase
         Storage::disk('public')->assertExists($storedPath);
     }
 
+    public function test_core_tools_can_clear_cache_and_report_storage_status(): void
+    {
+        $user = $this->makeAdminWithSettingsAccess();
+
+        $component = Livewire::actingAs($user)
+            ->test(SiteSettings::class)
+            ->call('changeTab', 'tools')
+            ->assertSet('activeTab', 'tools')
+            ->call('refreshStorageLinkStatus')
+            ->assertNotSet('storageLinkStatus', null)
+            ->call('clearCache');
+
+        $this->assertNotSame('', $component->get('toolsOutput'));
+    }
+
+    public function test_ensure_storage_link_tool_runs(): void
+    {
+        $user = $this->makeAdminWithSettingsAccess();
+
+        Livewire::actingAs($user)
+            ->test(SiteSettings::class)
+            ->call('ensureStorageLink')
+            ->assertNotSet('storageLinkStatus', null)
+            ->assertNotSet('toolsOutput', '');
+    }
+
+    public function test_unauthorized_seeder_class_is_rejected(): void
+    {
+        $user = $this->makeAdminWithSettingsAccess();
+
+        $component = Livewire::actingAs($user)
+            ->test(SiteSettings::class)
+            ->set('selectedSeeder', 'Database\\Seeders\\NotAllowedSeeder')
+            ->call('runSelectedSeeder');
+
+        $this->assertSame('کلاس سیدر مجاز نیست.', $component->get('toolsOutput'));
+    }
+
+    public function test_migrate_fresh_tool_is_callable(): void
+    {
+        $user = $this->makeAdminWithSettingsAccess();
+
+        $component = Livewire::actingAs($user)
+            ->test(SiteSettings::class)
+            ->call('runMigrateFresh');
+
+        $this->assertNotSame('', $component->get('toolsOutput'));
+    }
+
     private function makeAdminWithSettingsAccess(): User
     {
         $role = Role::create([
