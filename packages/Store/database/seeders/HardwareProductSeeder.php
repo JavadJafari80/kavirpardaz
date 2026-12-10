@@ -11,6 +11,7 @@ use Packages\Store\Models\StoreProduct;
 use Packages\Store\Models\StoreProductImage;
 use Packages\Store\Models\StoreWarehouse;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
@@ -182,26 +183,28 @@ class HardwareProductSeeder extends Seeder
 
     /**
      * @param  array<string, mixed>  $row
-     * @param  array<string, StoreCategory>  $categories
+     * @param  Collection<string, StoreCategory>|array<string, StoreCategory>  $categories
      */
-    private function syncCategories(StoreProduct $product, array $row, array $categories, bool $force): void
+    private function syncCategories(StoreProduct $product, array $row, Collection|array $categories, bool $force): void
     {
         if (! $force && $product->categories()->count() > 0) {
             return;
         }
 
+        $categories = $categories instanceof Collection ? $categories : collect($categories);
+
         $sync = [];
-        $primaryId = $categories[$row['category_slug']]->id ?? null;
+        $primaryId = $categories->get($row['category_slug'])?->id;
         if ($primaryId) {
             $sync[$primaryId] = ['is_primary' => true];
         }
         foreach ($row['extra_category_slugs'] ?? [] as $extraSlug) {
-            $extraId = $categories[$extraSlug]->id ?? null;
+            $extraId = $categories->get($extraSlug)?->id;
             if ($extraId && $extraId !== $primaryId) {
                 $sync[$extraId] = ['is_primary' => false];
             }
         }
-        $rootId = $categories['hw-hardware-sales']->id ?? null;
+        $rootId = $categories->get('hw-hardware-sales')?->id;
         if ($rootId && ! isset($sync[$rootId])) {
             $sync[$rootId] = ['is_primary' => false];
         }
