@@ -30,7 +30,7 @@ class ModulePricingService
      * @param  array<int, int|string>  $moduleIds
      * @param  array<int|string, int|string>  $optionQuantities  option_id => quantity
      * @return array{
-     *   items: array<int, array{type: string, id: int|null, name: string, description: string|null, quantity: int, unit_price: string, line_total: string, is_required: bool, is_promo_excluded: bool, billing_mode: string}>,
+     *   items: array<int, array{type: string, id: int|null, name: string, description: string|null, quantity: int, unit_price: string, list_price?: string, discount_percent?: string, line_total: string, is_required: bool, is_promo_excluded: bool, billing_mode: string}>,
      *   subtotal: string,
      *   promotion_discount: string,
      *   promotion_applied: bool,
@@ -46,7 +46,7 @@ class ModulePricingService
      *   module_ids: array<int, int>,
      *   disabled_modules: array<int, array<int, string>>,
      *   option_quantities: array<int, int>,
-     *   option_details: array<int, array{name: string, quantity: int, unit_price: string, line_total: string, available: bool, required_module: string|null, billing_mode: string}>,
+     *   option_details: array<int, array{name: string, quantity: int, unit_price: string, list_price?: string, discount_percent?: string, line_total: string, available: bool, required_module: string|null, billing_mode: string}>,
      *   system_sum: string,
      *   period: array{id: int, name: string, months: int, free_months: int, billed_months: int, discount_percent: string}|null,
      *   recurring_total: string,
@@ -147,7 +147,9 @@ class ModulePricingService
         }
 
         foreach ($selected as $module) {
-            $unitPrice = (string) bcadd((string) $module->price, '0', self::SCALE);
+            $listPrice = (string) bcadd((string) $module->price, '0', self::SCALE);
+            $unitPrice = $module->effectiveUnitPrice();
+            $discountPercent = (string) max(0, min(100, (int) ($module->discount_percent ?? 0)));
             $isRecurring = $module->isRecurring() && $period !== null;
             $lineTotal = $isRecurring
                 ? bcmul($unitPrice, (string) $billedMonths, self::SCALE)
@@ -159,6 +161,8 @@ class ModulePricingService
                 'description' => $module->description,
                 'quantity' => $isRecurring ? $billedMonths : 1,
                 'unit_price' => $unitPrice,
+                'list_price' => $listPrice,
+                'discount_percent' => $discountPercent,
                 'line_total' => $lineTotal,
                 'is_required' => (bool) $module->is_required,
                 'is_promo_excluded' => (bool) $module->is_promo_excluded,
@@ -202,11 +206,14 @@ class ModulePricingService
 
             $optionIsRecurring = $option->isRecurring() && $period !== null
                 && ! $option->isSystemSumMultiplier();
-            $unitPrice = $option->isSystemSumMultiplier()
+            $listPrice = $option->isSystemSumMultiplier()
                 ? $systemSum
                 : $option->unitPriceFor($period);
+            $unitPrice = $option->applyDiscountPercent($listPrice);
+            $discountPercent = (string) max(0, min(100, (int) ($option->discount_percent ?? 0)));
 
             if ($optionIsRecurring) {
+                $listPrice = bcmul($listPrice, (string) $billedMonths, self::SCALE);
                 $unitPrice = bcmul($unitPrice, (string) $billedMonths, self::SCALE);
             }
 
@@ -218,6 +225,8 @@ class ModulePricingService
                 'name' => $option->name,
                 'quantity' => $quantity,
                 'unit_price' => $unitPrice,
+                'list_price' => $listPrice,
+                'discount_percent' => $discountPercent,
                 'line_total' => $lineTotal,
                 'available' => $available,
                 'required_module' => $requiredModule?->name,
@@ -235,6 +244,8 @@ class ModulePricingService
                 'description' => $option->unit_label,
                 'quantity' => $quantity,
                 'unit_price' => $unitPrice,
+                'list_price' => $listPrice,
+                'discount_percent' => $discountPercent,
                 'line_total' => $lineTotal,
                 'is_required' => false,
                 'is_promo_excluded' => false,

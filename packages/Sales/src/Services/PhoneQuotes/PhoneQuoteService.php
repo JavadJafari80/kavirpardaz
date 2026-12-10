@@ -13,6 +13,7 @@ use Packages\Sales\Models\QuoteEvent;
 use Packages\Sales\Models\QuoteItem;
 use App\Models\User;
 use App\Services\ActivityLogger;
+use App\Support\SoftwareDocuments\CalculationItemMapper;
 use Packages\Sales\Services\CheckoutService;
 use Packages\Pricing\Services\ModulePricingService;
 use Packages\Pricing\Services\PricingService;
@@ -252,15 +253,18 @@ class PhoneQuoteService
                     continue;
                 }
 
+                $amounts = CalculationItemMapper::toPersistedAmounts($item);
+
                 QuoteItem::create([
                     'quote_id' => $quote->id,
                     'product_id' => $plan->product_id,
                     'product_name_snapshot' => (string) ($item['name'] ?? 'قلم'),
                     'sku_snapshot' => ($item['type'] ?? 'item').'-'.($item['id'] ?? 'base'),
-                    'quantity' => max(1, (int) ($item['quantity'] ?? 1)),
-                    'unit_price' => $item['unit_price'] ?? '0',
-                    'discount_amount' => '0.00',
-                    'line_total' => $item['line_total'] ?? '0',
+                    'quantity' => $amounts['quantity'],
+                    'unit_price' => $amounts['unit_price'],
+                    'discount_percent' => $amounts['discount_percent'],
+                    'discount_amount' => $amounts['discount_amount'],
+                    'line_total' => $amounts['line_total'],
                 ]);
             }
 
@@ -418,6 +422,7 @@ class PhoneQuoteService
                     'sku_snapshot' => $item->sku_snapshot,
                     'quantity' => $item->quantity,
                     'unit_price' => $item->unit_price,
+                    'discount_percent' => (int) ($item->discount_percent ?? 0),
                     'discount_amount' => $item->discount_amount,
                     'line_total' => $item->line_total,
                 ]);

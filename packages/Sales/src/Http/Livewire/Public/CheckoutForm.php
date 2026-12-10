@@ -2,7 +2,9 @@
 
 namespace Packages\Sales\Http\Livewire\Public;
 
+use Packages\Customers\Models\Customer;
 use Packages\Sales\Services\CheckoutService;
+use Packages\Sales\Support\CheckoutBuyerValidator;
 use Illuminate\Validation\ValidationException;
 use Livewire\Component;
 
@@ -23,13 +25,23 @@ class CheckoutForm extends Component
 
     public ?int $period = null;
 
+    public string $step = 'identity';
+
     public string $buyerName = '';
 
     public string $buyerMobile = '';
 
-    public string $buyerCompany = '';
+    public string $customerType = CheckoutBuyerValidator::TYPE_INDIVIDUAL;
 
     public string $buyerNationalId = '';
+
+    public string $buyerCompany = '';
+
+    public string $buyerCompanyNationalId = '';
+
+    public string $buyerAddress = '';
+
+    public string $buyerPostalCode = '';
 
     public ?array $context = null;
 
@@ -54,11 +66,20 @@ class CheckoutForm extends Component
         $this->period = isset($query['period']) ? (int) $query['period'] : null;
 
         $this->resolveContext($checkout);
+        $this->prefillBuyer();
+    }
 
-        if (auth()->check()) {
-            $user = auth()->user();
-            $this->buyerName = $this->buyerName !== '' ? $this->buyerName : (string) $user->name;
-            $this->buyerMobile = $this->buyerMobile !== '' ? $this->buyerMobile : (string) ($user->phone ?? '');
+    public function updatedCustomerType(string $value): void
+    {
+        if ($value === CheckoutBuyerValidator::TYPE_INDIVIDUAL) {
+            $this->buyerCompany = '';
+            $this->buyerCompanyNationalId = '';
+            $this->resetValidation(['buyerCompany', 'buyerCompanyNationalId']);
+        }
+
+        if ($value === CheckoutBuyerValidator::TYPE_COMPANY) {
+            $this->buyerNationalId = '';
+            $this->resetValidation(['buyerNationalId']);
         }
     }
 
@@ -80,6 +101,27 @@ class CheckoutForm extends Component
         }
     }
 
+    public function goToReview(): void
+    {
+        if ($this->context === null) {
+            $this->contextError = $this->contextError ?: 'انتخاب‌های ارسالی معتبر نیستند.';
+
+            return;
+        }
+
+        $this->validate(
+            CheckoutBuyerValidator::livewireRules($this->customerType),
+            CheckoutBuyerValidator::livewireMessages()
+        );
+
+        $this->step = 'review';
+    }
+
+    public function backToIdentity(): void
+    {
+        $this->step = 'identity';
+    }
+
     public function confirmOrder(CheckoutService $checkout)
     {
         if ($this->context === null) {
@@ -88,30 +130,39 @@ class CheckoutForm extends Component
             return;
         }
 
-        $this->validate([
-            'buyerName' => 'required|string|min:3|max:120',
-            'buyerMobile' => 'required|string',
-            'buyerCompany' => 'nullable|string|max:150',
-            'buyerNationalId' => 'nullable|string|max:20',
-        ], [
-            'buyerName.required' => 'نام و نام خانوادگی را وارد کنید.',
-            'buyerName.min' => 'نام و نام خانوادگی را کامل وارد کنید.',
-            'buyerMobile.required' => 'شماره موبایل را وارد کنید.',
-        ]);
-
-        $order = $checkout->createOrder(
-            $this->plan,
-            $this->modules,
-            $this->options,
-            $this->period,
-            [
-                'name' => $this->buyerName,
-                'mobile' => $this->buyerMobile,
-                'company' => $this->buyerCompany ?: null,
-                'national_id' => $this->buyerNationalId ?: null,
-            ],
-            auth()->user()
+        $this->validate(
+            CheckoutBuyerValidator::livewireRules($this->customerType),
+            CheckoutBuyerValidator::livewireMessages()
         );
+
+        try {
+            $order = $checkout->createOrder(
+                $this->plan,
+                $this->modules,
+                $this->options,
+                $this->period,
+                [
+                    'name' => $this->buyerName,
+                    'mobile' => $this->buyerMobile,
+                    'type' => $this->customerType,
+                    'national_id' => $this->customerType === CheckoutBuyerValidator::TYPE_INDIVIDUAL
+                        ? $this->buyerNationalId
+                        : null,
+                    'company' => $this->customerType === CheckoutBuyerValidator::TYPE_COMPANY
+                        ? $this->buyerCompany
+                        : null,
+                    'company_national_id' => $this->customerType === CheckoutBuyerValidator::TYPE_COMPANY
+                        ? $this->buyerCompanyNationalId
+                        : null,
+                    'address' => $this->buyerAddress,
+                    'postal_code' => $this->buyerPostalCode,
+                ],
+                auth()->user()
+            );
+        } catch (ValidationException $e) {
+            $this->step = 'identity';
+            throw $e;
+        }
 
         return $this->redirect(route('checkout.payment', [
             'orderNumber' => $order->order_number,
@@ -123,6 +174,57 @@ class CheckoutForm extends Component
     {
         return view('livewire.public.checkout-form', [
             'context' => $this->context,
+            'typeLabels' => [
+                CheckoutBuyerValidator::TYPE_INDIVIDUAL => 'شخص حقیقی',
+                CheckoutBuyerValidator::TYPE_COMPANY => 'شخص حقوقی',
+            ],
         ]);
+    }
+
+    private function prefillBuyer(): void
+    {
+        if (! auth()->check()) {
+            return;
+        }
+
+        $user = auth()->user();
+        $this->buyerName = $this->buyerName !== '' ? $this->buyerName : trim((string) ($user->name.' '.($user->last_name ?? '')));
+        $this->buyerMobile = $this->buyerMobile !== '' ? $this->buyerMobile : (string) ($user->phone ?? '');
+
+        if (! filled($user->phone)) {
+            return;
+        }
+
+        $customer = Customer::query()->where('mobile', $user->phone)->first();
+        if (! $customer) {
+            return;
+        }
+
+        if ($this->buyerName === '' && filled($customer->full_name)) {
+            $this->buyerName = (string) $customer->full_name;
+        }
+
+        if (in_array($customer->type, [Customer::TYPE_INDIVIDUAL, Customer::TYPE_COMPANY], true)) {
+            $this->customerType = $customer->type;
+        }
+
+        if ($customer->type === Customer::TYPE_INDIVIDUAL && filled($customer->national_id)) {
+            $this->buyerNationalId = (string) $customer->national_id;
+        }
+
+        if ($customer->type === Customer::TYPE_COMPANY) {
+            $this->buyerCompany = (string) ($customer->company_name ?? '');
+            $this->buyerCompanyNationalId = (string) ($customer->company_national_id ?? '');
+        }
+
+        if (filled($customer->address)) {
+            $this->buyerAddress = (string) $customer->address;
+        }
+
+        if (filled($customer->postal_code)) {
+            $this->buyerPostalCode = (string) $customer->postal_code;
+        } elseif (filled($customer->company_postal_code)) {
+            $this->buyerPostalCode = (string) $customer->company_postal_code;
+        }
     }
 }

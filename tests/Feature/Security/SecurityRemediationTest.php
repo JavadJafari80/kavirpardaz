@@ -127,7 +127,15 @@ class SecurityRemediationTest extends TestCase
 
         $order = app(CheckoutService::class)->createOrder(
             $plan->slug, $moduleIds, [], null,
-            ['name' => 'Buyer', 'mobile' => '09127770001'], null
+            [
+                'name' => 'Buyer Test',
+                'mobile' => '09127770001',
+                'type' => 'individual',
+                'national_id' => '0013542419',
+                'address' => 'کرمان، خیابان آزادی، پلاک ۱',
+                'postal_code' => '7613654111',
+            ],
+            null
         );
 
         $middleware = Route::getRoutes()->getByName('payment.initiate')->gatherMiddleware();

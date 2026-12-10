@@ -21,7 +21,7 @@
     $currency = $labels['currency'] ?? 'ریال';
 
     $money = fn ($v) => FormatHelper::faNumber($v, 0);
-    $pct = fn ($v) => FormatHelper::faNum(rtrim(rtrim(number_format((float) $v, 2, '.', ''), '0'), '.')).'٪';
+    $pct = fn ($v) => FormatHelper::faNum((int) round((float) $v)).'٪';
     $dateFa = function (?string $d) {
         if (! $d) {
             return '—';

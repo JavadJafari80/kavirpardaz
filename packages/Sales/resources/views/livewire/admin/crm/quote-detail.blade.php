@@ -80,7 +80,12 @@
                                 <td class="text-kp-text-500 text-xs">{{ $item->sku_snapshot ?? '—' }}</td>
                                 <td class="text-kp-text-500 text-xs">{{ $item->quantity }}</td>
                                 <td class="text-kp-text-500 text-xs">{{ number_format($item->unit_price, 2) }} تومان</td>
-                                <td class="text-kp-text-500 text-xs">{{ number_format($item->discount_amount, 2) }} تومان</td>
+                                <td class="text-kp-text-500 text-xs">
+                                    {{ (int) ($item->discount_percent ?? 0) }}٪
+                                    @if((float) ($item->discount_amount ?? 0) > 0)
+                                        <span class="block">{{ number_format((float) $item->discount_amount, 0) }} تومان</span>
+                                    @endif
+                                </td>
                                 <td class="font-medium text-kp-text-900">{{ number_format($item->line_total, 2) }} تومان</td>
                             </tr>
                         @endforeach

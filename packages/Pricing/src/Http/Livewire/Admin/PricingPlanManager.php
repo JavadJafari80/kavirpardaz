@@ -102,6 +102,8 @@ class PricingPlanManager extends Component
 
     public float $modulePrice = 0;
 
+    public int $moduleDiscountPercent = 0;
+
     public string $moduleBillingMode = PricingPlan::BILLING_ONE_TIME;
 
     public bool $moduleIsRequired = false;
@@ -134,6 +136,8 @@ class PricingPlanManager extends Component
     public string $optionUnitLabel = 'عدد';
 
     public float $optionUnitPrice = 0;
+
+    public int $optionDiscountPercent = 0;
 
     public string $optionBillingMode = PricingPlan::BILLING_ONE_TIME;
 
@@ -522,6 +526,7 @@ class PricingPlanManager extends Component
             $this->moduleDescription = $module->description ?? '';
             $this->moduleCategory = $module->category;
             $this->modulePrice = (float) $module->price;
+            $this->moduleDiscountPercent = (int) ($module->discount_percent ?? 0);
             $this->moduleBillingMode = $module->billing_mode ?: PricingPlan::BILLING_ONE_TIME;
             $this->moduleIsRequired = (bool) $module->is_required;
             $this->moduleIsDefaultSelected = (bool) $module->is_default_selected;
@@ -532,12 +537,13 @@ class PricingPlanManager extends Component
             $this->moduleSortOrder = (int) $module->sort_order;
         } else {
             $this->reset([
-                'moduleName', 'moduleCode', 'moduleDescription', 'modulePrice',
+                'moduleName', 'moduleCode', 'moduleDescription', 'modulePrice', 'moduleDiscountPercent',
                 'moduleIsRequired', 'moduleIsDefaultSelected', 'moduleIsPromoExcluded',
                 'modulePrerequisiteGroups', 'moduleDisabledByModuleIds', 'moduleSortOrder',
             ]);
             $this->moduleCategory = PricingPlan::CATEGORY_SYSTEM;
             $this->moduleBillingMode = PricingPlan::BILLING_ONE_TIME;
+            $this->moduleDiscountPercent = 0;
             $this->moduleIsActive = true;
         }
 
@@ -575,6 +581,7 @@ class PricingPlanManager extends Component
             ],
             'moduleCategory' => 'required|in:'.implode(',', array_keys(PricingPlan::CATEGORIES)),
             'modulePrice' => 'required|numeric|min:0',
+            'moduleDiscountPercent' => 'nullable|integer|min:0|max:100',
             'moduleBillingMode' => 'required|in:'.PricingPlan::BILLING_ONE_TIME.','.PricingPlan::BILLING_MONTHLY,
             'modulePrerequisiteGroups' => 'nullable|array',
             'moduleDisabledByModuleIds' => 'nullable|array',
@@ -612,6 +619,7 @@ class PricingPlanManager extends Component
             'description' => $this->moduleDescription ?: null,
             'category' => $this->moduleCategory,
             'price' => $this->modulePrice,
+            'discount_percent' => max(0, min(100, (int) $this->moduleDiscountPercent)),
             'billing_mode' => $this->moduleBillingMode,
             'is_required' => $this->moduleIsRequired,
             'prerequisite_ids' => $groups,
@@ -647,6 +655,48 @@ class PricingPlanManager extends Component
         $this->loadActivePlan();
     }
 
+    public function updateModuleDiscount(int $moduleId, mixed $value): void
+    {
+        if (! is_numeric($value) || str_contains((string) $value, '.') || (int) $value != $value) {
+            session()->flash('error', 'درصد تخفیف باید عدد صحیح بین ۰ تا ۱۰۰ باشد.');
+
+            return;
+        }
+
+        $percent = (int) $value;
+        if ($percent < 0 || $percent > 100) {
+            session()->flash('error', 'درصد تخفیف باید عدد صحیح بین ۰ تا ۱۰۰ باشد.');
+
+            return;
+        }
+
+        $module = $this->planModuleQuery()->findOrFail($moduleId);
+        $module->update(['discount_percent' => $percent]);
+        session()->flash('success', 'تخفیف ماژول «'.$module->name.'» ذخیره شد.');
+        $this->loadActivePlan();
+    }
+
+    public function updateOptionDiscount(int $optionId, mixed $value): void
+    {
+        if (! is_numeric($value) || str_contains((string) $value, '.') || (int) $value != $value) {
+            session()->flash('error', 'درصد تخفیف باید عدد صحیح بین ۰ تا ۱۰۰ باشد.');
+
+            return;
+        }
+
+        $percent = (int) $value;
+        if ($percent < 0 || $percent > 100) {
+            session()->flash('error', 'درصد تخفیف باید عدد صحیح بین ۰ تا ۱۰۰ باشد.');
+
+            return;
+        }
+
+        $option = $this->planOptionQuery()->findOrFail($optionId);
+        $option->update(['discount_percent' => $percent]);
+        session()->flash('success', 'تخفیف امکان جانبی «'.$option->name.'» ذخیره شد.');
+        $this->loadActivePlan();
+    }
+
     public function deleteModule(int $moduleId): void
     {
         $this->planModuleQuery()->findOrFail($moduleId)->delete();
@@ -669,6 +719,7 @@ class PricingPlanManager extends Component
             $this->optionRequiredModuleId = $option->required_module_id;
             $this->optionUnitLabel = $option->unit_label;
             $this->optionUnitPrice = (float) $option->unit_price;
+            $this->optionDiscountPercent = (int) ($option->discount_percent ?? 0);
             $this->optionBillingMode = $option->billing_mode ?: PricingPlan::BILLING_ONE_TIME;
             $this->optionMinQuantity = (int) $option->min_quantity;
             $this->optionMaxQuantity = (int) $option->max_quantity;
@@ -682,10 +733,11 @@ class PricingPlanManager extends Component
         } else {
             $this->reset([
                 'optionName', 'optionDescription', 'optionType', 'optionRequiredModuleId',
-                'optionUnitPrice', 'optionMinQuantity', 'optionDefaultQuantity', 'optionSortOrder',
+                'optionUnitPrice', 'optionDiscountPercent', 'optionMinQuantity', 'optionDefaultQuantity', 'optionSortOrder',
             ]);
             $this->optionType = PricingOption::TYPE_FIXED;
             $this->optionUnitLabel = 'عدد';
+            $this->optionDiscountPercent = 0;
             $this->optionBillingMode = PricingPlan::BILLING_ONE_TIME;
             $this->optionMaxQuantity = 100;
             $this->optionIsActive = true;
@@ -708,6 +760,7 @@ class PricingPlanManager extends Component
             'optionName' => 'required|string|max:200',
             'optionType' => 'required|in:'.implode(',', array_keys(PricingOption::TYPES)),
             'optionUnitPrice' => 'required|numeric|min:0',
+            'optionDiscountPercent' => 'nullable|integer|min:0|max:100',
             'optionBillingMode' => 'required|in:'.PricingPlan::BILLING_ONE_TIME.','.PricingPlan::BILLING_MONTHLY,
             'optionMinQuantity' => 'required|integer|min:0',
             'optionMaxQuantity' => 'required|integer|min:0',
@@ -734,6 +787,7 @@ class PricingPlanManager extends Component
             'required_module_id' => $requiredModuleId,
             'unit_label' => $this->optionUnitLabel ?: 'عدد',
             'unit_price' => $this->optionUnitPrice,
+            'discount_percent' => max(0, min(100, (int) $this->optionDiscountPercent)),
             'billing_mode' => $this->optionBillingMode,
             'min_quantity' => $this->optionMinQuantity,
             'max_quantity' => $this->optionMaxQuantity,

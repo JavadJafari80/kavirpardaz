@@ -39,8 +39,17 @@
                 @endif
             </span>
             <span class="kpa-mp-item-price">
-                +{{ number_format((float) $module->price, 0) }}
-                <small>{{ $calculation['currency'] ?? $plan->currency }}</small>
+                @if($module->hasDiscount())
+                    <span class="kpa-mp-item-price-old" style="display:block;font-size:0.72rem;color:#9AA59B;text-decoration:line-through;font-weight:600;">
+                        {{ number_format((float) $module->price, 0) }}
+                    </span>
+                    +{{ number_format((float) $module->effectiveUnitPrice(), 0) }}
+                    <small>{{ $calculation['currency'] ?? $plan->currency }}</small>
+                    <span style="display:block;font-size:0.68rem;color:#076E57;font-weight:700;">{{ number_format((float) $module->discount_percent, 0) }}٪ تخفیف</span>
+                @else
+                    +{{ number_format((float) $module->price, 0) }}
+                    <small>{{ $calculation['currency'] ?? $plan->currency }}</small>
+                @endif
             </span>
         </div>
     @endforeach

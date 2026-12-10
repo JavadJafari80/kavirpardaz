@@ -192,6 +192,104 @@ class ModulePricingTest extends TestCase
         $this->assertSame('10.0000', $result['tax_rate']['rate']);
     }
 
+    public function test_per_module_discount_percent_reduces_selected_module_price(): void
+    {
+        ['plan' => $plan, 'required' => $required, 'sales' => $sales] = $this->makePlan();
+
+        $required->update(['discount_percent' => 10]); // 340M -> 306M
+        $sales->update(['discount_percent' => 20]); // 700M -> 560M
+
+        $result = app(ModulePricingService::class)->calculate($plan, [$sales->id]);
+
+        $moduleItems = collect($result['items'])->where('type', 'module')->keyBy('id');
+        $this->assertSame('306000000.00', $moduleItems[$required->id]['unit_price']);
+        $this->assertSame('340000000.00', $moduleItems[$required->id]['list_price']);
+        $this->assertSame('10', $moduleItems[$required->id]['discount_percent']);
+        $this->assertSame('560000000.00', $moduleItems[$sales->id]['unit_price']);
+        $this->assertSame('700000000.00', $moduleItems[$sales->id]['list_price']);
+
+        // 306M + 560M = 866M, tax 10% = 86.6M, total 952.6M
+        $this->assertSame('866000000.00', $result['subtotal']);
+        $this->assertSame('86600000.00', $result['tax_amount']);
+        $this->assertSame('952600000.00', $result['total']);
+    }
+
+    public function test_per_option_discount_percent_reduces_option_unit_price(): void
+    {
+        ['plan' => $plan, 'sales' => $sales, 'userOption' => $userOption, 'companyOption' => $companyOption] = $this->makePlan();
+
+        $userOption->update(['discount_percent' => 25]); // 200M -> 150M
+        $companyOption->update(['discount_percent' => 10]); // system sum 1040M -> 936M per company
+
+        $result = app(ModulePricingService::class)->calculate($plan, [$sales->id], [
+            $userOption->id => 2,
+            $companyOption->id => 1,
+        ]);
+
+        $optionItems = collect($result['items'])->where('type', 'option')->keyBy('id');
+        $this->assertSame('150000000.00', $optionItems[$userOption->id]['unit_price']);
+        $this->assertSame('200000000.00', $optionItems[$userOption->id]['list_price']);
+        $this->assertSame('25', $optionItems[$userOption->id]['discount_percent']);
+        $this->assertSame('300000000.00', $optionItems[$userOption->id]['line_total']);
+
+        $this->assertSame('936000000.00', $optionItems[$companyOption->id]['unit_price']);
+        $this->assertSame('1040000000.00', $optionItems[$companyOption->id]['list_price']);
+        $this->assertSame('10', $optionItems[$companyOption->id]['discount_percent']);
+        $this->assertSame('25', $result['option_details'][$userOption->id]['discount_percent']);
+    }
+
+    public function test_admin_can_update_module_discount_from_pricing_plans(): void
+    {
+        ['plan' => $plan, 'sales' => $sales] = $this->makePlan();
+        $admin = $this->makeAdminUser();
+
+        Livewire::actingAs($admin)
+            ->test(PricingPlanManager::class)
+            ->call('manageModules', $plan->id)
+            ->call('updateModuleDiscount', $sales->id, 15)
+            ->assertHasNoErrors();
+
+        $this->assertSame(15, (int) $sales->fresh()->discount_percent);
+        $this->assertSame('595000000.00', $sales->fresh()->effectiveUnitPrice());
+    }
+
+    public function test_admin_can_update_option_discount_from_pricing_plans(): void
+    {
+        ['plan' => $plan, 'userOption' => $userOption] = $this->makePlan();
+        $admin = $this->makeAdminUser();
+
+        Livewire::actingAs($admin)
+            ->test(PricingPlanManager::class)
+            ->call('manageModules', $plan->id)
+            ->call('updateOptionDiscount', $userOption->id, 30)
+            ->assertHasNoErrors();
+
+        $this->assertSame(30, (int) $userOption->fresh()->discount_percent);
+        $this->assertSame('140000000.00', $userOption->fresh()->effectiveUnitPrice());
+    }
+
+    public function test_admin_rejects_non_integer_discount_percent(): void
+    {
+        ['plan' => $plan, 'sales' => $sales, 'userOption' => $userOption] = $this->makePlan();
+        $admin = $this->makeAdminUser();
+
+        Livewire::actingAs($admin)
+            ->test(PricingPlanManager::class)
+            ->call('manageModules', $plan->id)
+            ->call('updateModuleDiscount', $sales->id, '12.5')
+            ->assertHasNoErrors();
+
+        $this->assertSame(0, (int) $sales->fresh()->discount_percent);
+
+        Livewire::actingAs($admin)
+            ->test(PricingPlanManager::class)
+            ->call('manageModules', $plan->id)
+            ->call('updateOptionDiscount', $userOption->id, '7.5')
+            ->assertHasNoErrors();
+
+        $this->assertSame(0, (int) $userOption->fresh()->discount_percent);
+    }
+
     public function test_promotion_is_opt_in_and_respects_exclusions(): void
     {
         ['plan' => $plan, 'sales' => $sales, 'cold' => $cold] = $this->makePlan();

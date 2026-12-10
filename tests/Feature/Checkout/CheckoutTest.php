@@ -46,8 +46,12 @@ class CheckoutTest extends TestCase
         return array_merge([
             'name' => 'علی محمدی',
             'mobile' => '09123456789',
+            'type' => 'individual',
+            'national_id' => '0013542419',
             'company' => null,
-            'national_id' => null,
+            'company_national_id' => null,
+            'address' => 'کرمان، خیابان شهید بهشتی، پلاک ۱۲',
+            'postal_code' => '7613654111',
         ], $overrides);
     }
 
@@ -508,6 +512,12 @@ class CheckoutTest extends TestCase
             ->assertOk()
             ->set('buyerName', 'علی محمدی')
             ->set('buyerMobile', '09123456789')
+            ->set('customerType', 'individual')
+            ->set('buyerNationalId', '0013542419')
+            ->set('buyerAddress', 'کرمان، خیابان شهید بهشتی، پلاک ۱۲')
+            ->set('buyerPostalCode', '7613654111')
+            ->call('goToReview')
+            ->assertSet('step', 'review')
             ->call('confirmOrder')
             ->assertRedirect();
 
@@ -516,6 +526,10 @@ class CheckoutTest extends TestCase
         // (1M + 2M) × 10 billed months — cloud plans carry no tax.
         $this->assertSame('30000000.00', $order->total_amount);
         $this->assertSame('30000000.00', $order->subtotal);
+        $this->assertSame('individual', $order->buyer_type);
+        $this->assertSame('0013542419', $order->buyer_national_id);
+        $this->assertNull($order->buyer_company_national_id);
+        $this->assertSame('7613654111', $order->buyer_postal_code);
     }
 
     public function test_checkout_form_rejects_invalid_plan(): void
@@ -532,7 +546,49 @@ class CheckoutTest extends TestCase
             ->test(CheckoutForm::class)
             ->set('buyerName', 'ع')
             ->set('buyerMobile', 'abc')
+            ->call('goToReview')
+            ->assertHasErrors(['buyerName', 'buyerMobile', 'buyerAddress', 'buyerPostalCode']);
+    }
+
+    public function test_checkout_form_rejects_invalid_national_id_and_postal_code(): void
+    {
+        Livewire::withQueryParams(['plan' => 'cloud-custom-bundle'])
+            ->test(CheckoutForm::class)
+            ->set('buyerName', 'علی محمدی')
+            ->set('buyerMobile', '09123456789')
+            ->set('customerType', 'individual')
+            ->set('buyerNationalId', '1234567890')
+            ->set('buyerAddress', 'کرمان، خیابان آزادی، پلاک ۱۰')
+            ->set('buyerPostalCode', '12345')
+            ->call('goToReview')
+            ->assertHasErrors(['buyerNationalId', 'buyerPostalCode']);
+    }
+
+    public function test_checkout_form_company_flow_and_type_switch_clears_opposite_fields(): void
+    {
+        Livewire::withQueryParams(['plan' => 'cloud-custom-bundle'])
+            ->test(CheckoutForm::class)
+            ->set('buyerName', 'علی محمدی')
+            ->set('buyerMobile', '09123456789')
+            ->set('customerType', 'individual')
+            ->set('buyerNationalId', '0013542419')
+            ->set('customerType', 'company')
+            ->assertSet('buyerNationalId', '')
+            ->set('buyerCompany', 'شرکت نمونه کویر')
+            ->set('buyerCompanyNationalId', '10100302783')
+            ->set('buyerAddress', 'تهران، خیابان ولیعصر، پلاک ۲۰')
+            ->set('buyerPostalCode', '1515653111')
+            ->call('goToReview')
+            ->assertSet('step', 'review')
+            ->assertSee('شرکت نمونه کویر')
             ->call('confirmOrder')
-            ->assertHasErrors();
+            ->assertRedirect();
+
+        $order = Order::latest('id')->first();
+        $this->assertNotNull($order);
+        $this->assertSame('company', $order->buyer_type);
+        $this->assertSame('شرکت نمونه کویر', $order->buyer_company);
+        $this->assertSame('10100302783', $order->buyer_company_national_id);
+        $this->assertNull($order->buyer_national_id);
     }
 }

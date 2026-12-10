@@ -50,14 +50,24 @@ body.acc-body {
     transition: width 0.25s ease, transform 0.3s ease;
 }
 
+.acc-sidebar__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    border-bottom: 1px solid var(--acc-border);
+    padding-left: 8px;
+}
+
 .acc-sidebar__brand {
     display: flex;
     align-items: center;
     gap: 10px;
     padding: 14px 18px;
-    border-bottom: 1px solid var(--acc-border);
     text-decoration: none;
     color: inherit;
+    min-width: 0;
+    flex: 1;
 }
 
 .acc-sidebar__brand img { max-height: 34px; }
@@ -74,27 +84,50 @@ body.acc-body {
     color: var(--acc-muted);
 }
 
+.acc-sidebar__close {
+    display: none;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    margin-left: 10px;
+    border: 1px solid var(--acc-border);
+    border-radius: 9px;
+    background: var(--acc-surface);
+    color: var(--acc-muted);
+    cursor: pointer;
+}
+
 .acc-nav {
     flex: 1;
     overflow-y: auto;
-    padding: 10px;
+    padding: 10px 10px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
 }
 
-.acc-nav a {
+.acc-nav__link,
+.acc-nav__group-btn {
     display: flex;
     align-items: center;
     gap: 10px;
+    width: 100%;
     padding: 9.5px 12px;
     border-radius: 9px;
     color: var(--acc-muted);
     font-size: 13px;
     font-weight: 600;
     text-decoration: none;
-    margin-bottom: 2px;
+    border: none;
+    background: transparent;
+    font-family: inherit;
+    text-align: right;
+    cursor: pointer;
     transition: background 0.15s ease, color 0.15s ease;
 }
 
-.acc-nav a i {
+.acc-nav__link i,
+.acc-nav__group-btn i:first-child {
     width: 19px;
     display: inline-grid;
     place-items: center;
@@ -105,19 +138,38 @@ body.acc-body {
     flex-shrink: 0;
 }
 
-.acc-nav a:hover {
+.acc-nav__link span,
+.acc-nav__group-btn span {
+    flex: 1;
+    min-width: 0;
+}
+
+.acc-nav__link:hover,
+.acc-nav__group-btn:hover {
     background: var(--acc-green-soft);
     color: var(--acc-primary);
 }
 
-.acc-nav a.is-active {
-    background: var(--acc-primary);
-    color: #fff;
+.acc-nav__link:hover i,
+.acc-nav__group-btn:hover i:first-child {
+    color: var(--acc-primary);
 }
 
-.acc-nav a.is-active i { color: var(--acc-gold-light); }
+.acc-nav__link.is-active {
+    background: var(--acc-primary);
+    color: #fff;
+    box-shadow: inset -3px 0 0 var(--acc-gold-light);
+}
 
-.acc-nav a .badge-dot {
+.acc-nav__link.is-active i { color: var(--acc-gold-light); }
+
+.acc-nav__link--child {
+    padding-right: 18px;
+    font-size: 12.5px;
+    font-weight: 600;
+}
+
+.acc-nav__link .badge-dot {
     margin-right: auto;
     background: var(--acc-danger);
     color: #fff;
@@ -125,6 +177,62 @@ body.acc-body {
     font-weight: 700;
     border-radius: 99px;
     padding: 1px 7px;
+}
+
+.acc-nav__group {
+    margin-top: 4px;
+}
+
+.acc-nav__group.is-current > .acc-nav__group-btn {
+    color: var(--acc-primary);
+    background: var(--acc-cream);
+}
+
+.acc-nav__group.is-current > .acc-nav__group-btn i:first-child {
+    color: var(--acc-primary);
+}
+
+.acc-nav__group-btn {
+    font-weight: 700;
+    color: var(--acc-dark);
+}
+
+.acc-nav__chevron {
+    width: auto !important;
+    margin-right: auto;
+    font-size: 10px !important;
+    color: #9AA59B !important;
+    transition: transform 0.2s ease;
+}
+
+.acc-nav__chevron.is-open {
+    transform: rotate(180deg);
+}
+
+.acc-nav__group-body {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    padding: 2px 0 6px;
+}
+
+.acc-nav__foot {
+    margin-top: auto;
+    padding-top: 10px;
+    border-top: 1px solid var(--acc-border);
+}
+
+.acc-nav__link--logout {
+    color: #9A3B35;
+}
+
+.acc-nav__link--logout i {
+    color: #B84B42;
+}
+
+.acc-nav__link--logout:hover {
+    background: #FBEDEC;
+    color: #9A3B35;
 }
 
 .acc-nav__sep {
@@ -597,7 +705,9 @@ body.acc-body {
 
 @media (max-width: 991.98px) {
     .acc-burger { display: grid; }
+    .acc-sidebar__close { display: grid; }
     .acc-sidebar {
+        width: min(300px, 88vw);
         transform: translateX(100%);
         box-shadow: -20px 0 60px rgba(4, 37, 48, 0.2);
     }

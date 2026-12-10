@@ -38,17 +38,19 @@
             <div style="padding:14px 18px 8px;font-size:13px;font-weight:800;display:flex;align-items:center;gap:8px;"><i class="fas fa-box" style="color:#076E57;"></i> اقلام سفارش و پیکربندی</div>
             <div class="acc-table-wrap" style="padding:0 0 6px;">
                 <table class="acc-table">
-                    <thead><tr><th>محصول</th><th>تعداد</th><th>قیمت واحد</th><th>جمع ردیف</th></tr></thead>
+                    <thead><tr><th>محصول</th><th>تعداد</th><th>قیمت واحد</th><th>تخفیف %</th><th>مبلغ تخفیف</th><th>جمع ردیف</th></tr></thead>
                     <tbody>
                     @forelse($order->items as $item)
                         <tr>
                             <td><span style="font-weight:600;font-size:12px;">{{ $item->product_name_snapshot }}</span>@if($item->sku_snapshot)<span style="display:block;font-size:10px;color:#454C59;direction:ltr;text-align:right;">SKU: {{ $item->sku_snapshot }}</span>@endif</td>
                             <td>{{ FormatHelper::faNum($item->quantity) }}</td>
                             <td><span class="acc-num">{{ FormatHelper::faMoney($item->unit_price) }}</span></td>
+                            <td>{{ FormatHelper::faNum((int) ($item->discount_percent ?? 0)) }}٪</td>
+                            <td><span class="acc-num">{{ FormatHelper::faMoney($item->discount_amount ?? 0) }}</span></td>
                             <td><span class="acc-num">{{ FormatHelper::faMoney($item->line_total) }}</span></td>
                         </tr>
                     @empty
-                        <tr><td colspan="4" style="color:#454C59;">ردیفی ثبت نشده است.</td></tr>
+                        <tr><td colspan="6" style="color:#454C59;">ردیفی ثبت نشده است.</td></tr>
                     @endforelse
                     </tbody>
                 </table>

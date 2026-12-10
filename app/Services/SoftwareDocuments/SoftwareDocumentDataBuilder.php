@@ -14,43 +14,13 @@ class SoftwareDocumentDataBuilder
     {
         $quote->loadMissing(['items', 'customer']);
 
-        $lines = [];
-        $taxTotal = (string) ($quote->tax_amount ?? '0');
-        $itemCount = max(1, $quote->items->count());
-        $taxPerLine = bcdiv($taxTotal, (string) $itemCount, 2);
-        $taxRemainder = $taxTotal;
-
-        foreach ($quote->items as $index => $item) {
-            $qty = max(1, (int) $item->quantity);
-            $unit = (string) $item->unit_price;
-            $discount = (string) ($item->discount_amount ?? '0');
-            $lineGross = bcmul($unit, (string) $qty, 2);
-            $lineNet = bcsub($lineGross, $discount, 2);
-            $discountPercent = bccomp($lineGross, '0', 2) === 1
-                ? bcmul(bcdiv($discount, $lineGross, 6), '100', 2)
-                : '0';
-
-            $isLast = $index === $quote->items->count() - 1;
-            $lineTax = $isLast ? $taxRemainder : $taxPerLine;
-            $taxRemainder = bcsub($taxRemainder, $lineTax, 2);
-            $linePayable = bcadd($lineNet, $lineTax, 2);
-
-            $lines[] = [
-                'row' => $index + 1,
-                'description' => trim((string) ($item->product_name_snapshot ?: 'قلم')),
-                'sku' => $item->sku_snapshot,
-                'qty' => $qty,
-                'unit_price' => $unit,
-                'line_gross' => $lineGross,
-                'discount_percent' => $discountPercent,
-                'discount_amount' => $discount,
-                'line_net' => $lineNet,
-                'tax' => $lineTax,
-                'line_payable' => $linePayable,
-            ];
-        }
+        [$lines, $linesGross, $linesDiscount] = $this->buildLines(
+            $quote->items,
+            (string) ($quote->tax_amount ?? '0')
+        );
 
         $customer = $quote->customer;
+        $documentDiscount = (string) ($quote->discount_amount ?? '0');
 
         return new SoftwareDocumentData(
             documentType: SoftwareDocumentType::PROFORMA,
@@ -69,8 +39,10 @@ class SoftwareDocumentDataBuilder
             ],
             lines: $lines,
             totals: [
-                'subtotal' => (string) $quote->subtotal,
-                'discount_amount' => (string) $quote->discount_amount,
+                'subtotal' => $linesGross,
+                'discount_amount' => bcadd($linesDiscount, $documentDiscount, 2),
+                'lines_discount_amount' => $linesDiscount,
+                'document_discount_amount' => $documentDiscount,
                 'tax_amount' => (string) $quote->tax_amount,
                 'total_amount' => (string) $quote->total_amount,
             ],
@@ -91,44 +63,14 @@ class SoftwareDocumentDataBuilder
         $order->loadMissing(['items', 'customer']);
 
         $type = $this->resolveOrderDocumentType($order);
-        $lines = [];
-        $taxTotal = (string) ($order->tax_amount ?? '0');
-        $itemCount = max(1, $order->items->count());
-        $taxPerLine = bcdiv($taxTotal, (string) $itemCount, 2);
-        $taxRemainder = $taxTotal;
-
-        foreach ($order->items as $index => $item) {
-            $qty = max(1, (int) $item->quantity);
-            $unit = (string) $item->unit_price;
-            $discount = (string) ($item->discount_amount ?? '0');
-            $lineGross = bcmul($unit, (string) $qty, 2);
-            $lineNet = bcsub($lineGross, $discount, 2);
-            $discountPercent = bccomp($lineGross, '0', 2) === 1
-                ? bcmul(bcdiv($discount, $lineGross, 6), '100', 2)
-                : '0';
-
-            $isLast = $index === $order->items->count() - 1;
-            $lineTax = $isLast ? $taxRemainder : $taxPerLine;
-            $taxRemainder = bcsub($taxRemainder, $lineTax, 2);
-            $linePayable = bcadd($lineNet, $lineTax, 2);
-
-            $lines[] = [
-                'row' => $index + 1,
-                'description' => trim((string) ($item->product_name_snapshot ?: 'قلم')),
-                'sku' => $item->sku_snapshot,
-                'qty' => $qty,
-                'unit_price' => $unit,
-                'line_gross' => $lineGross,
-                'discount_percent' => $discountPercent,
-                'discount_amount' => $discount,
-                'line_net' => $lineNet,
-                'tax' => $lineTax,
-                'line_payable' => $linePayable,
-            ];
-        }
+        [$lines, $linesGross, $linesDiscount] = $this->buildLines(
+            $order->items,
+            (string) ($order->tax_amount ?? '0')
+        );
 
         $customer = $order->customer;
         $snapshot = is_array($order->snapshot) ? $order->snapshot : [];
+        $documentDiscount = (string) ($order->discount_amount ?? '0');
 
         return new SoftwareDocumentData(
             documentType: $type,
@@ -142,13 +84,15 @@ class SoftwareDocumentDataBuilder
                 'email' => $customer?->email ?? ($snapshot['buyer_email'] ?? ''),
                 'company' => $order->buyer_company ?: ($customer?->company_name ?? ($snapshot['buyer_company'] ?? '')),
                 'national_id' => $order->buyer_national_id ?: ($customer?->national_id ?? ''),
-                'address' => $customer?->address ?? ($snapshot['buyer_address'] ?? ''),
+                'address' => $order->buyer_address ?: ($customer?->address ?? ($snapshot['buyer_address'] ?? '')),
                 'city' => $snapshot['buyer_city'] ?? '',
             ],
             lines: $lines,
             totals: [
-                'subtotal' => (string) $order->subtotal,
-                'discount_amount' => (string) $order->discount_amount,
+                'subtotal' => $linesGross,
+                'discount_amount' => bcadd($linesDiscount, $documentDiscount, 2),
+                'lines_discount_amount' => $linesDiscount,
+                'document_discount_amount' => $documentDiscount,
                 'tax_amount' => (string) $order->tax_amount,
                 'shipping_amount' => (string) ($order->shipping_amount ?? '0'),
                 'total_amount' => (string) $order->total_amount,
@@ -194,7 +138,7 @@ class SoftwareDocumentDataBuilder
                     'qty' => 1,
                     'unit_price' => '50000000',
                     'line_gross' => '50000000',
-                    'discount_percent' => '10.00',
+                    'discount_percent' => '10',
                     'discount_amount' => '5000000',
                     'line_net' => '45000000',
                     'tax' => '4500000',
@@ -207,7 +151,7 @@ class SoftwareDocumentDataBuilder
                     'qty' => 1,
                     'unit_price' => '20000000',
                     'line_gross' => '20000000',
-                    'discount_percent' => '0.00',
+                    'discount_percent' => '0',
                     'discount_amount' => '0',
                     'line_net' => '20000000',
                     'tax' => '2000000',
@@ -217,6 +161,8 @@ class SoftwareDocumentDataBuilder
             totals: [
                 'subtotal' => '70000000',
                 'discount_amount' => '5000000',
+                'lines_discount_amount' => '5000000',
+                'document_discount_amount' => '0',
                 'tax_amount' => '6500000',
                 'total_amount' => '71500000',
             ],
@@ -226,5 +172,64 @@ class SoftwareDocumentDataBuilder
             ],
             documentTerms: null,
         );
+    }
+
+    /**
+     * @param  \Illuminate\Support\Collection<int, mixed>|\Illuminate\Database\Eloquent\Collection<int, mixed>  $items
+     * @return array{0: array<int, array<string, mixed>>, 1: string, 2: string}
+     */
+    protected function buildLines($items, string $taxTotal): array
+    {
+        $lines = [];
+        $linesGross = '0.00';
+        $linesDiscount = '0.00';
+        $itemCount = max(1, $items->count());
+        $taxPerLine = bcdiv($taxTotal, (string) $itemCount, 2);
+        $taxRemainder = $taxTotal;
+
+        foreach ($items as $index => $item) {
+            $qty = max(1, (int) $item->quantity);
+            $unit = (string) bcadd((string) $item->unit_price, '0', 2);
+            $discount = (string) bcadd((string) ($item->discount_amount ?? '0'), '0', 2);
+            $lineGross = bcmul($unit, (string) $qty, 2);
+            $lineNet = (string) bcadd((string) ($item->line_total ?? bcsub($lineGross, $discount, 2)), '0', 2);
+
+            if (bccomp($lineNet, '0', 2) < 0) {
+                $lineNet = '0.00';
+            }
+
+            $storedPercent = (int) ($item->discount_percent ?? 0);
+            if ($storedPercent > 0) {
+                $discountPercent = (string) $storedPercent;
+            } elseif (bccomp($lineGross, '0', 2) === 1 && bccomp($discount, '0', 2) === 1) {
+                $discountPercent = (string) (int) round((float) bcmul(bcdiv($discount, $lineGross, 6), '100', 2));
+            } else {
+                $discountPercent = '0';
+            }
+
+            $isLast = $index === $items->count() - 1;
+            $lineTax = $isLast ? $taxRemainder : $taxPerLine;
+            $taxRemainder = bcsub($taxRemainder, $lineTax, 2);
+            $linePayable = bcadd($lineNet, $lineTax, 2);
+
+            $lines[] = [
+                'row' => $index + 1,
+                'description' => trim((string) ($item->product_name_snapshot ?: 'قلم')),
+                'sku' => $item->sku_snapshot,
+                'qty' => $qty,
+                'unit_price' => $unit,
+                'line_gross' => $lineGross,
+                'discount_percent' => $discountPercent,
+                'discount_amount' => $discount,
+                'line_net' => $lineNet,
+                'tax' => $lineTax,
+                'line_payable' => $linePayable,
+            ];
+
+            $linesGross = bcadd($linesGross, $lineGross, 2);
+            $linesDiscount = bcadd($linesDiscount, $discount, 2);
+        }
+
+        return [$lines, $linesGross, $linesDiscount];
     }
 }

@@ -72,6 +72,7 @@ class QuoteDetail extends Component
                     'sku_snapshot' => $item->sku_snapshot,
                     'quantity' => $item->quantity,
                     'unit_price' => $item->unit_price,
+                    'discount_percent' => (int) ($item->discount_percent ?? 0),
                     'discount_amount' => $item->discount_amount,
                     'line_total' => $item->line_total,
                 ]);

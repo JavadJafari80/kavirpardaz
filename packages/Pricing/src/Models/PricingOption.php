@@ -32,6 +32,7 @@ class PricingOption extends Model
         'required_module_id',
         'unit_label',
         'unit_price',
+        'discount_percent',
         'billing_mode',
         'min_quantity',
         'max_quantity',
@@ -44,6 +45,7 @@ class PricingOption extends Model
         'pricing_plan_id' => 'integer',
         'required_module_id' => 'integer',
         'unit_price' => 'decimal:2',
+        'discount_percent' => 'integer',
         'billing_mode' => 'string',
         'min_quantity' => 'integer',
         'max_quantity' => 'integer',
@@ -96,6 +98,36 @@ class PricingOption extends Model
         }
 
         return (string) bcadd((string) $this->unit_price, '0', 2);
+    }
+
+    public function hasDiscount(): bool
+    {
+        return (int) ($this->discount_percent ?? 0) > 0;
+    }
+
+    /**
+     * List unit price after the per-option promotional discount.
+     */
+    public function effectiveUnitPrice(?PricingPeriod $period = null): string
+    {
+        return $this->applyDiscountPercent($this->unitPriceFor($period));
+    }
+
+    public function applyDiscountPercent(string $price): string
+    {
+        $percent = max(0, min(100, (int) ($this->discount_percent ?? 0)));
+
+        if ($percent <= 0) {
+            return $price;
+        }
+
+        if ($percent >= 100) {
+            return '0.00';
+        }
+
+        $discount = bcdiv(bcmul($price, (string) $percent, 4), '100', 2);
+
+        return bcsub($price, $discount, 2);
     }
 
     public function clampQuantity(int $quantity): int

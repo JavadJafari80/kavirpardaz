@@ -3,11 +3,14 @@
 namespace Packages\Sales\Services;
 
 use App\Helpers\GeneralHelper;
+use App\Support\IranIdentityValidator;
+use App\Support\SoftwareDocuments\CalculationItemMapper;
 use Packages\Customers\Models\Customer;
 use Packages\Sales\Models\Order;
 use Packages\Pricing\Models\PricingPeriod;
 use Packages\Pricing\Models\PricingPlan;
 use Packages\Pricing\Services\ModulePricingService;
+use Packages\Sales\Support\CheckoutBuyerValidator;
 use App\Models\User;
 use App\Models\UserNotification;
 use Packages\Sales\Notifications\OrderCreatedNotification;
@@ -26,10 +29,10 @@ use Illuminate\Validation\ValidationException;
  */
 class CheckoutService
 {
-    /** Iranian mobile: 09xxxxxxxxx (after digit normalisation). */
-    private const MOBILE_PATTERN = '/^09\d{9}$/';
-
-    public function __construct(private ModulePricingService $pricing) {}
+    public function __construct(
+        private ModulePricingService $pricing,
+        private CheckoutBuyerValidator $buyerValidator,
+    ) {}
 
     /**
      * Normalises a Persian/Arabic digit mobile number to its canonical form.
@@ -37,19 +40,9 @@ class CheckoutService
      */
     public function normalizeMobile(string $mobile): ?string
     {
-        $digits = preg_replace('/[^0-9]/', '', GeneralHelper::persianToEnglishNumbers(trim($mobile)));
-
-        if ($digits === '' || $digits === null) {
-            return null;
-        }
-
-        if (str_starts_with($digits, '989') && strlen($digits) === 12) {
-            $digits = '0'.substr($digits, 2);
-        } elseif (str_starts_with($digits, '9') && strlen($digits) === 10) {
-            $digits = '0'.$digits;
-        }
-
-        return preg_match(self::MOBILE_PATTERN, $digits) === 1 ? $digits : null;
+        return IranIdentityValidator::normalizeMobile(
+            GeneralHelper::persianToEnglishNumbers(trim($mobile))
+        );
     }
 
     /**
@@ -106,7 +99,16 @@ class CheckoutService
      *
      * @param  array<int, int|string>  $moduleIds
      * @param  array<int|string, int|string>  $optionQuantities
-     * @param  array{name: string, mobile: string, company?: ?string, national_id?: ?string}  $buyer
+     * @param  array{
+     *   name: string,
+     *   mobile: string,
+     *   type?: string,
+     *   company?: ?string,
+     *   national_id?: ?string,
+     *   company_national_id?: ?string,
+     *   address?: string,
+     *   postal_code?: string
+     * }  $buyer
      */
     public function createOrder(
         string $planSlug,
@@ -116,44 +118,47 @@ class CheckoutService
         array $buyer,
         ?User $user = null
     ): Order {
-        $name = trim((string) ($buyer['name'] ?? ''));
-        $mobile = $this->normalizeMobile((string) ($buyer['mobile'] ?? ''));
-        $company = trim((string) ($buyer['company'] ?? '')) ?: null;
-        $nationalId = trim((string) ($buyer['national_id'] ?? '')) ?: null;
-
-        if ($name === '' || mb_strlen($name) < 3) {
-            throw ValidationException::withMessages(['name' => 'نام و نام خانوادگی را کامل وارد کنید.']);
-        }
-
-        if ($mobile === null) {
-            throw ValidationException::withMessages(['mobile' => 'شماره موبایل معتبر نیست (مثال: ۰۹۱۲۳۴۵۶۷۸۹).']);
-        }
-
-        if ($nationalId !== null && ! preg_match('/^\d{10}$/', $nationalId)) {
-            throw ValidationException::withMessages(['national_id' => 'شناسه ملی/کد اقتصادی باید ۱۰ رقم باشد.']);
-        }
+        $identity = $this->buyerValidator->validated($buyer);
 
         $context = $this->buildContext($planSlug, $moduleIds, $optionQuantities, $periodMonths);
         $calculation = $context['calculation'];
         $plan = $context['plan'];
         $period = $context['period'];
 
-        $order = DB::transaction(function () use ($plan, $period, $calculation, $mobile, $name, $company, $nationalId, $user) {
+        $order = DB::transaction(function () use ($plan, $period, $calculation, $identity, $user) {
             $customer = Customer::withTrashed()->firstOrCreate(
-                ['mobile' => $mobile],
-                ['full_name' => $name, 'type' => Customer::TYPE_INDIVIDUAL, 'status' => Customer::STATUS_ACTIVE]
+                ['mobile' => $identity['mobile']],
+                [
+                    'full_name' => $identity['name'],
+                    'type' => $identity['type'],
+                    'status' => Customer::STATUS_ACTIVE,
+                ]
             );
 
             if ($customer->trashed()) {
                 $customer->restore();
             }
 
-            if ($company) {
-                $customer->fill(['company_name' => $company]);
-            }
+            // فقط فیلدهای مرتبط با همین سفارش به‌روز می‌شوند؛ هویت نوع دیگر پاک نمی‌شود.
+            $customer->fill([
+                'full_name' => $identity['name'],
+                'type' => $identity['type'],
+                'address' => $identity['address'],
+                'postal_code' => $identity['postal_code'],
+                'status' => Customer::STATUS_ACTIVE,
+            ]);
 
-            if ($nationalId) {
-                $customer->fill(['national_id' => $nationalId]);
+            if ($identity['type'] === Customer::TYPE_INDIVIDUAL) {
+                $customer->fill([
+                    'national_id' => $identity['national_id'],
+                ]);
+            } else {
+                $customer->fill([
+                    'company_name' => $identity['company'],
+                    'company_national_id' => $identity['company_national_id'],
+                    'company_address' => $identity['address'],
+                    'company_postal_code' => $identity['postal_code'],
+                ]);
             }
 
             if ($customer->isDirty()) {
@@ -176,21 +181,28 @@ class CheckoutService
                 'tax_amount' => $calculation['tax_amount'],
                 'total_amount' => $calculation['total'],
                 'paid_amount' => '0.00',
-                'buyer_name' => $name,
-                'buyer_mobile' => $mobile,
-                'buyer_company' => $company,
-                'buyer_national_id' => $nationalId,
+                'buyer_name' => $identity['name'],
+                'buyer_mobile' => $identity['mobile'],
+                'buyer_company' => $identity['company'],
+                'buyer_national_id' => $identity['national_id'],
+                'buyer_type' => $identity['type'],
+                'buyer_company_national_id' => $identity['company_national_id'],
+                'buyer_address' => $identity['address'],
+                'buyer_postal_code' => $identity['postal_code'],
                 'snapshot' => $this->buildSnapshot($plan, $period, $calculation),
             ]);
 
             foreach ($calculation['items'] as $item) {
+                $amounts = CalculationItemMapper::toPersistedAmounts($item);
+
                 $order->items()->create([
                     'product_name_snapshot' => $item['name'],
                     'sku_snapshot' => $item['type'].'-'.($item['id'] ?? 'base'),
-                    'quantity' => max(1, (int) $item['quantity']),
-                    'unit_price' => $item['unit_price'],
-                    'discount_amount' => '0.00',
-                    'line_total' => $item['line_total'],
+                    'quantity' => $amounts['quantity'],
+                    'unit_price' => $amounts['unit_price'],
+                    'discount_percent' => $amounts['discount_percent'],
+                    'discount_amount' => $amounts['discount_amount'],
+                    'line_total' => $amounts['line_total'],
                 ]);
             }
 
@@ -202,7 +214,7 @@ class CheckoutService
             OrderCreatedNotification::class,
             $order,
             'سفارش جدید ثبت شد: '.$order->order_number,
-            'سفارش «'.$plan->name.'» به مبلغ '.$order->total_amount.' '.$order->getCurrency().' توسط '.($user?->name ?? $name).' ثبت شد.'
+            'سفارش «'.$plan->name.'» به مبلغ '.$order->total_amount.' '.$order->getCurrency().' توسط '.($user?->name ?? $identity['name']).' ثبت شد.'
         );
 
         return $order;
@@ -240,6 +252,8 @@ class CheckoutService
                     'name' => $item['name'],
                     'quantity' => (int) $item['quantity'],
                     'unit_price' => $item['unit_price'],
+                    'list_price' => $item['list_price'] ?? $item['unit_price'],
+                    'discount_percent' => (int) ($item['discount_percent'] ?? 0),
                     'line_total' => $item['line_total'],
                 ])->values()->all(),
             'options' => collect($calculation['option_details'] ?? [])
@@ -249,6 +263,8 @@ class CheckoutService
                     'name' => $option['name'],
                     'quantity' => (int) $option['quantity'],
                     'unit_price' => $option['unit_price'],
+                    'list_price' => $option['list_price'] ?? $option['unit_price'],
+                    'discount_percent' => (int) ($option['discount_percent'] ?? 0),
                     'line_total' => $option['line_total'],
                 ])->values()->all(),
             'currency' => $calculation['currency'],

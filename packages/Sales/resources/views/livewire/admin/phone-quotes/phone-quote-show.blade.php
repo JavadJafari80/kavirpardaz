@@ -108,6 +108,8 @@
                             <th>شرح</th>
                             <th style="width:90px;">تعداد</th>
                             <th style="width:140px;">فی</th>
+                            <th style="width:90px;">تخفیف %</th>
+                            <th style="width:140px;">مبلغ تخفیف</th>
                             <th style="width:140px;">جمع</th>
                         </tr>
                         </thead>
@@ -117,6 +119,8 @@
                                 <td class="text-kp-text-700">{{ $item->product_name_snapshot }}</td>
                                 <td class="text-kp-text-500 text-xs">{{ $item->quantity }}</td>
                                 <td class="text-kp-text-500 text-xs">{{ number_format((float) $item->unit_price) }}</td>
+                                <td class="text-kp-text-500 text-xs">{{ (int) ($item->discount_percent ?? 0) }}٪</td>
+                                <td class="text-kp-text-500 text-xs">{{ number_format((float) ($item->discount_amount ?? 0)) }}</td>
                                 <td class="font-medium text-kp-text-900">{{ number_format((float) $item->line_total) }}</td>
                             </tr>
                         @endforeach

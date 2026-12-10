@@ -114,6 +114,8 @@
                             <th>شرح</th>
                             <th>تعداد</th>
                             <th>فی</th>
+                            <th>تخفیف %</th>
+                            <th>مبلغ تخفیف</th>
                             <th>جمع</th>
                         </tr>
                         </thead>
@@ -123,6 +125,8 @@
                                 <td>{{ $item->product_name_snapshot }}</td>
                                 <td>{{ $item->quantity }}</td>
                                 <td>{{ number_format((float) $item->unit_price) }}</td>
+                                <td>{{ (int) ($item->discount_percent ?? 0) }}٪</td>
+                                <td>{{ number_format((float) ($item->discount_amount ?? 0)) }}</td>
                                 <td>{{ number_format((float) $item->line_total) }}</td>
                             </tr>
                         @endforeach

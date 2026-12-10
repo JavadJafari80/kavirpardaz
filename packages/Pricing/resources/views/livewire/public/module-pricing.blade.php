@@ -895,7 +895,9 @@
                                         $details = $calculation['option_details'][$optionId] ?? null;
                                         $available = $details['available'] ?? true;
                                         $quantity = (int) ($optionQuantities[$optionId] ?? 0);
-                                        $unitPrice = $details['unit_price'] ?? (float) $option->unit_price;
+                                        $unitPrice = $details['unit_price'] ?? (float) $option->effectiveUnitPrice();
+                                        $listPrice = $details['list_price'] ?? (float) $option->unit_price;
+                                        $optionDiscountPercent = (int) ($details['discount_percent'] ?? $option->discount_percent ?? 0);
                                         $lineTotal = $details['line_total'] ?? 0;
                                     @endphp
                                     <div wire:key="option-{{ $optionId }}" class="kp-mp-option {{ $available ? '' : 'is-disabled' }}">
@@ -937,7 +939,20 @@
                                         @endif
                                         <div class="kp-mp-option-price-row">
                                             <span>قیمت {{ $option->unit_label }}</span>
-                                            <strong>قیمت: {{ number_format((float) $unitPrice, 0) }} {{ $calculation['currency'] ?? $plan->currency }}</strong>
+                                            <strong>
+                                                @if($optionDiscountPercent > 0 && ! $option->isSystemSumMultiplier())
+                                                    <span style="display:block;font-size:0.72rem;color:#9AA59B;text-decoration:line-through;font-weight:600;">
+                                                        {{ number_format((float) $listPrice, 0) }} {{ $calculation['currency'] ?? $plan->currency }}
+                                                    </span>
+                                                    قیمت: {{ number_format((float) $unitPrice, 0) }} {{ $calculation['currency'] ?? $plan->currency }}
+                                                    <span style="display:block;font-size:0.68rem;color:#076E57;font-weight:700;">{{ $optionDiscountPercent }}٪ تخفیف</span>
+                                                @elseif($optionDiscountPercent > 0)
+                                                    قیمت: {{ number_format((float) $unitPrice, 0) }} {{ $calculation['currency'] ?? $plan->currency }}
+                                                    <span style="display:block;font-size:0.68rem;color:#076E57;font-weight:700;">{{ $optionDiscountPercent }}٪ تخفیف</span>
+                                                @else
+                                                    قیمت: {{ number_format((float) $unitPrice, 0) }} {{ $calculation['currency'] ?? $plan->currency }}
+                                                @endif
+                                            </strong>
                                         </div>
                                         @if($quantity > 0)
                                             <div class="kp-mp-option-price-row">

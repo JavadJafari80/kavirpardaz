@@ -211,29 +211,49 @@
             @endif
             <div><span>خریدار</span><strong class="rtl">{{ $order->getBuyerDisplayName() }}</strong></div>
             <div><span>موبایل</span><strong>{{ $order->getBuyerDisplayMobile() }}</strong></div>
+            @if ($order->buyer_type)
+                <div><span>نوع مشتری</span><strong class="rtl">{{ $order->buyer_type === 'company' ? 'شخص حقوقی' : 'شخص حقیقی' }}</strong></div>
+            @endif
             @if ($order->buyer_company)
-                <div><span>کسب‌وکار / شرکت</span><strong class="rtl">{{ $order->buyer_company }}</strong></div>
+                <div><span>نام شرکت</span><strong class="rtl">{{ $order->buyer_company }}</strong></div>
             @endif
             @if ($order->buyer_national_id)
-                <div><span>شناسه ملی / کد اقتصادی</span><strong>{{ $order->buyer_national_id }}</strong></div>
+                <div><span>کد ملی</span><strong>{{ $order->buyer_national_id }}</strong></div>
+            @endif
+            @if ($order->buyer_company_national_id)
+                <div><span>شناسه ملی شرکت</span><strong>{{ $order->buyer_company_national_id }}</strong></div>
+            @endif
+            @if ($order->buyer_address)
+                <div><span>آدرس</span><strong class="rtl">{{ $order->buyer_address }}</strong></div>
+            @endif
+            @if ($order->buyer_postal_code)
+                <div><span>کد پستی</span><strong>{{ $order->buyer_postal_code }}</strong></div>
             @endif
         </div>
 
         <table class="kp-table">
             <thead>
             <tr>
-                <th style="width: 55%;">شرح</th>
-                <th class="num" style="width: 12%;">تعداد</th>
-                <th class="num" style="width: 18%;">قیمت واحد</th>
-                <th class="num" style="width: 18%;">مبلغ کل</th>
+                <th style="width: 34%;">شرح</th>
+                <th class="num" style="width: 8%;">تعداد</th>
+                <th class="num" style="width: 14%;">قیمت واحد</th>
+                <th class="num" style="width: 10%;">تخفیف %</th>
+                <th class="num" style="width: 14%;">مبلغ تخفیف</th>
+                <th class="num" style="width: 20%;">مبلغ کل</th>
             </tr>
             </thead>
             <tbody>
             @foreach ($order->items as $item)
+                @php
+                    $itemDiscountPercent = (int) ($item->discount_percent ?? 0);
+                    $itemDiscountAmount = (float) ($item->discount_amount ?? 0);
+                @endphp
                 <tr>
                     <td>{{ $item->product_name_snapshot }}</td>
                     <td class="num">{{ $item->quantity }}</td>
                     <td class="num">{{ number_format((float) $item->unit_price, 0) }}</td>
+                    <td class="num">{{ $itemDiscountPercent }}٪</td>
+                    <td class="num">{{ $itemDiscountAmount > 0 ? number_format($itemDiscountAmount, 0) : '—' }}</td>
                     <td class="num">{{ number_format((float) $item->line_total, 0) }}</td>
                 </tr>
             @endforeach

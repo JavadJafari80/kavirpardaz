@@ -28,17 +28,19 @@
         <div style="padding:14px 18px 8px;font-size:13px;font-weight:800;display:flex;align-items:center;gap:8px;"><i class="fas fa-list" style="color:#076E57;"></i> اقلام پیش‌فاکتور</div>
         <div class="acc-table-wrap" style="padding:0 0 6px;">
             <table class="acc-table">
-                <thead><tr><th>شرح</th><th>تعداد</th><th>قیمت واحد</th><th>جمع</th></tr></thead>
+                <thead><tr><th>شرح</th><th>تعداد</th><th>قیمت واحد</th><th>تخفیف %</th><th>مبلغ تخفیف</th><th>جمع</th></tr></thead>
                 <tbody>
                 @forelse($quote->items as $item)
                     <tr>
-                        <td><span style="font-size:12px;font-weight:600;">{{ $item->description_snapshot ?? $item->title_snapshot ?? ($item->product?->name ?? '—') }}</span></td>
+                        <td><span style="font-size:12px;font-weight:600;">{{ $item->product_name_snapshot ?? $item->description_snapshot ?? $item->title_snapshot ?? ($item->product?->name ?? '—') }}</span></td>
                         <td>{{ FormatHelper::faNum($item->quantity) }}</td>
                         <td><span class="acc-num">{{ FormatHelper::faMoney($item->unit_price) }}</span></td>
+                        <td>{{ FormatHelper::faNum((int) ($item->discount_percent ?? 0)) }}٪</td>
+                        <td><span class="acc-num">{{ FormatHelper::faMoney($item->discount_amount ?? 0) }}</span></td>
                         <td><span class="acc-num">{{ FormatHelper::faMoney($item->line_total) }}</span></td>
                     </tr>
                 @empty
-                    <tr><td colspan="4" style="color:#454C59;">ردیفی ثبت نشده است.</td></tr>
+                    <tr><td colspan="6" style="color:#454C59;">ردیفی ثبت نشده است.</td></tr>
                 @endforelse
                 </tbody>
             </table>

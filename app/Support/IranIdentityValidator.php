@@ -58,6 +58,56 @@ class IranIdentityValidator
         return $remainder < 2 ? $check === $remainder : $check === (11 - $remainder);
     }
 
+    public static function normalizeCompanyNationalId(?string $value): ?string
+    {
+        if ($value === null || $value === '') {
+            return null;
+        }
+
+        $digits = preg_replace('/\D+/', '', (string) $value) ?? '';
+
+        return strlen($digits) === 11 ? $digits : null;
+    }
+
+    public static function isValidCompanyNationalId(?string $value): bool
+    {
+        $code = self::normalizeCompanyNationalId($value);
+        if ($code === null) {
+            return false;
+        }
+
+        if (preg_match('/^(\d)\1{10}$/', $code)) {
+            return false;
+        }
+
+        $weights = [29, 27, 23, 19, 17, 29, 27, 23, 19, 17];
+        $sum = 0;
+        for ($i = 0; $i < 10; $i++) {
+            $sum += ((int) $code[$i]) * $weights[$i];
+        }
+
+        $remainder = $sum % 11;
+        $control = $remainder === 10 ? 0 : $remainder;
+
+        return ((int) $code[10]) === $control;
+    }
+
+    public static function normalizePostalCode(?string $value): ?string
+    {
+        if ($value === null || $value === '') {
+            return null;
+        }
+
+        $digits = preg_replace('/\D+/', '', (string) $value) ?? '';
+
+        return strlen($digits) === 10 ? $digits : null;
+    }
+
+    public static function isValidPostalCode(?string $value): bool
+    {
+        return self::normalizePostalCode($value) !== null;
+    }
+
     public static function normalizeIban(?string $value): ?string
     {
         if ($value === null || $value === '') {

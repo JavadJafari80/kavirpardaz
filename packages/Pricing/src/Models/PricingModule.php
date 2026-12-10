@@ -19,6 +19,7 @@ class PricingModule extends Model
         'description',
         'category',
         'price',
+        'discount_percent',
         'billing_mode',
         'is_required',
         'prerequisite_ids',
@@ -32,6 +33,7 @@ class PricingModule extends Model
     protected $casts = [
         'pricing_plan_id' => 'integer',
         'price' => 'decimal:2',
+        'discount_percent' => 'integer',
         'billing_mode' => 'string',
         'is_required' => 'boolean',
         'prerequisite_ids' => 'array',
@@ -121,5 +123,35 @@ class PricingModule extends Model
     public function isRecurring(): bool
     {
         return $this->billing_mode === PricingPlan::BILLING_MONTHLY;
+    }
+
+    public function hasDiscount(): bool
+    {
+        return (int) ($this->discount_percent ?? 0) > 0;
+    }
+
+    /**
+     * List price after the per-module promotional discount.
+     */
+    public function effectiveUnitPrice(): string
+    {
+        return $this->applyDiscountPercent((string) bcadd((string) $this->price, '0', 2));
+    }
+
+    public function applyDiscountPercent(string $price): string
+    {
+        $percent = max(0, min(100, (int) ($this->discount_percent ?? 0)));
+
+        if ($percent <= 0) {
+            return $price;
+        }
+
+        if ($percent >= 100) {
+            return '0.00';
+        }
+
+        $discount = bcdiv(bcmul($price, (string) $percent, 4), '100', 2);
+
+        return bcsub($price, $discount, 2);
     }
 }

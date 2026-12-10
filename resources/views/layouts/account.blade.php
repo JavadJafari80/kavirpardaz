@@ -62,77 +62,37 @@
 <div class="lg:hidden">
     <x-public.app.header :title="$appHeaderTitle" />
 </div>
-<div class="acc-layout" x-data="{ mobileOpen: false }" :class="mobileOpen ? 'is-mobile-open' : ''">
+<div
+    class="acc-layout"
+    x-data="{ mobileOpen: false }"
+    :class="mobileOpen ? 'is-mobile-open' : ''"
+    @acc-nav-close.window="mobileOpen = false"
+    @keydown.escape.window="mobileOpen = false"
+>
 
     {{-- نوار کناری --}}
-    <aside class="acc-sidebar">
-        <a href="{{ route('home') }}" class="acc-sidebar__brand">
-            @if(SettingsHelper::get('logo_main') && Storage::disk('public')->exists(SettingsHelper::get('logo_main')))
-                <img src="{{ Storage::url(SettingsHelper::get('logo_main')) }}" alt="لوگو">
-            @else
-                <span class="acc-brand-fallback">ک</span>
-            @endif
-            <span>
-                <span class="name d-block">{{ SettingsHelper::get('site_title', 'کویر پرداز ارگ') }}</span>
-                <span class="sub">پنل کاربری</span>
-            </span>
-        </a>
-
-        <nav class="acc-nav" aria-label="منوی پنل کاربری">
-            <a href="{{ route('account.dashboard') }}" class="{{ request()->routeIs('account.dashboard') ? 'is-active' : '' }}">
-                <i class="fas fa-house"></i> داشبورد
-            </a>
-            <a href="{{ route('account.orders') }}" class="{{ request()->routeIs('account.orders*') ? 'is-active' : '' }}">
-                <i class="fas fa-cart-shopping"></i> سفارش‌های من
-            </a>
-            <a href="{{ route('account.store-orders') }}" class="{{ request()->routeIs('account.store-orders') ? 'is-active' : '' }}">
-                <i class="fas fa-microchip"></i> سفارش‌های سخت‌افزار
-            </a>
-            <a href="{{ route('account.wishlist') }}" class="{{ request()->routeIs('account.wishlist') ? 'is-active' : '' }}">
-                <i class="far fa-heart"></i> علاقه‌مندی سخت‌افزار
-            </a>
-            <a href="{{ route('account.consultations') }}" class="{{ request()->routeIs('account.consultations*') ? 'is-active' : '' }}">
-                <i class="far fa-calendar-check"></i> جلسات مشاوره من
-            </a>
-            <a href="{{ route('account.payments') }}" class="{{ request()->routeIs('account.payments') ? 'is-active' : '' }}">
-                <i class="fas fa-credit-card"></i> پرداخت‌ها و تراکنش‌ها
-            </a>
-            <a href="{{ route('account.wallet') }}" class="{{ request()->routeIs('account.wallet*') ? 'is-active' : '' }}">
-                <i class="fas fa-wallet"></i> کیف پول من
-            </a>
-            <a href="{{ route('account.invoices') }}" class="{{ request()->routeIs('account.invoices*') ? 'is-active' : '' }}">
-                <i class="far fa-file-lines"></i> پیش‌فاکتورها
-            </a>
-            <a href="{{ route('account.notifications') }}" class="{{ request()->routeIs('account.notifications') ? 'is-active' : '' }}">
-                <i class="far fa-bell"></i> اعلان‌ها
-                @if($unreadNotifications > 0)
-                    <span class="badge-dot">{{ FormatHelper::faNum(min($unreadNotifications, 9)) }}{{ $unreadNotifications > 9 ? '+' : '' }}</span>
+    <aside class="acc-sidebar" id="acc-sidebar">
+        <div class="acc-sidebar__head">
+            <a href="{{ route('home') }}" class="acc-sidebar__brand">
+                @if(SettingsHelper::get('logo_main') && Storage::disk('public')->exists(SettingsHelper::get('logo_main')))
+                    <img src="{{ Storage::url(SettingsHelper::get('logo_main')) }}" alt="لوگو">
+                @else
+                    <span class="acc-brand-fallback">ک</span>
                 @endif
+                <span>
+                    <span class="name d-block">{{ SettingsHelper::get('site_title', 'کویر پرداز ارگ') }}</span>
+                    <span class="sub">پنل کاربری</span>
+                </span>
             </a>
-            <a href="{{ route('account.profile') }}" class="{{ request()->routeIs('account.profile') ? 'is-active' : '' }}">
-                <i class="far fa-id-badge"></i> اطلاعات حساب
-            </a>
-            <a href="{{ route('account.support') }}" class="{{ request()->routeIs('account.support') ? 'is-active' : '' }}">
-                <i class="far fa-circle-question"></i> پشتیبانی و درخواست‌ها
-            </a>
-            <div class="acc-nav__sep">سایت</div>
-            <a href="{{ route('consultation.booking') }}">
-                <i class="far fa-calendar-plus"></i> رزرو جلسه مشاوره
-            </a>
-            <a href="{{ route('shop.index') }}">
-                <i class="fas fa-microchip"></i> سخت‌افزار
-            </a>
-            <a href="{{ route('home') }}">
-                <i class="fas fa-laptop-code"></i> مشاهده نرم‌افزارها
-            </a>
-            <a href="{{ route('logout') }}" onclick="event.preventDefault(); document.getElementById('acc-logout-form').submit();">
-                <i class="fas fa-arrow-right-from-bracket"></i> خروج از حساب
-            </a>
-            <form id="acc-logout-form" action="{{ route('logout') }}" method="POST" style="display:none;">@csrf</form>
-        </nav>
+            <button type="button" class="acc-sidebar__close" @click="mobileOpen = false" aria-label="بستن منو">
+                <i class="fas fa-xmark" aria-hidden="true"></i>
+            </button>
+        </div>
+
+        <x-account.sidebar-nav :unread-notifications="$unreadNotifications" />
     </aside>
 
-    <div class="acc-overlay" @click="mobileOpen = false"></div>
+    <div class="acc-overlay" @click="mobileOpen = false" aria-hidden="true"></div>
 
     {{-- محتوا --}}
     <div class="acc-content">

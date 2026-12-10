@@ -189,6 +189,7 @@
                                     <th>نام ماژول</th>
                                     <th style="width: 130px;">دسته</th>
                                     <th style="width: 140px;">قیمت</th>
+                                    <th style="width: 120px;">تخفیف %</th>
                                     <th style="width: 170px;">نقش</th>
                                     <th style="width: 90px;">پیش‌نیاز</th>
                                     <th style="width: 100px;">وضعیت</th>
@@ -207,7 +208,28 @@
                                             @endif
                                         </td>
                                         <td class="kp-cell-muted">{{ $categories[$module->category] ?? $module->category }}</td>
-                                        <td class="kp-cell-num">{{ number_format((float) $module->price, 0) }} {{ $activePlan->currency }}</td>
+                                        <td class="kp-cell-num">
+                                            {{ number_format((float) $module->price, 0) }} {{ $activePlan->currency }}
+                                            @if($module->hasDiscount())
+                                                <div class="text-[10px] text-kp-green-900 font-bold mt-0.5">
+                                                    نهایی: {{ number_format((float) $module->effectiveUnitPrice(), 0) }}
+                                                </div>
+                                            @endif
+                                        </td>
+                                        <td>
+                                            <div class="flex items-center gap-1 justify-end" dir="ltr">
+                                                <input type="number"
+                                                       min="0"
+                                                       max="100"
+                                                       step="1"
+                                                       value="{{ (int) ($module->discount_percent ?? 0) }}"
+                                                       wire:change="updateModuleDiscount({{ $module->id }}, $event.target.value)"
+                                                       class="input-kp !py-1 !px-2 text-center"
+                                                       style="width: 78px;"
+                                                       title="درصد تخفیف این ماژول (عدد صحیح ۰ تا ۱۰۰)">
+                                                <span class="text-xs text-kp-text-500">%</span>
+                                            </div>
+                                        </td>
                                         <td>
                                             <div class="flex flex-wrap gap-1">
                                                 @if($module->is_required)
@@ -359,6 +381,7 @@
                                     <th style="width: 180px;">نوع محاسبه</th>
                                     <th style="width: 90px;">واحد</th>
                                     <th style="width: 140px;">قیمت واحد</th>
+                                    <th style="width: 100px;">تخفیف %</th>
                                     <th style="width: 110px;">بازه تعداد</th>
                                     <th style="width: 150px;">ماژول لازم</th>
                                     <th style="width: 100px;">وضعیت</th>
@@ -382,7 +405,26 @@
                                                 جمع سیستم‌های اصلی
                                             @else
                                                 {{ number_format((float) $option->unit_price, 0) }} {{ $activePlan->currency }}
+                                                @if($option->hasDiscount())
+                                                    <div class="text-[10px] text-kp-green-900 font-bold mt-0.5">
+                                                        نهایی: {{ number_format((float) $option->effectiveUnitPrice(), 0) }}
+                                                    </div>
+                                                @endif
                                             @endif
+                                        </td>
+                                        <td>
+                                            <div class="flex items-center gap-1 justify-end" dir="ltr">
+                                                <input type="number"
+                                                       min="0"
+                                                       max="100"
+                                                       step="1"
+                                                       value="{{ (int) ($option->discount_percent ?? 0) }}"
+                                                       wire:change="updateOptionDiscount({{ $option->id }}, $event.target.value)"
+                                                       class="input-kp !py-1 !px-2 text-center"
+                                                       style="width: 78px;"
+                                                       title="درصد تخفیف این امکان جانبی (عدد صحیح ۰ تا ۱۰۰)">
+                                                <span class="text-xs text-kp-text-500">%</span>
+                                            </div>
                                         </td>
                                         <td class="kp-cell-num">{{ $option->min_quantity }} تا {{ $option->max_quantity }}</td>
                                         <td class="kp-cell-muted">{{ $option->requiredModule?->name ?? '—' }}</td>
@@ -726,6 +768,12 @@
                     @error('modulePrice') <p class="error-text">{{ $message }}</p> @enderror
                 </div>
                 <div>
+                    <label class="form-label">تخفیف ماژول (%)</label>
+                    <input type="number" wire:model="moduleDiscountPercent" min="0" max="100" step="1" class="input-kp @error('moduleDiscountPercent') field-error @enderror" dir="ltr">
+                    <p class="text-xs text-slate-500 mt-1">عدد صحیح ۰ تا ۱۰۰؛ بدون تخفیف مقدار ۰ بگذارید.</p>
+                    @error('moduleDiscountPercent') <p class="error-text">{{ $message }}</p> @enderror
+                </div>
+                <div>
                     <label class="form-label">نوع صورت‌حساب</label>
                     <select wire:model="moduleBillingMode" class="input-kp">
                         <option value="one_time">یک‌بار (نرم‌افزار/لایسنس)</option>
@@ -872,6 +920,12 @@
                     <input type="number" wire:model="optionUnitPrice" min="0" step="0.01" class="input-kp @error('optionUnitPrice') field-error @enderror">
                     @error('optionUnitPrice') <p class="error-text">{{ $message }}</p> @enderror
                     <p class="text-xs text-slate-500 mt-1">در نوع «جمع سیستم‌های اصلی» این مبلغ استفاده نمی‌شود و قیمت هر واحد از جمع سیستم‌های انتخاب‌شده محاسبه می‌شود.</p>
+                </div>
+                <div>
+                    <label class="form-label">تخفیف امکان جانبی (%)</label>
+                    <input type="number" wire:model="optionDiscountPercent" min="0" max="100" step="1" class="input-kp @error('optionDiscountPercent') field-error @enderror" dir="ltr">
+                    <p class="text-xs text-slate-500 mt-1">عدد صحیح ۰ تا ۱۰۰؛ بدون تخفیف مقدار ۰ بگذارید.</p>
+                    @error('optionDiscountPercent') <p class="error-text">{{ $message }}</p> @enderror
                 </div>
                 <div>
                     <label class="form-label">نوع صورت‌حساب</label>

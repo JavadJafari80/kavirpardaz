@@ -20,6 +20,7 @@ class OrderItem extends Model
         'sku_snapshot',
         'quantity',
         'unit_price',
+        'discount_percent',
         'discount_amount',
         'line_total',
         'metadata',
@@ -28,6 +29,7 @@ class OrderItem extends Model
     protected $casts = [
         'quantity' => 'integer',
         'unit_price' => 'decimal:2',
+        'discount_percent' => 'integer',
         'discount_amount' => 'decimal:2',
         'line_total' => 'decimal:2',
         'metadata' => 'array',

@@ -83,6 +83,7 @@ class Customer extends Model
         'economic_code_hash',
         'type',
         'address',
+        'postal_code',
         'company_address',
         'company_postal_code',
         'assigned_user_id',
