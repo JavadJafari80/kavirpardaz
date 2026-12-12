@@ -59,8 +59,8 @@
 
             @if(!empty($rahkaranCloud))
                 <a href="{{ $rahkaranCloud->publicUrl() }}" class="kpa-app-pcard">
-                    <div class="kpa-app-pcard__media kpa-app-pcard__media--rahkaran {{ SoftwareMobileHomeBanner::hasMobileArt($rahkaranCloud) ? 'kpa-app-pcard__media--banner' : '' }}">
-                        <img src="{{ SoftwareMobileHomeBanner::urlFor($rahkaranCloud, asset('img/products/rahkaran-cloud.png')) }}" alt="{{ $rahkaranCloud->name }}" loading="lazy">
+                    <div class="kpa-app-pcard__media kpa-app-pcard__media--rahkaran">
+                        <img src="{{ asset('img/products/rahkaran-mark.png') }}" alt="{{ $rahkaranCloud->name }}" loading="lazy">
                     </div>
                     <div class="kpa-app-pcard__body">
                         <h4>{{ $rahkaranCloud->name }}</h4>
@@ -71,8 +71,8 @@
 
             @foreach(($dashtVersions ?? collect()) as $dasht)
                 <a href="{{ route('products.price', ['slug' => $dasht->slug]) }}" class="kpa-app-pcard">
-                    <div class="kpa-app-pcard__media kpa-app-pcard__media--dasht {{ SoftwareMobileHomeBanner::hasMobileArt($dasht) ? 'kpa-app-pcard__media--banner' : '' }}">
-                        <img src="{{ SoftwareMobileHomeBanner::urlFor($dasht, asset('img/products/dasht.png')) }}" alt="{{ $dasht->name }}" loading="lazy">
+                    <div class="kpa-app-pcard__media kpa-app-pcard__media--dasht">
+                        <img src="{{ asset('img/products/dasht-mark.png') }}" alt="{{ $dasht->name }}" loading="lazy">
                     </div>
                     <div class="kpa-app-pcard__body">
                         <h4>{{ $dasht->name }}</h4>
@@ -156,13 +156,13 @@
                 <small>محاسبه قیمت آنلاین</small>
             </a>
             <a href="{{ $dashtUrl }}" class="kpa-app-home__tile kpa-app-home__tile--b">
-                <img class="kpa-app-home__tile-logo" src="{{ asset('img/products/dasht.png') }}" alt="" aria-hidden="true" loading="lazy">
+                <img class="kpa-app-home__tile-logo" src="{{ asset('img/products/dasht-mark.png') }}" alt="" aria-hidden="true" loading="lazy">
                 <strong>نرم‌افزار دشت</strong>
                 <small>ویژه فروشگاه‌ها</small>
             </a>
             @if(!empty($rahkaranCloud))
             <a href="{{ $rahkaranCloud->publicUrl() }}" class="kpa-app-home__tile kpa-app-home__tile--c">
-                <img class="kpa-app-home__tile-logo" src="{{ $rahkaranCloud->heroImageUrl(asset('img/products/rahkaran-cloud.png')) }}" alt="" aria-hidden="true" loading="lazy">
+                <img class="kpa-app-home__tile-logo" src="{{ asset('img/products/rahkaran-mark.png') }}" alt="" aria-hidden="true" loading="lazy">
                 <strong>{{ $rahkaranCloud->name }}</strong>
                 <small>ERP سازمانی · مشاوره</small>
             </a>

@@ -216,6 +216,7 @@ class CoreMaintenanceService
             \Database\Seeders\DemoDataSeeder::class,
             \Database\Seeders\SiteSettingsSeeder::class,
             \Database\Seeders\AdminSectionsSeeder::class,
+            \Database\Seeders\AboutPageSeeder::class,
             \Packages\Store\Database\Seeders\HardwareCatalogSeeder::class,
             \Packages\Pricing\Database\Seeders\SoftwareProductImagesSeeder::class,
             \Packages\Pricing\Database\Seeders\DashtProductImagesSeeder::class,

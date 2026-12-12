@@ -199,6 +199,11 @@
     color: #fff;
     position: relative;
     overflow: hidden;
+    min-height: 12.5rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    box-sizing: border-box;
 }
 
 .kph-card-banner .blob {
@@ -218,6 +223,8 @@
     justify-content: space-between;
     gap: 0.8rem;
     position: relative;
+    width: 100%;
+    flex: 1;
 }
 
 .kph-card-banner .kicker {
@@ -237,6 +244,11 @@
     opacity: 0.85;
     line-height: 1.8;
     margin: 0;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    overflow: hidden;
 }
 
 .kph-card-banner .ico-box {
@@ -311,6 +323,7 @@
     gap: 0.55rem;
     font-size: 0.78rem;
     color: #4a5450;
+    flex: 1 1 auto;
 }
 
 .kph-card-features li {
@@ -335,6 +348,8 @@
     gap: 0.6rem;
     font-size: 0.7rem;
     color: #454C59;
+    margin-top: auto;
+    flex-shrink: 0;
 }
 
 .kph-card-price .value {
@@ -356,7 +371,7 @@
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 0.5rem;
-    margin-top: auto;
+    flex-shrink: 0;
 }
 
 .kph-card-ctas a {
@@ -499,10 +514,23 @@
     color: #0078AE;
 }
 
+.kph-product-grid--4 .kph-card-banner {
+    min-height: 13.25rem;
+    padding: 2.4rem 1.2rem 1.35rem;
+}
+
+.kph-product-grid--4 .kph-card-banner h3 {
+    font-size: 1.25rem;
+}
+
 @media (max-width: 1280px) {
     .kph-product-grid--4 {
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 1.35rem;
+    }
+
+    .kph-product-grid--4 .kph-card-banner {
+        min-height: 12.5rem;
     }
 }
 

@@ -27,6 +27,26 @@ class AboutPartner extends Model
             return null;
         }
 
-        return asset('storage/'.ltrim($this->logo_path, '/'));
+        $path = ltrim($this->logo_path, '/');
+
+        if (str_starts_with($path, 'img/') || str_starts_with($path, 'build/')) {
+            return asset($path);
+        }
+
+        return asset('storage/'.$path);
+    }
+
+    public function tone(): string
+    {
+        $haystack = mb_strtolower(($this->name ?? '').' '.($this->logo_path ?? ''));
+
+        return match (true) {
+            str_contains($haystack, 'دشت') || str_contains($haystack, 'dasht') => 'dasht',
+            str_contains($haystack, 'راهکاران') || str_contains($haystack, 'rahkaran') => 'rahkaran',
+            str_contains($haystack, 'سپیدار') || str_contains($haystack, 'sepidar') => 'sepidar',
+            str_contains($haystack, 'کویر') || str_contains($haystack, 'kavir') => 'kavir',
+            str_contains($haystack, 'آرال') || str_contains($haystack, 'aral') => 'aral',
+            default => 'system',
+        };
     }
 }

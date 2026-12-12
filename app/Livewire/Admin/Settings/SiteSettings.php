@@ -580,6 +580,7 @@ class SiteSettings extends Component
                 \Database\Seeders\DemoDataSeeder::class => 'داده نمونه دمو (DemoDataSeeder) — خطرناک',
                 \Database\Seeders\SiteSettingsSeeder::class => 'تنظیمات سایت',
                 \Database\Seeders\AdminSectionsSeeder::class => 'منوهای ادمین',
+                \Database\Seeders\AboutPageSeeder::class => 'صفحه درباره ما (محتوا، همکاران، چارت سازمانی)',
                 \Packages\Store\Database\Seeders\HardwareCatalogSeeder::class => 'کاتالوگ سخت‌افزار فروشگاه',
                 \Packages\Pricing\Database\Seeders\SoftwareProductImagesSeeder::class => 'تصاویر نرم‌افزارها (دشت / سپیدار / راهکاران)',
                 \Packages\Pricing\Database\Seeders\DashtProductImagesSeeder::class => 'فقط تصاویر نسخه‌های دشت',

@@ -166,16 +166,12 @@ class SoftwareHubService
             return null;
         }
 
-        if (str_contains($product->slug, 'rahkaran-cloud')) {
-            return 'img/products/rahkaran-cloud.png';
-        }
-
         if (str_contains($product->slug, 'rahkaran')) {
             return 'img/products/rahkaran-mark.png';
         }
 
         if (str_contains($product->slug, 'dasht')) {
-            return 'img/products/dasht.png';
+            return 'img/products/dasht-mark.png';
         }
 
         if (str_contains($product->slug, 'sepidar')) {

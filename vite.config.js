@@ -28,6 +28,7 @@ export default defineConfig({
                 'resources/js/public/home.js',
                 'resources/js/public/shop.js',
                 'resources/js/public/skeleton.js',
+                'resources/js/public/about-partners-marquee.js',
             ],
             refresh: true,
         }),

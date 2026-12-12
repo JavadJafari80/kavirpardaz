@@ -22,6 +22,10 @@
     @vite(['resources/css/public/about.css'])
 @endpush
 
+@push('scripts')
+    @vite(['resources/js/public/about-partners-marquee.js'])
+@endpush
+
 @section('content')
 <div class="kab">
     {{-- Hero — light composition like homepage --}}
@@ -184,26 +188,53 @@
 
     {{-- Partners --}}
     @if ($settings->show_partners && $partners->isNotEmpty())
-        <section class="kab-section">
+        <section class="kab-section kab-section--partners" aria-labelledby="about-partners-title">
             <div class="kab-wrap">
-                <header class="kab-section-head">
+                <header class="kab-section-head kab-section-head--center">
                     <span class="kab-eyebrow"><i class="fas fa-handshake" aria-hidden="true"></i> شبکه همکاری</span>
-                    <h2>{{ $settings->partners_title ?: 'همکاران و شرکای تجاری' }}</h2>
+                    <h2 id="about-partners-title">{{ $settings->partners_title ?: 'محصولات و همکاری‌ها' }}</h2>
+                    @if ($settings->partners_subtitle)
+                        <p>{{ $settings->partners_subtitle }}</p>
+                    @else
+                        <p>نمایندگی رسمی محصولات همکاران سیستم؛ سپیدار، دشت و راهکاران ابری</p>
+                    @endif
                 </header>
-                <div class="kab-partners">
-                    @foreach ($partners as $partner)
-                        @php $tag = $partner->website_url ? 'a' : 'div'; @endphp
-                        <{{ $tag }}
-                            @if ($partner->website_url) href="{{ $partner->website_url }}" target="_blank" rel="noopener noreferrer" @endif
-                            class="kab-partners__card"
-                            title="{{ $partner->name }}"
-                        >
-                            @if ($partner->logoUrl())
-                                <img src="{{ $partner->logoUrl() }}" alt="{{ $partner->name }}" loading="lazy">
-                            @else
-                                <strong>{{ $partner->name }}</strong>
-                            @endif
-                        </{{ $tag }}>
+            </div>
+            <div class="kab-partners" data-partners-marquee>
+                <div class="kab-partners__track">
+                    @foreach ([false, true] as $isClone)
+                        <div class="kab-partners__group" @if ($isClone) aria-hidden="true" @endif>
+                            @foreach ($partners as $partner)
+                                @php
+                                    $tag = $partner->website_url ? 'a' : 'article';
+                                    $logo = $partner->logoUrl();
+                                @endphp
+                                <{{ $tag }}
+                                    @if ($partner->website_url) href="{{ $partner->website_url }}" target="_blank" rel="noopener noreferrer" tabindex="{{ $isClone ? '-1' : '0' }}" @endif
+                                    class="kab-partners__card"
+                                    data-tone="{{ $partner->tone() }}"
+                                    @unless ($isClone) data-partner-item @endunless
+                                >
+                                    <span class="kab-partners__glow" aria-hidden="true"></span>
+                                    <span class="kab-partners__logo">
+                                        @if ($logo)
+                                            <img src="{{ $logo }}" alt="{{ $isClone ? '' : 'لوگوی '.$partner->name }}" loading="eager" width="96" height="96">
+                                        @else
+                                            <span class="kab-partners__fallback">{{ mb_substr($partner->name, 0, 1) }}</span>
+                                        @endif
+                                    </span>
+                                    <span class="kab-partners__copy">
+                                        <strong>{{ $partner->name }}</strong>
+                                        @if ($partner->description)
+                                            <span>{{ $partner->description }}</span>
+                                        @endif
+                                    </span>
+                                    @if ($partner->website_url)
+                                        <span class="kab-partners__link" aria-hidden="true"><i class="fas fa-arrow-left"></i></span>
+                                    @endif
+                                </{{ $tag }}>
+                            @endforeach
+                        </div>
                     @endforeach
                 </div>
             </div>

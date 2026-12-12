@@ -5,7 +5,7 @@
     "isEntry": true
   },
   "resources/css/app.css": {
-    "file": "assets/app-Dr4pk74L.css",
+    "file": "assets/app-CUPULSNf.css",
     "src": "resources/css/app.css",
     "isEntry": true
   },
@@ -15,7 +15,7 @@
     "isEntry": true
   },
   "resources/css/public/about.css": {
-    "file": "assets/about-CSAxN-9A.css",
+    "file": "assets/about-Dn8yTZha.css",
     "src": "resources/css/public/about.css",
     "isEntry": true
   },
@@ -50,7 +50,7 @@
     "isEntry": true
   },
   "resources/css/public/home.css": {
-    "file": "assets/home-CxGNOPOO.css",
+    "file": "assets/home-B0z0U9XK.css",
     "src": "resources/css/public/home.css",
     "isEntry": true
   },
@@ -93,6 +93,12 @@
     "file": "assets/powergrid-C3Jhj2QI.js",
     "name": "powergrid",
     "src": "resources/js/powergrid.js",
+    "isEntry": true
+  },
+  "resources/js/public/about-partners-marquee.js": {
+    "file": "assets/about-partners-marquee-n4rUG92o.js",
+    "name": "about-partners-marquee",
+    "src": "resources/js/public/about-partners-marquee.js",
     "isEntry": true
   },
   "resources/js/public/home.js": {

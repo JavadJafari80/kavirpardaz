@@ -156,79 +156,79 @@
                     <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5 sm:gap-4">
                         
                         <!-- دسته ۱: نرم‌افزار حسابداری سپیدار -->
-                        <a href="#sepidar-section" class="group p-4 rounded-2xl bg-brand-bg hover:bg-brand-dark border border-brand-dark/8 hover:border-brand-dark transition-all flex flex-col items-center text-center gap-3">
+                        <a href="#sepidar-section" class="group p-4 rounded-2xl bg-brand-bg hover:bg-[#b2d235] border border-brand-dark/8 hover:border-[#b2d235] transition-all flex flex-col items-center text-center gap-3">
                             <div class="w-14 h-14 rounded-2xl bg-white group-hover:bg-white/12 flex items-center justify-center shadow-xs transition-colors">
                                 <!-- آیکون Streamline Flex Duo: ساختمان شرکتی و حسابداری -->
-                                <svg class="w-7 h-7 text-brand-dark group-hover:text-brand-goldLight transition-colors" viewBox="0 0 24 24" fill="none">
+                                <svg class="w-7 h-7 text-brand-dark group-hover:text-brand-dark transition-colors" viewBox="0 0 24 24" fill="none">
                                     <rect x="4" y="3" width="16" height="18" rx="3" fill="#93B029" fill-opacity="0.28"/>
                                     <rect x="4" y="3" width="16" height="18" rx="3" stroke="currentColor" stroke-width="1.8"/>
                                     <path d="M8.5 8h3M8.5 12h7M8.5 16h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
                                 </svg>
                             </div>
                             <div>
-                                <div class="text-xs sm:text-sm font-extrabold text-brand-dark group-hover:text-white transition-colors">نرم‌افزار سپیدار</div>
-                                <div class="text-[11px] text-brand-muted group-hover:text-white/75 mt-0.5">ویژه شرکت‌ها و سازمان‌ها</div>
+                                <div class="text-xs sm:text-sm font-extrabold text-brand-dark group-hover:text-brand-dark transition-colors">نرم‌افزار سپیدار</div>
+                                <div class="text-[11px] text-brand-muted group-hover:text-brand-dark/75 mt-0.5">ویژه شرکت‌ها و سازمان‌ها</div>
                             </div>
                         </a>
 
                         <!-- دسته ۲: نرم‌افزار حسابداری دشت -->
-                        <a href="#dasht-section" class="group p-4 rounded-2xl bg-brand-bg hover:bg-brand-primary border border-brand-dark/8 hover:border-brand-primary transition-all flex flex-col items-center text-center gap-3">
+                        <a href="#dasht-section" class="group p-4 rounded-2xl bg-brand-bg hover:bg-[#b2d235] border border-brand-dark/8 hover:border-[#b2d235] transition-all flex flex-col items-center text-center gap-3">
                             <div class="w-14 h-14 rounded-2xl bg-white group-hover:bg-white/12 flex items-center justify-center shadow-xs transition-colors">
                                 <!-- آیکون Streamline Flex Duo: فروشگاه و صندوق -->
-                                <svg class="w-7 h-7 text-brand-primary group-hover:text-brand-goldLight transition-colors" viewBox="0 0 24 24" fill="none">
+                                <svg class="w-7 h-7 text-brand-primary group-hover:text-brand-dark transition-colors" viewBox="0 0 24 24" fill="none">
                                     <path d="M4 9h16v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V9z" fill="#93B029" fill-opacity="0.28"/>
                                     <path d="M3 9l2-4.5A1 1 0 0 1 5.9 4h12.2a1 1 0 0 1 .9.5L21 9M4 9v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
                                     <path d="M9.5 14h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
                                 </svg>
                             </div>
                             <div>
-                                <div class="text-xs sm:text-sm font-extrabold text-brand-dark group-hover:text-white transition-colors">نرم‌افزار دشت</div>
-                                <div class="text-[11px] text-brand-muted group-hover:text-white/75 mt-0.5">ویژه فروشگاه‌ها و اصناف</div>
+                                <div class="text-xs sm:text-sm font-extrabold text-brand-dark group-hover:text-brand-dark transition-colors">نرم‌افزار دشت</div>
+                                <div class="text-[11px] text-brand-muted group-hover:text-brand-dark/75 mt-0.5">ویژه فروشگاه‌ها و اصناف</div>
                             </div>
                         </a>
 
                         <!-- دسته ۳: تجهیزات سخت‌افزاری -->
-                        <a href="#hardware-store" class="group p-4 rounded-2xl bg-brand-bg hover:bg-brand-dark border border-brand-dark/8 hover:border-brand-dark transition-all flex flex-col items-center text-center gap-3">
+                        <a href="#hardware-store" class="group p-4 rounded-2xl bg-brand-bg hover:bg-[#b2d235] border border-brand-dark/8 hover:border-[#b2d235] transition-all flex flex-col items-center text-center gap-3">
                             <div class="w-14 h-14 rounded-2xl bg-white group-hover:bg-white/12 flex items-center justify-center shadow-xs transition-colors">
                                 <!-- آیکون Streamline Flex Duo: بارکدخوان و صندوق POS -->
-                                <svg class="w-7 h-7 text-brand-dark group-hover:text-brand-goldLight transition-colors" viewBox="0 0 24 24" fill="none">
+                                <svg class="w-7 h-7 text-brand-dark group-hover:text-brand-dark transition-colors" viewBox="0 0 24 24" fill="none">
                                     <rect x="3" y="4" width="18" height="12" rx="2.5" fill="#93B029" fill-opacity="0.28" stroke="currentColor" stroke-width="1.8"/>
                                     <path d="M7 8v4M10 8v4M14 8v4M17 8v4M8 20h8M12 16v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
                                 </svg>
                             </div>
                             <div>
-                                <div class="text-xs sm:text-sm font-extrabold text-brand-dark group-hover:text-white transition-colors">تجهیزات سخت‌افزاری</div>
-                                <div class="text-[11px] text-brand-muted group-hover:text-white/75 mt-0.5">صندوق، بارکدخوان و پرینتر</div>
+                                <div class="text-xs sm:text-sm font-extrabold text-brand-dark group-hover:text-brand-dark transition-colors">تجهیزات سخت‌افزاری</div>
+                                <div class="text-[11px] text-brand-muted group-hover:text-brand-dark/75 mt-0.5">صندوق، بارکدخوان و پرینتر</div>
                             </div>
                         </a>
 
                         <!-- دسته ۴: خدمات و استقرار -->
-                        <a href="#services-section" class="group p-4 rounded-2xl bg-brand-bg hover:bg-brand-primary border border-brand-dark/8 hover:border-brand-primary transition-all flex flex-col items-center text-center gap-3">
+                        <a href="#services-section" class="group p-4 rounded-2xl bg-brand-bg hover:bg-[#b2d235] border border-brand-dark/8 hover:border-[#b2d235] transition-all flex flex-col items-center text-center gap-3">
                             <div class="w-14 h-14 rounded-2xl bg-white group-hover:bg-white/12 flex items-center justify-center shadow-xs transition-colors">
                                 <!-- آیکون Streamline Flex Duo: تنظیمات و استقرار -->
-                                <svg class="w-7 h-7 text-brand-primary group-hover:text-brand-goldLight transition-colors" viewBox="0 0 24 24" fill="none">
+                                <svg class="w-7 h-7 text-brand-primary group-hover:text-brand-dark transition-colors" viewBox="0 0 24 24" fill="none">
                                     <circle cx="12" cy="12" r="4" fill="#93B029" fill-opacity="0.35" stroke="currentColor" stroke-width="1.8"/>
                                     <path d="M12 3v2M12 19v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M3 12h2M19 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
                                 </svg>
                             </div>
                             <div>
-                                <div class="text-xs sm:text-sm font-extrabold text-brand-dark group-hover:text-white transition-colors">خدمات و استقرار</div>
-                                <div class="text-[11px] text-brand-muted group-hover:text-white/75 mt-0.5">نصب، کدینگ و راه‌اندازی</div>
+                                <div class="text-xs sm:text-sm font-extrabold text-brand-dark group-hover:text-brand-dark transition-colors">خدمات و استقرار</div>
+                                <div class="text-[11px] text-brand-muted group-hover:text-brand-dark/75 mt-0.5">نصب، کدینگ و راه‌اندازی</div>
                             </div>
                         </a>
 
                         <!-- دسته ۵: آموزش و پشتیبانی -->
-                        <a href="{{ route('articles.index') }}" class="col-span-2 sm:col-span-1 group p-4 rounded-2xl bg-brand-bg hover:bg-brand-dark border border-brand-dark/8 hover:border-brand-dark transition-all flex flex-col items-center text-center gap-3">
+                        <a href="{{ route('articles.index') }}" class="col-span-2 sm:col-span-1 group p-4 rounded-2xl bg-brand-bg hover:bg-[#b2d235] border border-brand-dark/8 hover:border-[#b2d235] transition-all flex flex-col items-center text-center gap-3">
                             <div class="w-14 h-14 rounded-2xl bg-white group-hover:bg-white/12 flex items-center justify-center shadow-xs transition-colors">
                                 <!-- آیکون Streamline Flex Duo: آموزش و پشتیبانی -->
-                                <svg class="w-7 h-7 text-brand-dark group-hover:text-brand-goldLight transition-colors" viewBox="0 0 24 24" fill="none">
+                                <svg class="w-7 h-7 text-brand-dark group-hover:text-brand-dark transition-colors" viewBox="0 0 24 24" fill="none">
                                     <path d="M3 9l9-4 9 4-9 4-9-4z" fill="#93B029" fill-opacity="0.35" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
                                     <path d="M7 11.5v4.5c0 1.7 2.2 3 5 3s5-1.3 5-3v-4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
                                 </svg>
                             </div>
                             <div>
-                                <div class="text-xs sm:text-sm font-extrabold text-brand-dark group-hover:text-white transition-colors">آموزش و پشتیبانی</div>
-                                <div class="text-[11px] text-brand-muted group-hover:text-white/75 mt-0.5">آموزش کاربردی و همراهی فنی</div>
+                                <div class="text-xs sm:text-sm font-extrabold text-brand-dark group-hover:text-brand-dark transition-colors">آموزش و پشتیبانی</div>
+                                <div class="text-[11px] text-brand-muted group-hover:text-brand-dark/75 mt-0.5">آموزش کاربردی و همراهی فنی</div>
                             </div>
                         </a>
 
@@ -805,7 +805,7 @@
                         kicker="نرم‌افزار حسابداری جامع"
                         title="سپیدار"
                         subtitle="سیستم‌های حسابداری، انبار، فروش و ماژول‌های تکمیلی"
-                        :logo="$sepidarProduct?->hero_image ?: 'img/products/sepidar.png'"
+                        logo="img/products/sepidar.png"
                         meta-note="ماژول‌ها را انتخاب کنید و مبلغ را همان‌جا ببینید"
                         meta-chip="با ماشین‌حساب آنلاین"
                         :features="['سیستم حسابداری', 'سیستم دارایی ثابت', 'سیستم دریافت و پرداخت', 'ماژول سامانه مودیان']"
@@ -823,7 +823,7 @@
                         kicker="نرم‌افزار فروشگاهی"
                         title="دشت"
                         subtitle="نسخه‌های تخصصی برای اصناف مختلف با صندوق فروشگاهی و دفتر حساب — {{ $dashtCount ?: 10 }} نسخه فعال"
-                        :logo="($dashtVersions->first()?->hero_image) ?: 'img/products/dasht.png'"
+                        logo="img/products/dasht-mark.png"
                         meta-note="نسخه صنف را انتخاب کنید و سطح امکانات را بسنجید"
                         meta-chip="از سطح پایه تا پیشرفته"
                         :features="['انتخاب نسخه متناسب با صنف در مگامنو محصولات', 'افزایش تعداد صندوق فروشگاهی و دفتر حساب', 'خدمات نصب و آموزش اولیه استقرار', 'قیمت یک‌جا لایسنس با مالیات بر ارزش افزوده']"
@@ -841,7 +841,7 @@
                         kicker="حسابداری ابری تحت وب"
                         title="سپیدار ابری"
                         subtitle="اشتراک ۶ و ۱۲ ماهه با پلن‌های آماده یا بسته اختصاصی"
-                        :logo="$cloudProduct?->hero_image ?: 'img/products/sepidar.png'"
+                        logo="img/products/sepidar.png"
                         meta-note="پلن آماده انتخاب کنید یا با چند سؤال بسته خود را بسازید"
                         meta-chip="دو ماه رایگان در دوره ۱۲ ماهه"
                         :features="['پلن‌های خدماتی، بازرگانی و تولیدی با سیستم‌های مشخص', 'بسته اختصاصی با انتخاب خودکار سیستم‌ها', 'امکان افزودن حقوق و دستمزد و کاربر اضافه', 'صدور پیش‌فاکتور و پرداخت آنلاین اشتراک']"
@@ -860,7 +860,7 @@
                             kicker="Cloud ERP همکاران سیستم"
                             :title="$rahkaranCloud->name"
                             subtitle="مدیریت یکپارچه مالی، فروش، تدارکات، تولید و سرمایه انسانی بر بستر ابر"
-                            :logo="$rahkaranCloud->hero_image ?: 'img/products/rahkaran-cloud.png'"
+                            logo="img/products/rahkaran-mark.png"
                             meta-note="مدل اشتراک ابری؛ بدون سرمایه‌گذاری سنگین روی سرور داخلی"
                             meta-chip="مسیر مشاوره تخصصی"
                             :features="['سیستم‌های مالی و حسابداری سازمانی', 'سرمایه انسانی و تدارکات و لجستیک', 'فروش، پخش و خرده‌فروشی', 'مدیریت کارخانه و حسابداری مدیریت']"
@@ -895,7 +895,7 @@
                 <article class="rounded-3xl border border-[#0055C4]/15 bg-white p-6 shadow-shop flex flex-col gap-4">
                     <div class="flex items-center gap-3">
                         <span class="w-12 h-12 rounded-2xl bg-[#E8F4FF] border border-[#00B5E2]/25 grid place-items-center p-1.5 overflow-hidden">
-                            <img src="{{ $rahkaranCloud->heroImageUrl(asset('img/products/rahkaran-cloud.png')) }}" alt="" class="w-full h-full object-contain" loading="lazy">
+                            <img src="{{ asset('img/products/rahkaran-mark.png') }}" alt="" class="w-full h-full object-contain" loading="lazy">
                         </span>
                         <div>
                             <h3 class="text-base font-extrabold text-brand-dark m-0">{{ $rahkaranCloud->name }}</h3>
