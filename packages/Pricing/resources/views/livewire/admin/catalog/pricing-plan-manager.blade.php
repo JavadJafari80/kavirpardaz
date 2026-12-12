@@ -281,7 +281,7 @@
                 <div class="kp-page-header">
                     <div>
                         <h4 class="kp-page-title">بسته‌های نرم‌افزاری</h4>
-                        <p class="kp-page-subtitle">پیش‌تنظیم‌هایی که با انتخاب هر بسته، سیستم‌های مشخصی به‌صورت یکجا انتخاب می‌شوند</p>
+                        <p class="kp-page-subtitle">مجموعه ماژول‌ها برای انتخاب سریع؛ در صورت تطبیق دقیق، درصد تخفیف بسته اعمال می‌شود</p>
                     </div>
                     <button type="button" wire:click="openPackageForm()" class="btn-kp-primary">
                         <i class="fas fa-plus"></i>
@@ -303,6 +303,7 @@
                                 <tr>
                                     <th class="kp-col-id">#</th>
                                     <th>نام بسته</th>
+                                    <th style="width: 100px;">تخفیف %</th>
                                     <th style="width: 120px;">تعداد ماژول</th>
                                     <th>ترکیب ماژول‌ها</th>
                                     <th style="width: 100px;">وضعیت</th>
@@ -314,6 +315,7 @@
                                     <tr>
                                         <td class="kp-cell-id">{{ $package->id }}</td>
                                         <td class="kp-cell-title">{{ $package->name }}</td>
+                                        <td class="kp-cell-num">{{ (int) ($package->discount_percent ?? 0) }}٪</td>
                                         <td class="kp-cell-num">{{ $package->modules->count() }}</td>
                                         <td class="kp-cell-muted">
                                             {{ $package->modules->pluck('name')->take(6)->implode('، ') }}
@@ -338,6 +340,76 @@
                                                 </button>
                                                 <button type="button" onclick="return confirm('آیا از حذف این بسته مطمئن هستید؟')"
                                                         wire:click="deletePackage({{ $package->id }})"
+                                                        class="kp-icon-btn kp-icon-btn--delete" title="حذف">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                @endforeach
+                                </tbody>
+                            </table>
+                        </div>
+                    @endif
+                </div>
+            </div>
+
+            <div class="border border-slate-200 bg-white rounded-2xl shadow-sm overflow-hidden">
+                <div class="kp-page-header">
+                    <div>
+                        <h4 class="kp-page-title">تخفیف پلکانی بر اساس تعداد ماژول</h4>
+                        <p class="kp-page-subtitle">وقتی ترکیب انتخابی با هیچ بسته‌ای برابر نباشد و بیش از یک ماژول انتخاب شده باشد، این پله‌ها اعمال می‌شوند</p>
+                    </div>
+                    <button type="button" wire:click="openTierForm()" class="btn-kp-primary">
+                        <i class="fas fa-plus"></i>
+                        <span>پله جدید</span>
+                    </button>
+                </div>
+
+                <div class="p-4">
+                    @if($discountTiers->isEmpty())
+                        <div class="empty-state-kp">
+                            <i class="fas fa-layer-group text-4xl text-slate-300 mb-3"></i>
+                            <h3>هیچ پله تخفیفی تعریف نشده است</h3>
+                            <p>بازه‌هایی مثل ۲ تا ۵ ماژول با درصد مشخص را اینجا تعریف کنید.</p>
+                        </div>
+                    @else
+                        <div class="kp-table-wrap">
+                            <table class="table-kp">
+                                <thead>
+                                <tr>
+                                    <th class="kp-col-id">#</th>
+                                    <th style="width: 140px;">حداقل ماژول</th>
+                                    <th style="width: 140px;">حداکثر ماژول</th>
+                                    <th style="width: 120px;">تخفیف %</th>
+                                    <th style="width: 100px;">وضعیت</th>
+                                    <th class="kp-col-actions">عملیات</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                @foreach($discountTiers as $tier)
+                                    <tr>
+                                        <td class="kp-cell-id">{{ $tier->id }}</td>
+                                        <td class="kp-cell-num">{{ $tier->min_modules }}</td>
+                                        <td class="kp-cell-num">{{ $tier->max_modules === null ? 'به بالا' : $tier->max_modules }}</td>
+                                        <td class="kp-cell-num">{{ (int) $tier->discount_percent }}٪</td>
+                                        <td>
+                                            <span class="badge-kp {{ $tier->is_active ? 'badge-kp-active' : 'badge-kp-inactive' }}">
+                                                {{ $tier->is_active ? 'فعال' : 'غیرفعال' }}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <div class="kp-row-actions">
+                                                <button type="button" wire:click="openTierForm({{ $tier->id }})"
+                                                        class="kp-icon-btn kp-icon-btn--edit" title="ویرایش">
+                                                    <i class="fas fa-pen"></i>
+                                                </button>
+                                                <button type="button" wire:click="toggleTier({{ $tier->id }})"
+                                                        class="kp-icon-btn kp-icon-btn--toggle" title="{{ $tier->is_active ? 'غیرفعال‌سازی' : 'فعال‌سازی' }}">
+                                                    <i class="fas fa-{{ $tier->is_active ? 'toggle-on' : 'toggle-off' }}"></i>
+                                                </button>
+                                                <button type="button" onclick="return confirm('آیا از حذف این پله مطمئن هستید؟')"
+                                                        wire:click="deleteTier({{ $tier->id }})"
                                                         class="kp-icon-btn kp-icon-btn--delete" title="حذف">
                                                     <i class="fas fa-trash"></i>
                                                 </button>
@@ -768,9 +840,9 @@
                     @error('modulePrice') <p class="error-text">{{ $message }}</p> @enderror
                 </div>
                 <div>
-                    <label class="form-label">تخفیف ماژول (%)</label>
+                    <label class="form-label">تخفیف اختصاصی تک‌ماژول (%)</label>
                     <input type="number" wire:model="moduleDiscountPercent" min="0" max="100" step="1" class="input-kp @error('moduleDiscountPercent') field-error @enderror" dir="ltr">
-                    <p class="text-xs text-slate-500 mt-1">عدد صحیح ۰ تا ۱۰۰؛ بدون تخفیف مقدار ۰ بگذارید.</p>
+                    <p class="text-xs text-slate-500 mt-1">فقط وقتی دقیقاً یک ماژول انتخاب شود اعمال می‌شود؛ در سفارش چندماژولی نادیده گرفته می‌شود.</p>
                     @error('moduleDiscountPercent') <p class="error-text">{{ $message }}</p> @enderror
                 </div>
                 <div>
@@ -1013,6 +1085,13 @@
             </div>
 
             <div>
+                <label class="form-label">درصد تخفیف بسته</label>
+                <input type="number" wire:model="packageDiscountPercent" min="0" max="100" step="1" class="input-kp @error('packageDiscountPercent') field-error @enderror" dir="ltr">
+                <p class="text-xs text-slate-500 mt-1">فقط اگر مجموعه ماژول‌های انتخاب‌شده دقیقاً با این بسته برابر باشد اعمال می‌شود.</p>
+                @error('packageDiscountPercent') <p class="error-text">{{ $message }}</p> @enderror
+            </div>
+
+            <div>
                 <label class="form-label">ماژول‌های بسته <span class="text-red-500">*</span></label>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-72 overflow-y-auto border border-slate-200 rounded-lg bg-white p-3">
                     @foreach($planModules as $planModule)
@@ -1033,6 +1112,55 @@
 
             <div class="flex justify-end gap-2 pt-2">
                 <button type="button" wire:click="closePackageForm" class="btn-kp-ghost">انصراف</button>
+                <button type="submit" class="btn-kp-primary">ذخیره</button>
+            </div>
+        </form>
+    </div>
+</div>
+@endif
+
+@if($showTierForm)
+<div class="kp-modal-overlay" wire:click.self="closeTierForm">
+    <div class="kp-modal" style="max-width: 34rem;">
+        <div class="kp-modal-header">
+            <h5 class="kp-modal-title">{{ $editingTierId ? 'ویرایش پله تخفیف' : 'افزودن پله تخفیف' }}</h5>
+            <button type="button" wire:click="closeTierForm" class="kp-modal-close"><i class="fas fa-times"></i></button>
+        </div>
+
+        <form wire:submit.prevent="saveTier" class="space-y-4 p-5">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label class="form-label">حداقل تعداد ماژول <span class="text-red-500">*</span></label>
+                    <input type="number" wire:model="tierMinModules" min="2" class="input-kp @error('tierMinModules') field-error @enderror" dir="ltr">
+                    @error('tierMinModules') <p class="error-text">{{ $message }}</p> @enderror
+                </div>
+                <div>
+                    <label class="form-label">حداکثر تعداد ماژول</label>
+                    <input type="number" wire:model="tierMaxModules" min="2" class="input-kp @error('tierMaxModules') field-error @enderror" dir="ltr" placeholder="خالی = به بالا">
+                    <p class="text-xs text-slate-500 mt-1">برای بازهٔ بدون سقف، خالی بگذارید.</p>
+                    @error('tierMaxModules') <p class="error-text">{{ $message }}</p> @enderror
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label class="form-label">درصد تخفیف <span class="text-red-500">*</span></label>
+                    <input type="number" wire:model="tierDiscountPercent" min="0" max="100" step="1" class="input-kp @error('tierDiscountPercent') field-error @enderror" dir="ltr">
+                    @error('tierDiscountPercent') <p class="error-text">{{ $message }}</p> @enderror
+                </div>
+                <div>
+                    <label class="form-label">ترتیب</label>
+                    <input type="number" wire:model="tierSortOrder" min="0" class="input-kp" dir="ltr">
+                </div>
+            </div>
+
+            <label class="flex items-center gap-2 cursor-pointer">
+                <input type="checkbox" wire:model="tierIsActive" class="rounded border-slate-200 text-kp-green-900 focus:ring-kp-green-900">
+                فعال
+            </label>
+
+            <div class="flex justify-end gap-2 pt-2">
+                <button type="button" wire:click="closeTierForm" class="btn-kp-ghost">انصراف</button>
                 <button type="submit" class="btn-kp-primary">ذخیره</button>
             </div>
         </form>

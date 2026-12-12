@@ -471,16 +471,16 @@
                     </div>
                 @endforeach
 
-                @if ((float) $calc['promotion_discount'] > 0)
+                @php $compositionRule = $calc['composition_discount_rule'] ?? null; @endphp
+                @if ((float) ($calc['composition_discount'] ?? 0) > 0 && is_array($compositionRule))
                     <div class="kpa-co-line is-discount">
-                        <span>تخفیف پروموشن</span>
-                        <strong>−{{ number_format((float) $calc['promotion_discount'], 0) }} <small>{{ $currency }}</small></strong>
-                    </div>
-                @endif
-                @if ((float) $calc['concurrent_discount'] > 0)
-                    <div class="kpa-co-line is-discount">
-                        <span>{{ $plan->concurrent_discount_label ?: 'تخفیف خرید همزمان' }}</span>
-                        <strong>−{{ number_format((float) $calc['concurrent_discount'], 0) }} <small>{{ $currency }}</small></strong>
+                        <span>
+                            {{ $compositionRule['label'] ?: 'تخفیف ترکیبی' }}
+                            @if ((int) ($compositionRule['percent'] ?? 0) > 0)
+                                <small>({{ (int) $compositionRule['percent'] }}٪)</small>
+                            @endif
+                        </span>
+                        <strong>−{{ number_format((float) $calc['composition_discount'], 0) }} <small>{{ $currency }}</small></strong>
                     </div>
                 @endif
                 @if ((float) $calc['period_discount'] > 0)

@@ -1,4 +1,6 @@
 @php
+    use App\Support\SoftwareMobileHomeBanner;
+
     $sepidarUrl = isset($sepidarProduct) && $sepidarProduct
         ? route('products.price', ['slug' => $sepidarProduct->slug])
         : route('pricing');
@@ -33,8 +35,8 @@
 
             @if(!empty($sepidarProduct))
                 <a href="{{ $sepidarUrl }}" class="kpa-app-pcard">
-                    <div class="kpa-app-pcard__media kpa-app-pcard__media--sepidar">
-                        <img src="{{ asset('img/products/sepidar.png') }}" alt="{{ $sepidarProduct->name }}" loading="lazy">
+                    <div class="kpa-app-pcard__media kpa-app-pcard__media--sepidar {{ SoftwareMobileHomeBanner::hasMobileArt($sepidarProduct) ? 'kpa-app-pcard__media--banner' : '' }}">
+                        <img src="{{ SoftwareMobileHomeBanner::urlFor($sepidarProduct, asset('img/products/sepidar.png')) }}" alt="{{ $sepidarProduct->name }}" loading="lazy">
                     </div>
                     <div class="kpa-app-pcard__body">
                         <h4>{{ $sepidarProduct->name }}</h4>
@@ -45,8 +47,8 @@
 
             @if(!empty($cloudProduct))
                 <a href="{{ $cloudUrl }}" class="kpa-app-pcard">
-                    <div class="kpa-app-pcard__media kpa-app-pcard__media--cloud">
-                        <img src="{{ asset('img/products/sepidar.png') }}" alt="{{ $cloudProduct->name }}" loading="lazy">
+                    <div class="kpa-app-pcard__media kpa-app-pcard__media--cloud {{ SoftwareMobileHomeBanner::hasMobileArt($cloudProduct) ? 'kpa-app-pcard__media--banner' : '' }}">
+                        <img src="{{ SoftwareMobileHomeBanner::urlFor($cloudProduct, asset('img/products/sepidar.png')) }}" alt="{{ $cloudProduct->name }}" loading="lazy">
                     </div>
                     <div class="kpa-app-pcard__body">
                         <h4>{{ $cloudProduct->name }}</h4>
@@ -55,10 +57,22 @@
                 </a>
             @endif
 
-            @foreach(($dashtVersions ?? collect())->take(3) as $dasht)
+            @if(!empty($rahkaranCloud))
+                <a href="{{ $rahkaranCloud->publicUrl() }}" class="kpa-app-pcard">
+                    <div class="kpa-app-pcard__media kpa-app-pcard__media--rahkaran {{ SoftwareMobileHomeBanner::hasMobileArt($rahkaranCloud) ? 'kpa-app-pcard__media--banner' : '' }}">
+                        <img src="{{ SoftwareMobileHomeBanner::urlFor($rahkaranCloud, asset('img/products/rahkaran-cloud.png')) }}" alt="{{ $rahkaranCloud->name }}" loading="lazy">
+                    </div>
+                    <div class="kpa-app-pcard__body">
+                        <h4>{{ $rahkaranCloud->name }}</h4>
+                        <div class="kpa-app-pcard__price"><span class="now">مشاهده معرفی</span></div>
+                    </div>
+                </a>
+            @endif
+
+            @foreach(($dashtVersions ?? collect()) as $dasht)
                 <a href="{{ route('products.price', ['slug' => $dasht->slug]) }}" class="kpa-app-pcard">
-                    <div class="kpa-app-pcard__media kpa-app-pcard__media--dasht">
-                        <img src="{{ asset('img/products/dasht.png') }}" alt="{{ $dasht->name }}" loading="lazy">
+                    <div class="kpa-app-pcard__media kpa-app-pcard__media--dasht {{ SoftwareMobileHomeBanner::hasMobileArt($dasht) ? 'kpa-app-pcard__media--banner' : '' }}">
+                        <img src="{{ SoftwareMobileHomeBanner::urlFor($dasht, asset('img/products/dasht.png')) }}" alt="{{ $dasht->name }}" loading="lazy">
                     </div>
                     <div class="kpa-app-pcard__body">
                         <h4>{{ $dasht->name }}</h4>
@@ -148,7 +162,7 @@
             </a>
             @if(!empty($rahkaranCloud))
             <a href="{{ $rahkaranCloud->publicUrl() }}" class="kpa-app-home__tile kpa-app-home__tile--c">
-                <img class="kpa-app-home__tile-logo" src="{{ asset('img/products/rahkaran-cloud.png') }}" alt="" aria-hidden="true" loading="lazy">
+                <img class="kpa-app-home__tile-logo" src="{{ $rahkaranCloud->heroImageUrl(asset('img/products/rahkaran-cloud.png')) }}" alt="" aria-hidden="true" loading="lazy">
                 <strong>{{ $rahkaranCloud->name }}</strong>
                 <small>ERP سازمانی · مشاوره</small>
             </a>

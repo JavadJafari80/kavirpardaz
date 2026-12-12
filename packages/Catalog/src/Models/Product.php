@@ -292,6 +292,11 @@ class Product extends Model
                 return $this->hero_image;
             }
 
+            // Repo-shipped public assets (e.g. img/products/dasht/...)
+            if (str_starts_with($this->hero_image, 'img/')) {
+                return asset($this->hero_image);
+            }
+
             return asset('storage/'.$this->hero_image);
         }
 

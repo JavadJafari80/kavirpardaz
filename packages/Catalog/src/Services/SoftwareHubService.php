@@ -161,6 +161,11 @@ class SoftwareHubService
 
     public function resolveLogo(Product $product): ?string
     {
+        // Prefer campaign hero/gallery photos over fixed brand marks.
+        if ($product->hero_image || $product->images->isNotEmpty()) {
+            return null;
+        }
+
         if (str_contains($product->slug, 'rahkaran-cloud')) {
             return 'img/products/rahkaran-cloud.png';
         }

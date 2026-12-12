@@ -39,4 +39,15 @@ class CoreMaintenanceServiceTest extends TestCase
         $this->assertFalse($result['ok']);
         $this->assertSame('کلاس سیدر مجاز نیست.', $result['message']);
     }
+
+    public function test_software_product_images_seeder_is_allowlisted(): void
+    {
+        $result = app(CoreMaintenanceService::class)->runSeeder(
+            \Packages\Pricing\Database\Seeders\SoftwareProductImagesSeeder::class
+        );
+
+        // Without a migrated catalog DB this may still fail later; allowlist must not reject it.
+        $this->assertNotSame('کلاس سیدر مجاز نیست.', $result['message']);
+        $this->assertNotSame('کلاس سیدر پیدا نشد.', $result['message']);
+    }
 }

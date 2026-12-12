@@ -216,6 +216,9 @@ class CoreMaintenanceService
             \Database\Seeders\SiteSettingsSeeder::class,
             \Database\Seeders\AdminSectionsSeeder::class,
             \Packages\Store\Database\Seeders\HardwareCatalogSeeder::class,
+            \Packages\Pricing\Database\Seeders\SoftwareProductImagesSeeder::class,
+            \Packages\Pricing\Database\Seeders\DashtProductImagesSeeder::class,
+            \Packages\Pricing\Database\Seeders\SoftwareBrandImagesSeeder::class,
         ];
 
         if (! in_array($seederClass, $allowed, true)) {

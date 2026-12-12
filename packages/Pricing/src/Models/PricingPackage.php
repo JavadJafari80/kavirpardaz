@@ -15,12 +15,14 @@ class PricingPackage extends Model
     protected $fillable = [
         'pricing_plan_id',
         'name',
+        'discount_percent',
         'is_active',
         'sort_order',
     ];
 
     protected $casts = [
         'pricing_plan_id' => 'integer',
+        'discount_percent' => 'integer',
         'is_active' => 'boolean',
         'sort_order' => 'integer',
     ];

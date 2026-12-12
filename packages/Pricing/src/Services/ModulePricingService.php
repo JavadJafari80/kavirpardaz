@@ -18,13 +18,22 @@ use Illuminate\Validation\ValidationException;
  *
  * Subscription periods: when a period is passed, items with billing_mode
  * "monthly" (and the plan base price) are repeated for the billed months of
- * the period (months - free months); one-time items stay unchanged. The
- * optional period discount_percent applies after plan promotions and before
- * code discounts and tax.
+ * the period (months - free months); one-time items stay unchanged.
+ *
+ * Module composition discounts are mutually exclusive and resolved by
+ * ModuleCompositionDiscountResolver (package exact match → single-module →
+ * tier). Plan promo/concurrent discounts are superseded by that engine.
+ * Period and coupon discounts still apply after the composition discount.
  */
 class ModulePricingService
 {
     public const SCALE = 2;
+
+    public function __construct(
+        protected ?ModuleCompositionDiscountResolver $compositionDiscountResolver = null
+    ) {
+        $this->compositionDiscountResolver ??= new ModuleCompositionDiscountResolver;
+    }
 
     /**
      * @param  array<int, int|string>  $moduleIds
@@ -146,10 +155,12 @@ class ModulePricingService
             }
         }
 
+        $modulesSubtotal = '0.00';
+
         foreach ($selected as $module) {
             $listPrice = (string) bcadd((string) $module->price, '0', self::SCALE);
-            $unitPrice = $module->effectiveUnitPrice();
-            $discountPercent = (string) max(0, min(100, (int) ($module->discount_percent ?? 0)));
+            // Line prices stay at list; composition discount is applied once below.
+            $unitPrice = $listPrice;
             $isRecurring = $module->isRecurring() && $period !== null;
             $lineTotal = $isRecurring
                 ? bcmul($unitPrice, (string) $billedMonths, self::SCALE)
@@ -162,13 +173,14 @@ class ModulePricingService
                 'quantity' => $isRecurring ? $billedMonths : 1,
                 'unit_price' => $unitPrice,
                 'list_price' => $listPrice,
-                'discount_percent' => $discountPercent,
+                'discount_percent' => '0',
                 'line_total' => $lineTotal,
                 'is_required' => (bool) $module->is_required,
                 'is_promo_excluded' => (bool) $module->is_promo_excluded,
                 'billing_mode' => $isRecurring ? PricingPlan::BILLING_MONTHLY : PricingPlan::BILLING_ONE_TIME,
             ];
             $subtotal = bcadd($subtotal, $lineTotal, self::SCALE);
+            $modulesSubtotal = bcadd($modulesSubtotal, $lineTotal, self::SCALE);
 
             if ($isRecurring) {
                 $recurringTotal = bcadd($recurringTotal, $lineTotal, self::SCALE);
@@ -180,9 +192,7 @@ class ModulePricingService
                 $systemSum = bcadd($systemSum, $lineTotal, self::SCALE);
             }
 
-            if (! $module->is_promo_excluded) {
-                $promotionBase = bcadd($promotionBase, $lineTotal, self::SCALE);
-            }
+            $promotionBase = bcadd($promotionBase, $lineTotal, self::SCALE);
         }
 
         $validOptionQuantities = [];
@@ -261,40 +271,24 @@ class ModulePricingService
             }
         }
 
-        $promotionApplied = (bool) $plan->promo_is_active
-            && bccomp((string) $plan->discount_percent, '0', 4) > 0;
-        $promotionDiscount = $promotionApplied
-            ? $this->percentOf($promotionBase, (string) $plan->discount_percent)
+        $plan->loadMissing(['packages.modules', 'discountTiers']);
+        $compositionRule = $this->compositionDiscountResolver->resolve($plan, $selected);
+        $compositionPercent = (int) ($compositionRule['percent'] ?? 0);
+        $compositionDiscount = $compositionPercent > 0
+            ? $this->percentOf($modulesSubtotal, (string) $compositionPercent)
             : '0.00';
-        $promotionDiscount = $this->capAt($promotionDiscount, $subtotal);
+        $compositionDiscount = $this->capAt($compositionDiscount, $modulesSubtotal);
 
-        $triggerIds = $plan->concurrentTriggerIds();
+        // Legacy plan promo / concurrent fields are superseded by the composition engine
+        // so that only one module-composition discount can apply.
+        $promotionApplied = false;
+        $promotionDiscount = '0.00';
         $concurrentApplied = false;
-
-        if (count($triggerIds) > 0) {
-            $selectedIds = array_keys($selected);
-            $concurrentApplied = count(array_diff($triggerIds, $selectedIds)) === 0;
-        } elseif (bccomp((string) $plan->concurrent_discount_amount, '0', self::SCALE) > 0) {
-            $concurrentApplied = $applyConcurrent;
-        }
-
         $concurrentDiscount = '0.00';
-
-        if ($concurrentApplied) {
-            if (bccomp((string) $plan->concurrent_discount_amount, '0', self::SCALE) > 0) {
-                $concurrentDiscount = (string) bcadd((string) $plan->concurrent_discount_amount, '0', self::SCALE);
-            } elseif (bccomp((string) $plan->concurrent_discount_percent, '0', 4) > 0) {
-                $concurrentDiscount = $this->percentOf($subtotal, (string) $plan->concurrent_discount_percent);
-            }
-        }
-
-        $remainingAfterPromotions = bcsub($subtotal, $promotionDiscount, self::SCALE);
-        $remainingAfterPromotions = $this->capAt($remainingAfterPromotions, $subtotal);
-        $concurrentDiscount = $this->capAt($concurrentDiscount, $remainingAfterPromotions);
 
         $discountAmount = '0.00';
         $discountInfo = null;
-        $afterPromotions = bcsub($remainingAfterPromotions, $concurrentDiscount, self::SCALE);
+        $afterPromotions = bcsub($subtotal, $compositionDiscount, self::SCALE);
         $afterPromotions = $this->capAt($afterPromotions, $subtotal);
 
         // Optional percent discount of the subscription period itself
@@ -400,6 +394,9 @@ class ModulePricingService
         return [
             'items' => $items,
             'subtotal' => $subtotal,
+            'modules_subtotal' => $modulesSubtotal,
+            'composition_discount' => $compositionDiscount,
+            'composition_discount_rule' => $compositionRule,
             'promotion_discount' => $promotionDiscount,
             'promotion_applied' => $promotionApplied,
             'concurrent_discount' => $concurrentDiscount,

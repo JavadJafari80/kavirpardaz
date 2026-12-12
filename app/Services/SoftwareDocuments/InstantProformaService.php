@@ -3,12 +3,14 @@
 namespace App\Services\SoftwareDocuments;
 
 use Packages\Customers\Models\Customer;
+use Packages\Pricing\Models\PricingPeriod;
 use Packages\Pricing\Models\PricingPlan;
 use Packages\Sales\Models\Quote;
 use Packages\Sales\Models\QuoteItem;
 use App\Models\User;
 use App\Support\SoftwareDocuments\CalculationItemMapper;
 use Packages\Sales\Services\CheckoutService;
+use Packages\Pricing\Services\ModulePricingService;
 use Packages\Pricing\Services\PricingService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -20,14 +22,45 @@ class InstantProformaService
         protected CheckoutService $checkout,
         protected SoftwareDocumentRenderer $renderer,
         protected SoftwareDocumentPdfService $pdf,
+        protected ModulePricingService $pricing,
     ) {}
 
     /**
      * @param  array{name: string, mobile: string, email?: ?string, company?: ?string, address?: ?string}  $buyer
-     * @param  array<string, mixed>  $calculation
+     * @param  array<string, mixed>  $calculation  Selection hint only; amounts are recalculated server-side.
      */
     public function createQuoteFromCalculation(PricingPlan $plan, array $calculation, array $buyer, ?User $user = null): Quote
     {
+        $moduleIds = array_map('intval', $calculation['module_ids'] ?? []);
+        $optionQuantities = $calculation['option_quantities'] ?? [];
+
+        if ($moduleIds === [] && empty($calculation['items']) && empty($optionQuantities)) {
+            throw ValidationException::withMessages([
+                'calculation' => 'ابتدا پیکربندی را کامل کنید تا قیمت نهایی محاسبه شود.',
+            ]);
+        }
+
+        $period = null;
+        if (! empty($calculation['period']['id'])) {
+            $period = PricingPeriod::query()
+                ->where('pricing_plan_id', $plan->id)
+                ->where('id', (int) $calculation['period']['id'])
+                ->where('is_active', true)
+                ->first();
+        }
+
+        // Never trust client-supplied money fields — recompute from selection.
+        $calculation = $this->pricing->calculate(
+            $plan,
+            $moduleIds,
+            $optionQuantities,
+            null,
+            $plan->tax_rate_id ? (int) $plan->tax_rate_id : null,
+            false,
+            null,
+            $period
+        );
+
         if (empty($calculation['items']) || empty($calculation['total'])) {
             throw ValidationException::withMessages([
                 'calculation' => 'ابتدا پیکربندی را کامل کنید تا قیمت نهایی محاسبه شود.',
@@ -60,7 +93,11 @@ class InstantProformaService
         }
 
         $discountTotal = bcadd(
-            bcadd((string) ($calculation['promotion_discount'] ?? '0'), (string) ($calculation['concurrent_discount'] ?? '0'), 2),
+            bcadd(
+                (string) ($calculation['composition_discount'] ?? '0'),
+                bcadd((string) ($calculation['promotion_discount'] ?? '0'), (string) ($calculation['concurrent_discount'] ?? '0'), 2),
+                2
+            ),
             bcadd((string) ($calculation['period_discount'] ?? '0'), (string) ($calculation['discount_amount'] ?? '0'), 2),
             2
         );

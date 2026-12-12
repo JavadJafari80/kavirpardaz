@@ -102,7 +102,6 @@ class HomeController extends Controller
             ->whereHas('activePricingPlan')
             ->orderBy('sort_order')
             ->orderBy('id')
-            ->limit(4)
-            ->get(['name', 'slug', 'short_description']);
+            ->get(['name', 'slug', 'short_description', 'hero_image']);
     }
 }

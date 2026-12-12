@@ -775,17 +775,23 @@
                                 <strong>{{ number_format((float) ($calculation['subtotal'] ?? 0), 0) }} {{ $calculation['currency'] ?? $plan->currency }}</strong>
                             </div>
 
-                            @if((float) ($calculation['promotion_discount'] ?? 0) > 0)
+                            @php $compositionRule = $calculation['composition_discount_rule'] ?? null; @endphp
+                            @if((float) ($calculation['composition_discount'] ?? 0) > 0 && is_array($compositionRule))
                                 <div class="kp-mp-total-row is-discount">
-                                    <span class="kp-mp-discount-label">{{ $plan->promo_label ?: 'تخفیف پروموشن' }}:</span>
-                                    <strong>-{{ number_format((float) $calculation['promotion_discount'], 0) }} {{ $calculation['currency'] ?? $plan->currency }}</strong>
+                                    <span class="kp-mp-discount-label">
+                                        {{ $compositionRule['label'] ?: 'تخفیف' }}
+                                        @if((int) ($compositionRule['percent'] ?? 0) > 0)
+                                            ({{ (int) $compositionRule['percent'] }}٪)
+                                        @endif:
+                                    </span>
+                                    <strong>-{{ number_format((float) $calculation['composition_discount'], 0) }} {{ $calculation['currency'] ?? $plan->currency }}</strong>
                                 </div>
                             @endif
 
-                            @if((float) ($calculation['concurrent_discount'] ?? 0) > 0)
+                            @if((float) ($calculation['period_discount'] ?? 0) > 0)
                                 <div class="kp-mp-total-row is-discount">
-                                    <span class="kp-mp-discount-label">{{ $plan->concurrent_discount_label ?: 'تخفیف خرید همزمان' }}:</span>
-                                    <strong>-{{ number_format((float) $calculation['concurrent_discount'], 0) }} {{ $calculation['currency'] ?? $plan->currency }}</strong>
+                                    <span class="kp-mp-discount-label">تخفیف دوره اشتراک:</span>
+                                    <strong>-{{ number_format((float) $calculation['period_discount'], 0) }} {{ $calculation['currency'] ?? $plan->currency }}</strong>
                                 </div>
                             @endif
 

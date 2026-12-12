@@ -192,26 +192,29 @@ class ModulePricingTest extends TestCase
         $this->assertSame('10.0000', $result['tax_rate']['rate']);
     }
 
-    public function test_per_module_discount_percent_reduces_selected_module_price(): void
+    public function test_per_module_discount_percent_applies_only_for_single_module_orders(): void
     {
         ['plan' => $plan, 'required' => $required, 'sales' => $sales] = $this->makePlan();
 
-        $required->update(['discount_percent' => 10]); // 340M -> 306M
-        $sales->update(['discount_percent' => 20]); // 700M -> 560M
+        $required->update(['discount_percent' => 10, 'is_required' => false, 'is_default_selected' => false]);
+        $sales->update(['discount_percent' => 20]);
 
-        $result = app(ModulePricingService::class)->calculate($plan, [$sales->id]);
+        // Multi-module selection: dedicated module discounts must not apply line-by-line.
+        $multi = app(ModulePricingService::class)->calculate($plan, [$required->id, $sales->id]);
+        $moduleItems = collect($multi['items'])->where('type', 'module')->keyBy('id');
+        $this->assertSame('340000000.00', $moduleItems[$required->id]['unit_price']);
+        $this->assertSame('700000000.00', $moduleItems[$sales->id]['unit_price']);
+        $this->assertSame('0', $moduleItems[$required->id]['discount_percent']);
+        $this->assertSame('0', $moduleItems[$sales->id]['discount_percent']);
+        $this->assertNotSame('single_module', $multi['composition_discount_rule']['type']);
 
-        $moduleItems = collect($result['items'])->where('type', 'module')->keyBy('id');
-        $this->assertSame('306000000.00', $moduleItems[$required->id]['unit_price']);
-        $this->assertSame('340000000.00', $moduleItems[$required->id]['list_price']);
-        $this->assertSame('10', $moduleItems[$required->id]['discount_percent']);
-        $this->assertSame('560000000.00', $moduleItems[$sales->id]['unit_price']);
-        $this->assertSame('700000000.00', $moduleItems[$sales->id]['list_price']);
-
-        // 306M + 560M = 866M, tax 10% = 86.6M, total 952.6M
-        $this->assertSame('866000000.00', $result['subtotal']);
-        $this->assertSame('86600000.00', $result['tax_amount']);
-        $this->assertSame('952600000.00', $result['total']);
+        // Single-module selection: dedicated discount of that module applies as composition rule.
+        $single = app(ModulePricingService::class)->calculate($plan, [$sales->id]);
+        $this->assertSame('single_module', $single['composition_discount_rule']['type']);
+        $this->assertSame(20, $single['composition_discount_rule']['percent']);
+        $this->assertSame('700000000.00', $single['subtotal']);
+        $this->assertSame('140000000.00', $single['composition_discount']);
+        $this->assertSame('616000000.00', $single['total']); // 560M + 10% tax
     }
 
     public function test_per_option_discount_percent_reduces_option_unit_price(): void
@@ -290,64 +293,28 @@ class ModulePricingTest extends TestCase
         $this->assertSame(0, (int) $userOption->fresh()->discount_percent);
     }
 
-    public function test_promotion_is_opt_in_and_respects_exclusions(): void
+    public function test_legacy_plan_promo_and_concurrent_are_superseded_by_composition_engine(): void
     {
-        ['plan' => $plan, 'sales' => $sales, 'cold' => $cold] = $this->makePlan();
+        ['plan' => $plan, 'sales' => $sales, 'cold' => $cold, 'hot' => $hot] = $this->makePlan();
+
+        $plan->update([
+            'promo_is_active' => true,
+            'discount_percent' => 20,
+        ]);
 
         $service = app(ModulePricingService::class);
 
-        $withoutPromo = $service->calculate($plan, [$sales->id]);
-        $this->assertSame('1040000000.00', $withoutPromo['subtotal']);
-        $this->assertSame('0.00', $withoutPromo['promotion_discount']);
-        $this->assertSame('1144000000.00', $withoutPromo['total']);
+        $withSales = $service->calculate($plan, [$sales->id]);
+        $this->assertSame('0.00', $withSales['promotion_discount']);
+        $this->assertFalse($withSales['promotion_applied']);
+        $this->assertSame('0.00', $withSales['concurrent_discount']);
+        $this->assertFalse($withSales['concurrent_applied']);
 
-        $plan->update(['promo_is_active' => true]);
-
-        $withPromo = $service->calculate($plan, [$sales->id]);
-        $this->assertSame('208000000.00', $withPromo['promotion_discount']);
-        $this->assertSame('832000000.00', bcsub($withPromo['subtotal'], $withPromo['promotion_discount'], 2));
-        $this->assertSame('83200000.00', $withPromo['tax_amount']);
-        $this->assertSame('915200000.00', $withPromo['total']);
-
-        // The cold distribution system is excluded from the promo base.
-        $excluded = $service->calculate($plan, [$cold->id]);
-        $this->assertSame('1640000000.00', $excluded['subtotal']);
-        $this->assertSame('68000000.00', $excluded['promotion_discount']);
-        $this->assertSame('157200000.00', $excluded['tax_amount']);
-        $this->assertSame('1729200000.00', $excluded['total']);
-    }
-
-    public function test_concurrent_discount_requires_all_trigger_modules(): void
-    {
-        ['plan' => $plan, 'cold' => $cold, 'hot' => $hot] = $this->makePlan();
-
-        $service = app(ModulePricingService::class);
-
-        $single = $service->calculate($plan, [$cold->id]);
-        $this->assertFalse($single['concurrent_applied']);
-        $this->assertSame('0.00', $single['concurrent_discount']);
-
-        $both = $service->calculate($plan, [$cold->id, $hot->id]);
-        $this->assertTrue($both['concurrent_applied']);
+        $both = $service->calculate($plan, [$cold->id, $hot->id], [], null, null, true);
+        $this->assertSame('0.00', $both['promotion_discount']);
+        $this->assertSame('0.00', $both['concurrent_discount']);
+        $this->assertFalse($both['concurrent_applied']);
         $this->assertSame('2940000000.00', $both['subtotal']);
-        $this->assertSame('260000000.00', $both['concurrent_discount']);
-        $this->assertSame('268000000.00', $both['tax_amount']);
-        $this->assertSame('2948000000.00', $both['total']);
-    }
-
-    public function test_promotion_is_applied_before_the_concurrent_discount(): void
-    {
-        ['plan' => $plan, 'cold' => $cold, 'hot' => $hot] = $this->makePlan();
-
-        $plan->update(['promo_is_active' => true]);
-
-        $result = app(ModulePricingService::class)->calculate($plan, [$cold->id, $hot->id]);
-
-        // Promo base: accounting 340M + hot 1,300M, cold is excluded.
-        $this->assertSame('328000000.00', $result['promotion_discount']);
-        $this->assertSame('260000000.00', $result['concurrent_discount']);
-        $this->assertSame('235200000.00', $result['tax_amount']);
-        $this->assertSame('2587200000.00', $result['total']);
     }
 
     public function test_company_option_is_quantity_times_selected_main_systems(): void

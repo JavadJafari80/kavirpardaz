@@ -132,6 +132,17 @@
             font-weight: 700;
             font-size: 0.85rem;
             color: var(--ds-text);
+            overflow: hidden;
+        }
+
+        .kpa-ds-version__thumb {
+            width: 100%;
+            aspect-ratio: 16 / 10;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-bottom: 0.45rem;
+            display: block;
+            background: #eef2f7;
         }
 
         .kpa-ds-version:hover {
@@ -752,10 +763,14 @@
                     <div class="kpa-ds-panel-body">
                         <div class="kpa-ds-versions">
                             @foreach ($versions as $v)
+                                @php $versionThumb = $v->heroImageUrl(); @endphp
                                 <button type="button"
                                         wire:key="version-{{ $v->id }}"
                                         class="kpa-ds-version {{ (int) $v->id === (int) $productId ? 'is-active' : '' }}"
                                         wire:click="switchVersion({{ $v->id }})">
+                                    @if ($versionThumb)
+                                        <img class="kpa-ds-version__thumb" src="{{ $versionThumb }}" alt="" loading="lazy">
+                                    @endif
                                     {{ $v->name }}
                                     <small>{{ $v->short_description }}</small>
                                 </button>

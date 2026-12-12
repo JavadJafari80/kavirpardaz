@@ -42,6 +42,7 @@ class DatabaseSeeder extends Seeder
         ]);
         $this->seedModule('Pricing', [
             \Packages\Pricing\Database\Seeders\PricingSystemSeeder::class,
+            \Packages\Pricing\Database\Seeders\SoftwareProductImagesSeeder::class,
         ]);
         $this->seedModule('Site', [
             AboutPageSeeder::class,

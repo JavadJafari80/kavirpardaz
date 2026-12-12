@@ -109,14 +109,19 @@ class LineDiscountDocumentTest extends TestCase
 
     public function test_order_and_quote_documents_include_discount_percent_and_amount(): void
     {
-        ['plan' => $plan, 'sales' => $sales, 'users' => $users] = $this->makePlan();
+        ['plan' => $plan, 'required' => $required, 'sales' => $sales, 'users' => $users] = $this->makePlan();
 
+        $required->update(['is_required' => false, 'is_default_selected' => false]);
         $sales->update(['discount_percent' => 20]);
         $users->update(['discount_percent' => 10]);
 
         $calculation = app(ModulePricingService::class)->calculate($plan, [$sales->id], [
             $users->id => 2,
         ]);
+
+        $this->assertSame('single_module', $calculation['composition_discount_rule']['type']);
+        $this->assertSame(20, $calculation['composition_discount_rule']['percent']);
+        $this->assertSame('40000000.00', $calculation['composition_discount']);
 
         $order = app(CheckoutService::class)->createOrder(
             $plan->slug,
@@ -140,10 +145,12 @@ class LineDiscountDocumentTest extends TestCase
         $usersItem = $order->items->firstWhere('product_name_snapshot', 'کاربر اضافه');
 
         $this->assertNotNull($salesItem);
-        $this->assertSame(20, (int) $salesItem->discount_percent);
+        // Module composition discount is order-level, not a line rewrite.
+        $this->assertSame(0, (int) $salesItem->discount_percent);
         $this->assertSame('200000000.00', (string) $salesItem->unit_price);
-        $this->assertSame('40000000.00', (string) $salesItem->discount_amount);
-        $this->assertSame('160000000.00', (string) $salesItem->line_total);
+        $this->assertSame('200000000.00', (string) $salesItem->line_total);
+        $this->assertSame('40000000.00', $order->snapshot['totals']['composition_discount']);
+        $this->assertSame(20, $order->snapshot['totals']['composition_discount_rule']['percent']);
 
         $this->assertNotNull($usersItem);
         $this->assertSame(10, (int) $usersItem->discount_percent);
@@ -162,7 +169,6 @@ class LineDiscountDocumentTest extends TestCase
 
         $orderHtml = app(SoftwareDocumentRenderer::class)->renderHtml($order);
         $this->assertStringContainsString('مبلغ تخفیف', $orderHtml);
-        $this->assertMatchesRegularExpression('/۲۰\s*٪|20\s*٪/u', $orderHtml);
         $this->assertMatchesRegularExpression('/۱۰\s*٪|10\s*٪/u', $orderHtml);
 
         $quote = app(InstantProformaService::class)->createQuoteFromCalculation($plan, $calculation, [
@@ -172,23 +178,22 @@ class LineDiscountDocumentTest extends TestCase
             'company' => null,
         ]);
 
-        $quoteSales = $quote->items->firstWhere('product_name_snapshot', 'فروش');
-        $this->assertSame(20, (int) $quoteSales->discount_percent);
-        $this->assertSame('40000000.00', (string) $quoteSales->discount_amount);
+        $this->assertSame('40000000.00', (string) $quote->discount_amount);
+        $usersQuote = $quote->items->firstWhere('product_name_snapshot', 'کاربر اضافه');
+        $this->assertSame(10, (int) $usersQuote->discount_percent);
+        $this->assertSame('10000000.00', (string) $usersQuote->discount_amount);
 
         $data = app(SoftwareDocumentDataBuilder::class)->fromQuote($quote)->toArray();
-        $salesLine = collect($data['lines'])->firstWhere('description', 'فروش');
-        $this->assertSame('20', $salesLine['discount_percent']);
-        $this->assertSame('40000000.00', $salesLine['discount_amount']);
-        $this->assertSame('200000000.00', $salesLine['unit_price']);
-        $this->assertSame('160000000.00', $salesLine['line_net']);
+        $usersLine = collect($data['lines'])->firstWhere('description', 'کاربر اضافه');
+        $this->assertSame('10', $usersLine['discount_percent']);
+        $this->assertSame('10000000.00', $usersLine['discount_amount']);
 
         $html = app(SoftwareDocumentRenderer::class)->renderHtml($quote);
         $this->assertStringContainsString('درصد', $html);
         $this->assertStringContainsString('مبلغ تخفیف', $html);
         $this->assertTrue(
-            str_contains($html, '۴۰،۰۰۰،۰۰۰') || str_contains($html, '40,000,000'),
-            'Expected line discount amount to appear in document HTML.'
+            str_contains($html, '۱۰،۰۰۰،۰۰۰') || str_contains($html, '10,000,000'),
+            'Expected option line discount amount to appear in document HTML.'
         );
     }
 }

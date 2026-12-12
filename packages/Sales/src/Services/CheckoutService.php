@@ -165,7 +165,15 @@ class CheckoutService
                 $customer->save();
             }
 
-            $discountTotal = bcadd(bcadd($calculation['promotion_discount'], $calculation['concurrent_discount'], 2), bcadd($calculation['period_discount'], $calculation['discount_amount'], 2), 2);
+            $discountTotal = bcadd(
+                bcadd(
+                    (string) ($calculation['composition_discount'] ?? '0'),
+                    bcadd((string) ($calculation['promotion_discount'] ?? '0'), (string) ($calculation['concurrent_discount'] ?? '0'), 2),
+                    2
+                ),
+                bcadd((string) ($calculation['period_discount'] ?? '0'), (string) ($calculation['discount_amount'] ?? '0'), 2),
+                2
+            );
 
             $order = Order::create([
                 'order_number' => $this->generateOrderNumber(),
@@ -270,6 +278,9 @@ class CheckoutService
             'currency' => $calculation['currency'],
             'totals' => [
                 'subtotal' => $calculation['subtotal'],
+                'modules_subtotal' => $calculation['modules_subtotal'] ?? null,
+                'composition_discount' => $calculation['composition_discount'] ?? '0.00',
+                'composition_discount_rule' => $calculation['composition_discount_rule'] ?? null,
                 'promotion_discount' => $calculation['promotion_discount'],
                 'concurrent_discount' => $calculation['concurrent_discount'],
                 'period_discount' => $calculation['period_discount'],

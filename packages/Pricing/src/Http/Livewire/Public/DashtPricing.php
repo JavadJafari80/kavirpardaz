@@ -73,7 +73,7 @@ class DashtPricing extends Component
             ->where('calculator_type', Product::CALCULATOR_DASHT)
             ->orderBy('sort_order')
             ->orderBy('id')
-            ->get();
+            ->get(['id', 'name', 'slug', 'short_description', 'hero_image', 'sort_order', 'calculator_type']);
     }
 
     public function getVersionProperty(): ?Product

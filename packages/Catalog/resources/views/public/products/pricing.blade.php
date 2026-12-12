@@ -25,6 +25,13 @@
     <div class="kpa-page kpa-page-pricing">
         <header class="kpa-calc-mhead">
             <div class="kpa-calc-mhead__inner">
+                @php $heroUrl = $product->heroImageUrl(); @endphp
+                @if ($heroUrl)
+                    <div class="kpa-calc-mhead__hero" style="margin-bottom:1rem;">
+                        <img src="{{ $heroUrl }}" alt="{{ $product->name }}" loading="lazy"
+                             style="width:100%;max-height:220px;object-fit:cover;border-radius:16px;display:block;">
+                    </div>
+                @endif
                 <div class="kpa-calc-mhead__eyebrow">آخرین بروزرسانی قیمت‌ها: {{ $updatedLabel }}</div>
                 <h1 class="kpa-calc-mhead__title">قیمت {{ $product->name }} و دریافت پیش‌فاکتور آنلاین</h1>
                 <p class="kpa-calc-mhead__lead">{{ $subtitle }}</p>

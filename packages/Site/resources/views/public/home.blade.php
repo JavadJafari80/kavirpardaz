@@ -805,7 +805,7 @@
                         kicker="نرم‌افزار حسابداری جامع"
                         title="سپیدار"
                         subtitle="سیستم‌های حسابداری، انبار، فروش و ماژول‌های تکمیلی"
-                        logo="img/products/sepidar.png"
+                        :logo="$sepidarProduct?->hero_image ?: 'img/products/sepidar.png'"
                         meta-note="ماژول‌ها را انتخاب کنید و مبلغ را همان‌جا ببینید"
                         meta-chip="با ماشین‌حساب آنلاین"
                         :features="['سیستم حسابداری', 'سیستم دارایی ثابت', 'سیستم دریافت و پرداخت', 'ماژول سامانه مودیان']"
@@ -823,7 +823,7 @@
                         kicker="نرم‌افزار فروشگاهی"
                         title="دشت"
                         subtitle="نسخه‌های تخصصی برای اصناف مختلف با صندوق فروشگاهی و دفتر حساب — {{ $dashtCount ?: 10 }} نسخه فعال"
-                        logo="img/products/dasht.png"
+                        :logo="($dashtVersions->first()?->hero_image) ?: 'img/products/dasht.png'"
                         meta-note="نسخه صنف را انتخاب کنید و سطح امکانات را بسنجید"
                         meta-chip="از سطح پایه تا پیشرفته"
                         :features="['انتخاب نسخه متناسب با صنف در مگامنو محصولات', 'افزایش تعداد صندوق فروشگاهی و دفتر حساب', 'خدمات نصب و آموزش اولیه استقرار', 'قیمت یک‌جا لایسنس با مالیات بر ارزش افزوده']"
@@ -841,7 +841,7 @@
                         kicker="حسابداری ابری تحت وب"
                         title="سپیدار ابری"
                         subtitle="اشتراک ۶ و ۱۲ ماهه با پلن‌های آماده یا بسته اختصاصی"
-                        logo="img/products/sepidar.png"
+                        :logo="$cloudProduct?->hero_image ?: 'img/products/sepidar.png'"
                         meta-note="پلن آماده انتخاب کنید یا با چند سؤال بسته خود را بسازید"
                         meta-chip="دو ماه رایگان در دوره ۱۲ ماهه"
                         :features="['پلن‌های خدماتی، بازرگانی و تولیدی با سیستم‌های مشخص', 'بسته اختصاصی با انتخاب خودکار سیستم‌ها', 'امکان افزودن حقوق و دستمزد و کاربر اضافه', 'صدور پیش‌فاکتور و پرداخت آنلاین اشتراک']"
@@ -860,7 +860,7 @@
                             kicker="Cloud ERP همکاران سیستم"
                             :title="$rahkaranCloud->name"
                             subtitle="مدیریت یکپارچه مالی، فروش، تدارکات، تولید و سرمایه انسانی بر بستر ابر"
-                            logo="img/products/rahkaran-cloud.png"
+                            :logo="$rahkaranCloud->hero_image ?: 'img/products/rahkaran-cloud.png'"
                             meta-note="مدل اشتراک ابری؛ بدون سرمایه‌گذاری سنگین روی سرور داخلی"
                             meta-chip="مسیر مشاوره تخصصی"
                             :features="['سیستم‌های مالی و حسابداری سازمانی', 'سرمایه انسانی و تدارکات و لجستیک', 'فروش، پخش و خرده‌فروشی', 'مدیریت کارخانه و حسابداری مدیریت']"
@@ -895,7 +895,7 @@
                 <article class="rounded-3xl border border-[#0055C4]/15 bg-white p-6 shadow-shop flex flex-col gap-4">
                     <div class="flex items-center gap-3">
                         <span class="w-12 h-12 rounded-2xl bg-[#E8F4FF] border border-[#00B5E2]/25 grid place-items-center p-1.5 overflow-hidden">
-                            <img src="{{ asset('img/products/rahkaran-cloud.png') }}" alt="" class="w-full h-full object-contain" loading="lazy">
+                            <img src="{{ $rahkaranCloud->heroImageUrl(asset('img/products/rahkaran-cloud.png')) }}" alt="" class="w-full h-full object-contain" loading="lazy">
                         </span>
                         <div>
                             <h3 class="text-base font-extrabold text-brand-dark m-0">{{ $rahkaranCloud->name }}</h3>

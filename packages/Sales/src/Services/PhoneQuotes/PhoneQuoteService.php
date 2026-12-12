@@ -152,7 +152,11 @@ class PhoneQuoteService
         }
 
         $promoDiscount = bcadd(
-            bcadd((string) ($calculation['promotion_discount'] ?? '0'), (string) ($calculation['concurrent_discount'] ?? '0'), 2),
+            bcadd(
+                (string) ($calculation['composition_discount'] ?? '0'),
+                bcadd((string) ($calculation['promotion_discount'] ?? '0'), (string) ($calculation['concurrent_discount'] ?? '0'), 2),
+                2
+            ),
             bcadd((string) ($calculation['period_discount'] ?? '0'), (string) ($calculation['discount_amount'] ?? '0'), 2),
             2
         );

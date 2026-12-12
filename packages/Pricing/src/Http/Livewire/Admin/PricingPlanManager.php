@@ -2,6 +2,7 @@
 
 namespace Packages\Pricing\Http\Livewire\Admin;
 
+use Packages\Pricing\Models\PricingDiscountTier;
 use Packages\Pricing\Models\PricingModule;
 use Packages\Pricing\Models\PricingOption;
 use Packages\Pricing\Models\PricingPackage;
@@ -31,6 +32,8 @@ class PricingPlanManager extends Component
     public $options = [];
 
     public $packages = [];
+
+    public $discountTiers = [];
 
     public $periods = [];
 
@@ -161,11 +164,28 @@ class PricingPlanManager extends Component
 
     public string $packageName = '';
 
+    public int $packageDiscountPercent = 0;
+
     public bool $packageIsActive = true;
 
     public int $packageSortOrder = 0;
 
     public array $packageModuleIds = [];
+
+    // Discount tier form
+    public bool $showTierForm = false;
+
+    public ?int $editingTierId = null;
+
+    public int $tierMinModules = 2;
+
+    public ?int $tierMaxModules = 5;
+
+    public int $tierDiscountPercent = 15;
+
+    public int $tierSortOrder = 0;
+
+    public bool $tierIsActive = true;
 
     // Period form
     public bool $showPeriodForm = false;
@@ -373,7 +393,7 @@ class PricingPlanManager extends Component
      */
     public function copyPlan(int $planId): void
     {
-        $source = PricingPlan::with(['modules', 'options.periodPrices', 'periods', 'packages.modules'])->findOrFail($planId);
+        $source = PricingPlan::with(['modules', 'options.periodPrices', 'periods', 'packages.modules', 'discountTiers'])->findOrFail($planId);
 
         $copy = $source->replicate()->fill([
             'name' => $source->name.' (کپی)',
@@ -463,6 +483,10 @@ class PricingPlanManager extends Component
             ))));
         }
 
+        foreach ($source->discountTiers as $tier) {
+            $tier->replicate()->fill(['pricing_plan_id' => $copy->id])->save();
+        }
+
         ActivityLogger::log('create', 'کپی طرح قیمت‌گذاری: '.$source->name, 'pricing', $copy);
         session()->flash('success', 'کپی طرح «'.$source->name.'» ایجاد شد (غیرفعال).');
         $this->loadPlans();
@@ -498,6 +522,7 @@ class PricingPlanManager extends Component
         $this->modules = [];
         $this->options = [];
         $this->packages = [];
+        $this->discountTiers = [];
         $this->periods = [];
         $this->planModules = [];
         $this->loadPlans();
@@ -509,6 +534,7 @@ class PricingPlanManager extends Component
         $this->modules = $this->activePlan->modules()->get();
         $this->options = $this->activePlan->options()->with(['requiredModule', 'periodPrices'])->get();
         $this->packages = $this->activePlan->packages()->with('modules')->get();
+        $this->discountTiers = $this->activePlan->discountTiers()->get();
         $this->periods = $this->activePlan->periods()->get();
         $this->planModules = $this->activePlan->modules()->get(['id', 'name', 'category'])->all();
     }
@@ -873,13 +899,15 @@ class PricingPlanManager extends Component
                 ->with('modules')
                 ->findOrFail($packageId);
             $this->packageName = $package->name;
+            $this->packageDiscountPercent = (int) ($package->discount_percent ?? 0);
             $this->packageIsActive = (bool) $package->is_active;
             $this->packageSortOrder = (int) $package->sort_order;
             $this->packageModuleIds = $package->modules->pluck('id')->map(fn ($id) => (int) $id)->all();
         } else {
             $this->reset([
-                'packageName', 'packageModuleIds', 'packageSortOrder',
+                'packageName', 'packageDiscountPercent', 'packageModuleIds', 'packageSortOrder',
             ]);
+            $this->packageDiscountPercent = 0;
             $this->packageIsActive = true;
         }
 
@@ -898,6 +926,7 @@ class PricingPlanManager extends Component
     {
         $this->validate([
             'packageName' => 'required|string|max:200',
+            'packageDiscountPercent' => 'nullable|integer|min:0|max:100',
             'packageModuleIds' => 'required|array|min:1',
         ]);
 
@@ -914,6 +943,7 @@ class PricingPlanManager extends Component
         $payload = [
             'pricing_plan_id' => $this->activePlanId,
             'name' => $this->packageName,
+            'discount_percent' => max(0, min(100, (int) $this->packageDiscountPercent)),
             'is_active' => $this->packageIsActive,
             'sort_order' => $this->packageSortOrder,
         ];
@@ -950,6 +980,134 @@ class PricingPlanManager extends Component
         $this->activePlan->packages()->findOrFail($packageId)->delete();
         session()->flash('success', 'بسته نرم‌افزاری حذف شد.');
         $this->loadActivePlan();
+    }
+
+    // ------------------------------------------------------------------
+    // Composition discount tiers
+    // ------------------------------------------------------------------
+
+    public function openTierForm(?int $tierId = null): void
+    {
+        $this->resetValidation();
+        $this->editingTierId = $tierId;
+        $this->showTierForm = true;
+
+        if ($tierId) {
+            $tier = $this->activePlan->discountTiers()->findOrFail($tierId);
+            $this->tierMinModules = (int) $tier->min_modules;
+            $this->tierMaxModules = $tier->max_modules !== null ? (int) $tier->max_modules : null;
+            $this->tierDiscountPercent = (int) $tier->discount_percent;
+            $this->tierSortOrder = (int) $tier->sort_order;
+            $this->tierIsActive = (bool) $tier->is_active;
+        } else {
+            $this->reset(['tierMinModules', 'tierMaxModules', 'tierDiscountPercent', 'tierSortOrder']);
+            $this->tierMinModules = 2;
+            $this->tierMaxModules = 5;
+            $this->tierDiscountPercent = 15;
+            $this->tierIsActive = true;
+        }
+
+        $this->dispatch('body-class-toggle', class: 'admin-modal-open', add: true);
+    }
+
+    public function closeTierForm(): void
+    {
+        $this->showTierForm = false;
+        $this->editingTierId = null;
+        $this->resetValidation();
+        $this->dispatch('body-class-toggle', class: 'admin-modal-open', add: false);
+    }
+
+    public function saveTier(): void
+    {
+        $this->validate([
+            'tierMinModules' => 'required|integer|min:2',
+            'tierMaxModules' => 'nullable|integer|min:2',
+            'tierDiscountPercent' => 'required|integer|min:0|max:100',
+        ]);
+
+        if (! $this->activePlanId) {
+            return;
+        }
+
+        $min = (int) $this->tierMinModules;
+        $max = $this->tierMaxModules !== null && $this->tierMaxModules !== ''
+            ? (int) $this->tierMaxModules
+            : null;
+
+        if ($max !== null && $max < $min) {
+            $this->addError('tierMaxModules', 'حداکثر تعداد باید بزرگ‌تر یا مساوی حداقل باشد.');
+
+            return;
+        }
+
+        if ($this->tierRangeOverlaps($min, $max, $this->editingTierId)) {
+            $this->addError('tierMinModules', 'این بازه با پلهٔ دیگری هم‌پوشانی دارد.');
+
+            return;
+        }
+
+        $payload = [
+            'pricing_plan_id' => $this->activePlanId,
+            'min_modules' => $min,
+            'max_modules' => $max,
+            'discount_percent' => max(0, min(100, (int) $this->tierDiscountPercent)),
+            'sort_order' => (int) $this->tierSortOrder,
+            'is_active' => $this->tierIsActive,
+        ];
+
+        try {
+            if ($this->editingTierId) {
+                $this->activePlan->discountTiers()->findOrFail($this->editingTierId)->update($payload);
+                session()->flash('success', 'پله تخفیف بروزرسانی شد.');
+            } else {
+                PricingDiscountTier::create($payload);
+                session()->flash('success', 'پله تخفیف جدید ایجاد شد.');
+            }
+
+            $this->closeTierForm();
+            $this->loadActivePlan();
+        } catch (\Throwable $e) {
+            session()->flash('error', 'خطا در ذخیره پله تخفیف.');
+        }
+    }
+
+    public function toggleTier(int $tierId): void
+    {
+        $tier = $this->activePlan->discountTiers()->findOrFail($tierId);
+        $tier->update(['is_active' => ! $tier->is_active]);
+        session()->flash('success', 'وضعیت پله تخفیف تغییر کرد.');
+        $this->loadActivePlan();
+    }
+
+    public function deleteTier(int $tierId): void
+    {
+        $this->activePlan->discountTiers()->findOrFail($tierId)->delete();
+        session()->flash('success', 'پله تخفیف حذف شد.');
+        $this->loadActivePlan();
+    }
+
+    private function tierRangeOverlaps(int $min, ?int $max, ?int $ignoreId = null): bool
+    {
+        $tiers = $this->activePlan->discountTiers()->get();
+
+        foreach ($tiers as $tier) {
+            if ($ignoreId && (int) $tier->id === (int) $ignoreId) {
+                continue;
+            }
+
+            $otherMin = (int) $tier->min_modules;
+            $otherMax = $tier->max_modules !== null ? (int) $tier->max_modules : null;
+
+            $leftMax = $max ?? PHP_INT_MAX;
+            $rightMax = $otherMax ?? PHP_INT_MAX;
+
+            if ($min <= $rightMax && $otherMin <= $leftMax) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     // ------------------------------------------------------------------

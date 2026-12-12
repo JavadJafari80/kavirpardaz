@@ -564,6 +564,9 @@ class SiteSettings extends Component
                 \Database\Seeders\SiteSettingsSeeder::class => 'تنظیمات سایت',
                 \Database\Seeders\AdminSectionsSeeder::class => 'منوهای ادمین',
                 \Packages\Store\Database\Seeders\HardwareCatalogSeeder::class => 'کاتالوگ سخت‌افزار فروشگاه',
+                \Packages\Pricing\Database\Seeders\SoftwareProductImagesSeeder::class => 'تصاویر نرم‌افزارها (دشت / سپیدار / راهکاران)',
+                \Packages\Pricing\Database\Seeders\DashtProductImagesSeeder::class => 'فقط تصاویر نسخه‌های دشت',
+                \Packages\Pricing\Database\Seeders\SoftwareBrandImagesSeeder::class => 'فقط تصاویر سپیدار و راهکاران',
             ],
         ])->layout('admin.layouts.master');
     }

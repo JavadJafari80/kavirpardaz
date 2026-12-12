@@ -131,6 +131,13 @@ class PricingPlan extends Model
             ->orderBy('id');
     }
 
+    public function discountTiers(): HasMany
+    {
+        return $this->hasMany(PricingDiscountTier::class)
+            ->orderBy('min_modules')
+            ->orderBy('id');
+    }
+
     public function scopeActive(Builder $query): Builder
     {
         return $query->where('is_active', true);
