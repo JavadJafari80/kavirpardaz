@@ -158,6 +158,18 @@ class SiteSettingsTest extends TestCase
         $this->assertNotSame('', $component->get('toolsOutput'));
     }
 
+    public function test_tools_tab_reports_npm_build_status(): void
+    {
+        $user = $this->makeAdminWithSettingsAccess();
+
+        Livewire::actingAs($user)
+            ->test(SiteSettings::class)
+            ->call('changeTab', 'tools')
+            ->assertSee('npm run build')
+            ->call('refreshNpmBuildStatus')
+            ->assertNotSet('npmBuildStatus', null);
+    }
+
     public function test_ensure_storage_link_tool_runs(): void
     {
         $user = $this->makeAdminWithSettingsAccess();

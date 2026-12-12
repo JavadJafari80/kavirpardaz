@@ -102,6 +102,9 @@ class SiteSettings extends Component
     /** @var array{ok: bool, status: string, label: string, detail: string, link: string, target: string}|null */
     public ?array $storageLinkStatus = null;
 
+    /** @var array{npm: ?string, package_json: bool, node_modules: bool, label: string, detail: string}|null */
+    public ?array $npmBuildStatus = null;
+
     public string $toolsOutput = '';
 
     public string $selectedSeeder = \Database\Seeders\DatabaseSeeder::class;
@@ -170,6 +173,7 @@ class SiteSettings extends Component
         );
         $this->sms_test_mobile = (string) (SettingsHelper::get('contact_phone') ?? '');
         $this->refreshStorageLinkStatus();
+        $this->refreshNpmBuildStatus();
     }
 
     public function changeTab(string $tabName): void
@@ -178,12 +182,18 @@ class SiteSettings extends Component
 
         if ($tabName === 'tools') {
             $this->refreshStorageLinkStatus();
+            $this->refreshNpmBuildStatus();
         }
     }
 
     public function refreshStorageLinkStatus(): void
     {
         $this->storageLinkStatus = app(CoreMaintenanceService::class)->storageLinkStatus();
+    }
+
+    public function refreshNpmBuildStatus(): void
+    {
+        $this->npmBuildStatus = app(CoreMaintenanceService::class)->npmBuildStatus();
     }
 
     public function ensureStorageLink(): void
@@ -245,6 +255,13 @@ class SiteSettings extends Component
     {
         $result = app(CoreMaintenanceService::class)->discoverPackages();
         $this->flashToolResult($result, 'کشف پکیج‌ها');
+    }
+
+    public function runNpmBuild(): void
+    {
+        $result = app(CoreMaintenanceService::class)->runNpmBuild();
+        $this->npmBuildStatus = app(CoreMaintenanceService::class)->npmBuildStatus();
+        $this->flashToolResult($result, 'اجرای npm run build');
     }
 
     /**

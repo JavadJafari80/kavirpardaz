@@ -657,6 +657,33 @@
 
                 <div class="tool-action-stripe">
                     <div class="stripe-info">
+                        <h5>بیلد فرانت‌اند (Vite)</h5>
+                        <p>معادل <code>npm run build</code> برای ساخت CSS/JS تولید. روی هاست باید Node.js و <code>node_modules</code> موجود باشد؛ اجرا ممکن است چند دقیقه طول بکشد.</p>
+                        @if ($npmBuildStatus)
+                            <p class="tool-status-line" style="margin-top:0.55rem;">
+                                <strong>{{ $npmBuildStatus['label'] }}</strong>
+                                — {{ $npmBuildStatus['detail'] }}
+                            </p>
+                        @endif
+                    </div>
+                    <div class="tool-action-stripe__actions">
+                        <button type="button" wire:click="refreshNpmBuildStatus" wire:loading.attr="disabled" class="stripe-btn btn-secondary">
+                            <span wire:loading.remove wire:target="refreshNpmBuildStatus"><i class="fas fa-rotate"></i> وضعیت</span>
+                            <span wire:loading wire:target="refreshNpmBuildStatus"><i class="fas fa-spinner fa-spin"></i></span>
+                        </button>
+                        <button type="button"
+                                wire:click="runNpmBuild"
+                                wire:confirm="npm run build اجرا می‌شود و ممکن است چند دقیقه طول بکشد. ادامه می‌دهید؟"
+                                wire:loading.attr="disabled"
+                                class="stripe-btn btn-primary">
+                            <span wire:loading.remove wire:target="runNpmBuild"><i class="fas fa-cube"></i> npm run build</span>
+                            <span wire:loading wire:target="runNpmBuild"><i class="fas fa-spinner fa-spin"></i> در حال بیلد...</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="tool-action-stripe">
+                    <div class="stripe-info">
                         <h5>اجرای مایگریشن‌ها</h5>
                         <p>معادل <code>php artisan migrate --force</code>. ساختار دیتابیس را به‌روز می‌کند.</p>
                     </div>

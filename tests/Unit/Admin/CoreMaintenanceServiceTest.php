@@ -50,4 +50,16 @@ class CoreMaintenanceServiceTest extends TestCase
         $this->assertNotSame('کلاس سیدر مجاز نیست.', $result['message']);
         $this->assertNotSame('کلاس سیدر پیدا نشد.', $result['message']);
     }
+
+    public function test_npm_build_status_reports_structure(): void
+    {
+        $status = app(CoreMaintenanceService::class)->npmBuildStatus();
+
+        $this->assertArrayHasKey('npm', $status);
+        $this->assertArrayHasKey('package_json', $status);
+        $this->assertArrayHasKey('node_modules', $status);
+        $this->assertArrayHasKey('label', $status);
+        $this->assertArrayHasKey('detail', $status);
+        $this->assertTrue($status['package_json']);
+    }
 }

@@ -6,6 +6,7 @@ use FilesystemIterator;
 use Illuminate\Support\Facades\Artisan;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
+use Symfony\Component\Process\Process;
 use Throwable;
 
 class CoreMaintenanceService
@@ -258,6 +259,176 @@ class CoreMaintenanceService
     public function discoverPackages(): array
     {
         return $this->runArtisan('package:discover', [], 'کشف پکیج‌ها انجام شد.');
+    }
+
+    /**
+     * @return array{
+     *   npm: ?string,
+     *   package_json: bool,
+     *   node_modules: bool,
+     *   label: string,
+     *   detail: string
+     * }
+     */
+    public function npmBuildStatus(): array
+    {
+        $npm = $this->resolveNpmBinary();
+        $packageJson = is_file(base_path('package.json'));
+        $nodeModules = is_dir(base_path('node_modules'));
+
+        if (! $packageJson) {
+            return [
+                'npm' => $npm,
+                'package_json' => false,
+                'node_modules' => $nodeModules,
+                'label' => 'package.json نیست',
+                'detail' => 'فایل package.json در ریشه پروژه پیدا نشد.',
+            ];
+        }
+
+        if ($npm === null) {
+            return [
+                'npm' => null,
+                'package_json' => true,
+                'node_modules' => $nodeModules,
+                'label' => 'npm پیدا نشد',
+                'detail' => 'روی این سرور دستور npm در PATH نیست. Node.js را نصب کنید یا از بیلد لوکال استفاده کنید.',
+            ];
+        }
+
+        if (! $nodeModules) {
+            return [
+                'npm' => $npm,
+                'package_json' => true,
+                'node_modules' => false,
+                'label' => 'node_modules نیست',
+                'detail' => 'ابتدا npm install را روی سرور اجرا کنید، بعد بیلد بزنید.',
+            ];
+        }
+
+        return [
+            'npm' => $npm,
+            'package_json' => true,
+            'node_modules' => true,
+            'label' => 'آماده بیلد',
+            'detail' => 'npm در مسیر «'.$npm.'» در دسترس است.',
+        ];
+    }
+
+    /**
+     * Runs `npm run build` in the project root (Vite production assets).
+     *
+     * @return array{ok: bool, message: string, output: string}
+     */
+    public function runNpmBuild(): array
+    {
+        $status = $this->npmBuildStatus();
+        if ($status['npm'] === null || ! $status['package_json']) {
+            return [
+                'ok' => false,
+                'message' => $status['label'].' — '.$status['detail'],
+                'output' => $status['detail'],
+            ];
+        }
+
+        if (! $status['node_modules']) {
+            return [
+                'ok' => false,
+                'message' => $status['label'].' — '.$status['detail'],
+                'output' => $status['detail']."\nپیشنهاد: npm install && npm run build",
+            ];
+        }
+
+        @set_time_limit(600);
+
+        $process = new Process(
+            [$status['npm'], 'run', 'build'],
+            base_path(),
+            null,
+            null,
+            540
+        );
+
+        try {
+            $process->run();
+        } catch (Throwable $e) {
+            report($e);
+
+            return [
+                'ok' => false,
+                'message' => 'اجرای npm run build ناموفق بود: '.$e->getMessage(),
+                'output' => $e->getMessage(),
+            ];
+        }
+
+        $output = trim($process->getOutput()."\n".$process->getErrorOutput());
+        if ($output === '') {
+            $output = $process->isSuccessful()
+                ? 'npm run build با موفقیت تمام شد.'
+                : 'خروجی خالی بود؛ کد خروج: '.$process->getExitCode();
+        }
+
+        if (! $process->isSuccessful()) {
+            return [
+                'ok' => false,
+                'message' => 'npm run build با خطا متوقف شد (کد '.$process->getExitCode().').',
+                'output' => $output,
+            ];
+        }
+
+        return [
+            'ok' => true,
+            'message' => 'بیلد فرانت‌اند (npm run build) با موفقیت انجام شد.',
+            'output' => $output,
+        ];
+    }
+
+    private function resolveNpmBinary(): ?string
+    {
+        $candidates = PHP_OS_FAMILY === 'Windows'
+            ? ['npm.cmd', 'npm.exe', 'npm']
+            : ['npm'];
+
+        foreach ($candidates as $binary) {
+            $which = $this->whichExecutable($binary);
+            if ($which !== null) {
+                return $which;
+            }
+        }
+
+        return null;
+    }
+
+    private function whichExecutable(string $binary): ?string
+    {
+        $command = PHP_OS_FAMILY === 'Windows'
+            ? ['where', $binary]
+            : ['command', '-v', $binary];
+
+        try {
+            $process = new Process($command, base_path(), null, null, 15);
+            $process->run();
+        } catch (Throwable) {
+            return null;
+        }
+
+        if (! $process->isSuccessful()) {
+            return null;
+        }
+
+        $lines = preg_split('/\R/', trim($process->getOutput())) ?: [];
+        foreach ($lines as $line) {
+            $line = trim($line);
+            if ($line !== '' && is_file($line)) {
+                return $line;
+            }
+            // `command -v` may return a bare name that resolves via PATH
+            if ($line !== '' && PHP_OS_FAMILY !== 'Windows' && ! str_contains($line, "\n")) {
+                return $line;
+            }
+        }
+
+        return null;
     }
 
     public function applyFilesystemOverrides(): void
