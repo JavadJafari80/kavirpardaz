@@ -109,15 +109,14 @@
     overflow: hidden;
     border: 1px solid var(--rk-line);
     box-shadow: 0 18px 40px -24px rgb(18 61 50 / 0.45);
-    aspect-ratio: 16 / 10;
     background: var(--rk-soft);
 }
 
 .kpa-rk-hero__media img {
     width: 100%;
-    height: 100%;
-    object-fit: cover;
+    height: auto;
     display: block;
+    object-fit: contain;
 }
 
 .kpa-rk-section {
