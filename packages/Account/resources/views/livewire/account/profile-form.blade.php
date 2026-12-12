@@ -115,12 +115,14 @@
                 <div style="display:flex;justify-content:space-between;"><span style="color:#454C59;">شماره موبایل فعلی:</span> <b style="direction:ltr;">{{ FormatHelper::faNum(auth()->user()->phone ?? '—') }}</b></div>
                 <div style="display:flex;justify-content:space-between;"><span style="color:#454C59;">تاریخ عضویت:</span> <b>{{ $memberSince }}</b></div>
             </div>
-            <div style="margin-top:14px;padding-top:12px;border-top:1px solid #EFF2EF;">
-                <a href="{{ route('logout') }}" onclick="event.preventDefault(); document.getElementById('acc-logout-form-2').submit();"
-                   style="display:inline-flex;align-items:center;gap:7px;color:#B84B42;font-size:12px;font-weight:700;text-decoration:none;">
-                    <i class="fas fa-arrow-right-from-bracket"></i> خروج امن از حساب
-                </a>
-                <form id="acc-logout-form-2" action="{{ route('logout') }}" method="POST" style="display:none;">@csrf</form>
+            <div style="margin-top:14px;padding-top:12px;border-top:1px solid #EFF2EF;" wire:ignore>
+                <form id="acc-logout-form-2" data-kp-logout action="{{ route('logout') }}" method="POST">
+                    @csrf
+                    <button type="submit"
+                            style="display:inline-flex;align-items:center;gap:7px;color:#B84B42;font-size:12px;font-weight:700;background:none;border:none;padding:0;cursor:pointer;font-family:inherit;">
+                        <i class="fas fa-arrow-right-from-bracket"></i> خروج امن از حساب
+                    </button>
+                </form>
             </div>
         </div>
     </div>

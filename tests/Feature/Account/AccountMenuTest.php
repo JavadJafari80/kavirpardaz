@@ -131,6 +131,16 @@ class AccountMenuTest extends AccountTestCase
         $this->actingAs($this->userA)->get(route('logout'))->assertMethodNotAllowed();
     }
 
+    /** توکن CSRF کهنه روی خروج نباید کاربر را داخل سیستم نگه دارد */
+    public function test_logout_with_stale_csrf_still_ends_session(): void
+    {
+        $this->actingAs($this->userA);
+
+        $response = $this->post(route('logout'), ['_token' => 'stale-invalid-token']);
+        $response->assertRedirect(route('home'));
+        $this->assertGuest();
+    }
+
     /** سناریو ۱۴: کارت آماری جلسات آینده از داده واقعی */
     public function test_upcoming_sessions_count_from_real_data(): void
     {

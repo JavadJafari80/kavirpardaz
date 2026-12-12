@@ -2,10 +2,13 @@
 
 use App\Http\Middleware\AdminMiddleware;
 use App\Http\Middleware\CheckRoleAccess;
-use Packages\Marketing\Http\Middleware\EnsureApprovedMarketer;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Request;
+use Illuminate\Session\TokenMismatchException;
+use Illuminate\Support\Facades\Auth;
+use Packages\Marketing\Http\Middleware\EnsureApprovedMarketer;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -22,6 +25,9 @@ return Application::configure(basePath: dirname(__DIR__))
             'CheckRoleAccess' => CheckRoleAccess::class,
             'marketer' => EnsureApprovedMarketer::class,
         ]);
+
+        // Shared hosting / Cloudflare / reverse proxies.
+        $middleware->trustProxies(at: '*');
 
         // Note: /payment/callback stays outside the "web" group (no CSRF);
         // authenticity is enforced by gateway verify/signature. Payment
@@ -40,5 +46,21 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
-        //
+        // Stale CSRF on logout (common after Livewire updates) must still end the session.
+        $exceptions->render(function (TokenMismatchException $e, Request $request) {
+            if (! $request->is('logout') && ! $request->routeIs('logout')) {
+                return null;
+            }
+
+            if (Auth::check()) {
+                Auth::logout();
+            }
+
+            if ($request->hasSession()) {
+                $request->session()->invalidate();
+                $request->session()->regenerateToken();
+            }
+
+            return redirect()->route('home');
+        });
     })->create();

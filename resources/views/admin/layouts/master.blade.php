@@ -76,6 +76,7 @@
 <script src="https://cdn.jsdelivr.net/npm/tinymce@7.6.0/tinymce.min.js" referrerpolicy="origin"></script>
 <script src="https://cdn.jsdelivr.net/npm/tinymce-i18n@24.12.30/langs7/fa.js"></script>
 <script src="{{ asset('admin/js/kp-rich-editor.js') }}"></script>
+@include('partials.logout-script')
 <livewire:scripts />
 
 {{-- جلوگیری از پرش سایدبار قبل از اجرای Alpine (حالت ذخیره‌شده) --}}

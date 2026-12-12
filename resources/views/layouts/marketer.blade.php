@@ -45,7 +45,7 @@
         </nav>
         <div class="kpa-marketer-nav__foot">
             <a href="{{ route('home') }}" title="بازگشت به سایت"><i class="fas fa-arrow-right" aria-hidden="true"></i><span>بازگشت به سایت</span></a>
-            <form method="POST" action="{{ route('logout') }}">@csrf<button type="submit" title="خروج"><i class="fas fa-sign-out-alt" aria-hidden="true"></i><span>خروج</span></button></form>
+            <form method="POST" action="{{ route('logout') }}" data-kp-logout>@csrf<button type="submit" title="خروج"><i class="fas fa-sign-out-alt" aria-hidden="true"></i><span>خروج</span></button></form>
         </div>
     </aside>
 
@@ -57,7 +57,7 @@
             </div>
             <div class="kpa-marketer-top__actions">
                 <a href="{{ route('marketer.profile') }}" class="kpa-marketer-iconbtn" title="پروفایل">پروفایل</a>
-                <form method="POST" action="{{ route('logout') }}">@csrf<button type="submit" class="kpa-marketer-iconbtn">خروج</button></form>
+                <form method="POST" action="{{ route('logout') }}" data-kp-logout>@csrf<button type="submit" class="kpa-marketer-iconbtn">خروج</button></form>
             </div>
         </header>
         <main class="kpa-marketer-main">
@@ -97,8 +97,9 @@
     <a href="{{ route('marketer.transactions') }}">تاریخچه تراکنش‌ها</a>
     <a href="{{ route('marketer.profile') }}">پروفایل</a>
     <a href="{{ route('home') }}">بازگشت به سایت</a>
-    <form method="POST" action="{{ route('logout') }}">@csrf<button type="submit">خروج از حساب</button></form>
+    <form method="POST" action="{{ route('logout') }}" data-kp-logout>@csrf<button type="submit">خروج از حساب</button></form>
 </div>
+@include('partials.logout-script')
 @livewireScripts
 </body>
 </html>

@@ -131,6 +131,7 @@
 <x-public.app.bottom-nav />
 
 @stack('scripts')
+@include('partials.logout-script')
 <livewire:scripts />
 </body>
 </html>

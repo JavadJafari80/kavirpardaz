@@ -160,14 +160,12 @@
     @endforeach
 
     <div class="acc-nav__foot">
-        <a
-            href="{{ route('logout') }}"
-            class="acc-nav__link acc-nav__link--logout"
-            onclick="event.preventDefault(); document.getElementById('acc-logout-form').submit();"
-        >
-            <i class="fas fa-arrow-right-from-bracket" aria-hidden="true"></i>
-            <span>خروج از حساب</span>
-        </a>
-        <form id="acc-logout-form" action="{{ route('logout') }}" method="POST" style="display:none;">@csrf</form>
+        <form id="acc-logout-form" data-kp-logout action="{{ route('logout') }}" method="POST">
+            @csrf
+            <button type="submit" class="acc-nav__link acc-nav__link--logout">
+                <i class="fas fa-arrow-right-from-bracket" aria-hidden="true"></i>
+                <span>خروج از حساب</span>
+            </button>
+        </form>
     </div>
 </nav>

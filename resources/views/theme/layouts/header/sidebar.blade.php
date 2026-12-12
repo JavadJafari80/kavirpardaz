@@ -30,10 +30,12 @@
                     <ul class="dropdown-links">
                         <li><a href="#"><i class="fa-regular fa-circle-user"></i> پروفایل من</a></li>
                         <li>
-                            <a href="{{ route('logout') }}" onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
-                                <i class="fa-regular fa-arrow-right-from-bracket"></i> خروج از حساب
-                            </a>
-                            <form id="logout-form" action="{{ route('logout') }}" method="POST" style="display: none;">@csrf</form>
+                            <form id="logout-form" data-kp-logout action="{{ route('logout') }}" method="POST">
+                                @csrf
+                                <button type="submit" style="background:none;border:none;padding:0;font:inherit;cursor:pointer;color:inherit;display:inline-flex;align-items:center;gap:.5rem;">
+                                    <i class="fa-regular fa-arrow-right-from-bracket"></i> خروج از حساب
+                                </button>
+                            </form>
                         </li>
                     </ul>
                 </div>

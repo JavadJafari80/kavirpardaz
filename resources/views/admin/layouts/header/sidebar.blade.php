@@ -197,13 +197,13 @@
                             <i class="fas fa-globe"></i>
                             <span>مشاهده وب‌سایت</span>
                         </a>
-                        <a href="{{ route('logout') }}" class="is-logout"
-                           onclick="event.preventDefault(); document.getElementById('kp-logout-form').submit();">
+                        <button type="submit" form="kp-logout-form" class="is-logout" @click="open = false">
                             <i class="fas fa-arrow-right-from-bracket"></i>
                             <span>خروج از حساب</span>
-                        </a>
-                        <form id="kp-logout-form" action="{{ route('logout') }}" method="POST" style="display:none;">@csrf</form>
+                        </button>
                     </div>
+                    {{-- Outside x-show so Alpine hide cannot block submit; token synced via kpLogout helper. --}}
+                    <form id="kp-logout-form" class="kp-logout-form" data-kp-logout action="{{ route('logout') }}" method="POST" style="display:none;">@csrf</form>
                 </div>
             </div>
         </header>

@@ -124,7 +124,7 @@
                 @endif
 
                 <div class="kpa-am__foot">
-                    <form method="POST" action="{{ route('logout') }}">
+                    <form method="POST" action="{{ route('logout') }}" data-kp-logout>
                         @csrf
                         <button type="submit" class="kpa-am__logout">
                             <i class="fas fa-arrow-right-from-bracket"></i>
@@ -206,7 +206,7 @@
                     </div>
                 @endif
                 <div class="kpa-am__foot">
-                    <form method="POST" action="{{ route('logout') }}">
+                    <form method="POST" action="{{ route('logout') }}" data-kp-logout>
                         @csrf
                         <button type="submit" class="kpa-am__logout">
                             <i class="fas fa-arrow-right-from-bracket"></i>

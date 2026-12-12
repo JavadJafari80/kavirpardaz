@@ -166,6 +166,7 @@
     <x-public.skeleton.overlay />
 
     @stack('scripts')
+    @include('partials.logout-script')
     <livewire:scripts />
 
     <script>
