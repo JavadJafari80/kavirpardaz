@@ -2,6 +2,7 @@
 
 namespace Packages\Marketing\Http\Livewire\Public;
 
+use App\Livewire\Concerns\WithProvinceCitySelect;
 use Packages\Catalog\Services\SoftwareHubService;
 use Packages\Marketing\Services\MarketerRegistrationService;
 use Livewire\Attributes\Layout;
@@ -13,6 +14,8 @@ use Livewire\Component;
 #[Title('همکاری در فروش | کویر پرداز ارگ')]
 class Landing extends Component
 {
+    use WithProvinceCitySelect;
+
     #[Url]
     public bool $apply = false;
 
@@ -54,6 +57,7 @@ class Landing extends Component
         $this->national_id = (string) ($user->national_id ?? '');
         $this->city = (string) ($user->city ?? '');
         $this->address = (string) ($user->address ?? '');
+        $this->hydrateProvinceCitySelect($this->city);
 
         if (request()->boolean('apply')) {
             $this->apply = true;
@@ -72,18 +76,19 @@ class Landing extends Component
             return redirect()->route('affiliate.pending');
         }
 
-        $this->validate([
+        $this->validate(array_merge([
             'name' => ['required', 'string', 'min:2', 'max:80'],
             'last_name' => ['nullable', 'string', 'max:80'],
             'national_id' => ['nullable', 'string', 'max:20'],
-            'city' => ['nullable', 'string', 'max:100'],
             'address' => ['nullable', 'string', 'max:500'],
             'marketing_experience' => ['nullable', 'string', 'max:2000'],
             'terms_accepted' => ['accepted'],
-        ], [
+        ], $this->provinceCityValidationRules()), array_merge([
             'name.required' => 'نام را وارد کنید.',
             'terms_accepted.accepted' => 'پذیرش قوانین همکاری الزامی است.',
-        ]);
+        ], $this->provinceCityValidationMessages()));
+
+        $this->syncProvinceCityNames();
 
         $registration->applyAuthenticated($user, [
             'name' => $this->name,
@@ -104,13 +109,13 @@ class Landing extends Component
     {
         $user = auth()->user();
 
-        return view('livewire.public.affiliate.landing', [
+        return view('livewire.public.affiliate.landing', array_merge([
             'products' => $hub->hubProducts()->take(8),
             'authUser' => $user,
             'canApply' => $user && ! $user->marketerProfile,
             'metaTitle' => 'همکاری در فروش | کویر پرداز ارگ',
             'metaDescription' => 'به برنامه همکاری در فروش کویر پرداز ارگ بپیوندید؛ معرفی نرم‌افزار، ثبت مشتری، پورسانت و تسویه شفاف.',
             'canonicalUrl' => route('affiliate'),
-        ]);
+        ], $this->provinceCitySelectData()));
     }
 }

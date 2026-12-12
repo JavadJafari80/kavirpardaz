@@ -71,8 +71,14 @@ class PhoneLogin extends Component
         ]);
 
         $user = $otp->login($this->phone, $this->otp, $this->remember);
+        $path = $otp->redirectPath($user);
 
-        return redirect()->intended($otp->redirectPath($user));
+        // Approved marketers/admins skip stale intended URLs (e.g. /affiliate apply).
+        if ($user->isAdmin() || $user->marketerProfile?->isApproved()) {
+            return redirect()->to($path);
+        }
+
+        return redirect()->intended($path);
     }
 
     public function backToPhone(): void

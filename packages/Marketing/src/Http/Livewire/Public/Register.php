@@ -39,7 +39,12 @@ class Register extends Component
     public function mount(): void
     {
         $user = auth()->user();
+
+        // Guests must log in first, then continue marketer application.
         if (! $user) {
+            session()->put('url.intended', route('affiliate', ['apply' => 1]));
+            $this->redirect(route('login'), navigate: false);
+
             return;
         }
 

@@ -40,7 +40,6 @@ use Packages\Marketing\Http\Livewire\Panel\TransactionsPage;
 use Packages\Marketing\Http\Livewire\Panel\WalletPage;
 use Packages\Marketing\Http\Livewire\Public\Landing;
 use Packages\Marketing\Http\Livewire\Public\Pending;
-use Packages\Marketing\Http\Livewire\Public\Register;
 use Packages\Marketing\Models\Company;
 use Packages\Marketing\Models\CustomerOwnershipTransfer;
 use Packages\Marketing\Models\MarketerApplicationNote;
@@ -97,7 +96,6 @@ class MarketingServiceProvider extends ModuleServiceProvider
 
         $components = [
             'public.affiliate.landing' => Landing::class,
-            'public.affiliate.register' => Register::class,
             'public.affiliate.pending' => Pending::class,
             'marketer.dashboard' => Dashboard::class,
             'marketer.customers-index' => CustomersIndex::class,

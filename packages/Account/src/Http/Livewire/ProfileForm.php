@@ -3,6 +3,7 @@
 namespace Packages\Account\Http\Livewire;
 
 use App\Helpers\FormatHelper;
+use App\Livewire\Concerns\WithProvinceCitySelect;
 use Packages\Account\Services\PhoneOtpService;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
@@ -11,6 +12,8 @@ use Livewire\Component;
 
 class ProfileForm extends AccountPage
 {
+    use WithProvinceCitySelect;
+
     public string $name = '';
 
     public string $last_name = '';
@@ -52,25 +55,27 @@ class ProfileForm extends AccountPage
         $this->national_id = (string) ($user->national_id ?? '');
         $this->city = (string) ($user->city ?? '');
         $this->address = (string) ($user->address ?? '');
+        $this->hydrateProvinceCitySelect($this->city);
     }
 
     public function saveProfile(): void
     {
         $user = auth()->user();
 
-        $this->validate([
+        $this->validate(array_merge([
             'name' => 'required|string|max:60',
             'last_name' => 'nullable|string|max:60',
             'email' => 'nullable|email|max:120|unique:users,email,'.$user->id,
             'company_name' => 'nullable|string|max:120',
             'national_id' => 'nullable|string|max:20',
-            'city' => 'nullable|string|max:60',
             'address' => 'nullable|string|max:500',
-        ], [
+        ], $this->provinceCityValidationRules()), array_merge([
             'name.required' => 'نام الزامی است.',
             'email.email' => 'فرمت ایمیل صحیح نیست.',
             'email.unique' => 'این ایمیل به حساب دیگری تعلق دارد.',
-        ]);
+        ], $this->provinceCityValidationMessages()));
+
+        $this->syncProvinceCityNames();
 
         // Phone is never changed here — only via OTP confirmation.
         $user->update([
@@ -161,8 +166,8 @@ class ProfileForm extends AccountPage
     {
         $user = auth()->user();
 
-        return view('livewire.account.profile-form', [
+        return view('livewire.account.profile-form', array_merge([
             'memberSince' => FormatHelper::faDate($user->created_at),
-        ]);
+        ], $this->provinceCitySelectData()));
     }
 }

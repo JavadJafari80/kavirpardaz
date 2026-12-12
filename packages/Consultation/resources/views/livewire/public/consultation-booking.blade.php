@@ -34,8 +34,12 @@
         .kpa-cb .cb-field--full { grid-column:1/-1; }
         .kpa-cb .cb-label { font-size:11.5px; font-weight:700; }
         .kpa-cb .cb-label .req { color:#B84B42; }
-        .kpa-cb .cb-input, .kpa-cb .cb-textarea { width:100%; border:1px solid var(--cb-line); border-radius:9px; padding:10px 13px; font-size:12.5px; font-family:inherit; background:#FAFBFA; outline:none; transition:border-color .15s, box-shadow .15s; text-align:right; direction:rtl; }
-        .kpa-cb .cb-input:focus, .kpa-cb .cb-textarea:focus { border-color:var(--cb-green); box-shadow:0 0 0 3px rgba(29,89,72,.1); background:#fff; }
+        .kpa-cb .cb-input, .kpa-cb .cb-textarea, .kpa-cb select.cb-input { width:100%; border:1px solid var(--cb-line); border-radius:9px; padding:10px 13px; font-size:12.5px; font-family:inherit; background:#FAFBFA; outline:none; transition:border-color .15s, box-shadow .15s; text-align:right; direction:rtl; box-sizing:border-box; }
+        .kpa-cb select.cb-input { appearance:none; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%23758078' d='M1.1 1.2 6 6.1l4.9-4.9 1.1 1.1L6 8.3 0 2.3z'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:left 12px center; padding-left:2rem; }
+        .kpa-cb .cb-input:focus, .kpa-cb .cb-textarea:focus, .kpa-cb select.cb-input:focus { border-color:var(--cb-green); box-shadow:0 0 0 3px rgba(29,89,72,.1); background-color:#fff; }
+        .kpa-cb select.cb-input:disabled { opacity:.65; cursor:not-allowed; background-color:#f3f6f5; }
+        .kpa-cb .kp-geo-select { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; width:100%; }
+        @media (max-width:640px){ .kpa-cb .kp-geo-select { grid-template-columns:1fr; } }
         .kpa-cb .cb-error { color:#B84B42; font-size:11px; margin-top:5px; }
 
         /* نوع برگزاری و مدت */
@@ -193,9 +197,16 @@
                         <label class="cb-label">نوع فعالیت کسب‌وکار</label>
                         <input type="text" class="cb-input" wire:model="business_type" placeholder="مثلاً بازرگانی، تولید، خدمات">
                     </div>
-                    <div class="cb-field">
-                        <label class="cb-label">شهر</label>
-                        <input type="text" class="cb-input" wire:model="city" placeholder="مثلاً مشهد">
+                    <div class="cb-field cb-field--full">
+                        <x-forms.province-city-select
+                            :provinces="$provinces"
+                            :cities="$cities"
+                            :province-id="$provinceId"
+                            field-class="cb-field"
+                            label-class="cb-label"
+                            input-class="cb-input"
+                            error-class="cb-error"
+                        />
                     </div>
                     <div class="cb-field">
                         <label class="cb-label">سمت یا عنوان شغلی</label>

@@ -1,11 +1,11 @@
 {
   "resources/css/account-panel.css": {
-    "file": "assets/account-panel-BFUGq7z4.css",
+    "file": "assets/account-panel-DO3pV91f.css",
     "src": "resources/css/account-panel.css",
     "isEntry": true
   },
   "resources/css/app.css": {
-    "file": "assets/app-CUPULSNf.css",
+    "file": "assets/app-CzmjMaRg.css",
     "src": "resources/css/app.css",
     "isEntry": true
   },
@@ -20,7 +20,7 @@
     "isEntry": true
   },
   "resources/css/public/affiliate.css": {
-    "file": "assets/affiliate-CKprxYLt.css",
+    "file": "assets/affiliate-DEfyNSmy.css",
     "src": "resources/css/public/affiliate.css",
     "isEntry": true
   },
@@ -55,7 +55,7 @@
     "isEntry": true
   },
   "resources/css/public/marketer-panel.css": {
-    "file": "assets/marketer-panel-C8OslkQd.css",
+    "file": "assets/marketer-panel-CNjZEu6g.css",
     "src": "resources/css/public/marketer-panel.css",
     "isEntry": true
   },
@@ -108,12 +108,12 @@
     "isEntry": true
   },
   "resources/js/public/shop.js": {
-    "file": "assets/shop-DYZ9cqrw.js",
+    "file": "assets/shop-Cq0itRG7.js",
     "name": "shop",
     "src": "resources/js/public/shop.js",
     "isEntry": true,
     "css": [
-      "assets/shop-Bw_rJtLD.css"
+      "assets/shop-HrbcLO4u.css"
     ]
   },
   "resources/js/public/skeleton.js": {

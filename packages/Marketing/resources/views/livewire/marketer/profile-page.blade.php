@@ -16,7 +16,13 @@
         @error('national_id') <span class="kpa-m-error">{{ $message }}</span> @enderror
         <label>نام پدر <input type="text" wire:model="father_name"></label>
         @error('father_name') <span class="kpa-m-error">{{ $message }}</span> @enderror
-        <label>شهر <input type="text" wire:model="city"></label>
+        <x-forms.province-city-select
+            :provinces="$provinces"
+            :cities="$cities"
+            :province-id="$provinceId"
+            :nested="true"
+            error-class="kpa-m-error"
+        />
         <label>آدرس <textarea wire:model="address" rows="2"></textarea></label>
         @error('address') <span class="kpa-m-error">{{ $message }}</span> @enderror
         <label>سوابق بازاریابی <textarea wire:model="marketing_experience" rows="3"></textarea></label>

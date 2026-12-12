@@ -2,11 +2,14 @@
 
 namespace Packages\Marketing\Http\Livewire\Panel;
 
+use App\Livewire\Concerns\WithProvinceCitySelect;
 use Livewire\Attributes\Title;
 
 #[Title('پروفایل | پنل بازاریاب')]
 class ProfilePage extends MarketerPage
 {
+    use WithProvinceCitySelect;
+
     public string $national_id = '';
 
     public string $father_name = '';
@@ -42,10 +45,17 @@ class ProfilePage extends MarketerPage
         $this->bank_account_holder = (string) ($profile->bank_account_holder ?? '');
         $this->bank_name = (string) ($profile->bank_name ?? '');
         $this->iban_ownership_confirmed = (bool) $profile->iban_ownership_confirmed;
+        $this->hydrateProvinceCitySelect($this->city);
     }
 
     public function save(): void
     {
+        $this->validate(
+            $this->provinceCityValidationRules(),
+            $this->provinceCityValidationMessages()
+        );
+        $this->syncProvinceCityNames();
+
         app(\Packages\Marketing\Services\MarketerContractService::class)->updateContractProfile(
             auth()->user()->marketerProfile,
             [
@@ -76,9 +86,9 @@ class ProfilePage extends MarketerPage
     {
         $profile = auth()->user()->marketerProfile;
 
-        return view('livewire.marketer.profile-page', [
+        return view('livewire.marketer.profile-page', array_merge([
             'profile' => $profile,
             'user' => auth()->user(),
-        ]);
+        ], $this->provinceCitySelectData()));
     }
 }

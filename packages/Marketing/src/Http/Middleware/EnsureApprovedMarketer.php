@@ -20,7 +20,7 @@ class EnsureApprovedMarketer
 
         $profile = $user->marketerProfile;
         if (! $profile) {
-            return redirect()->route('affiliate.register')
+            return redirect()->route('affiliate', ['apply' => 1])
                 ->with('error', 'ابتدا درخواست همکاری در فروش را ثبت کنید.');
         }
 

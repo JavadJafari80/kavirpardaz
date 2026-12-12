@@ -34,9 +34,15 @@
                 <input type="email" class="acc-input acc-input--ltr" wire:model="email" dir="ltr">
                 @error('email') <p class="acc-error-text">{{ $message }}</p> @enderror
             </div>
-            <div class="acc-field">
-                <label>شهر</label>
-                <input type="text" class="acc-input" wire:model="city">
+            <div style="grid-column:1/-1;">
+                <x-forms.province-city-select
+                    :provinces="$provinces"
+                    :cities="$cities"
+                    :province-id="$provinceId"
+                    field-class="acc-field"
+                    input-class="acc-input"
+                    error-class="acc-error-text"
+                />
             </div>
             <div class="acc-field">
                 <label>نام شرکت یا کسب‌وکار</label>

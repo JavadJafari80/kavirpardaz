@@ -606,7 +606,8 @@ body.acc-body {
 
 .acc-field .req { color: var(--acc-danger); }
 
-.acc-input {
+.acc-input,
+select.acc-input {
     width: 100%;
     border: 1px solid var(--acc-border);
     border-radius: 9px;
@@ -618,12 +619,48 @@ body.acc-body {
     text-align: right;
     direction: rtl;
     transition: border-color 0.15s, box-shadow 0.15s;
+    box-sizing: border-box;
 }
 
-.acc-input:focus {
+select.acc-input {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%23758078' d='M1.1 1.2 6 6.1l4.9-4.9 1.1 1.1L6 8.3 0 2.3z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: left 12px center;
+    padding-left: 2rem;
+}
+
+.acc-input:focus,
+select.acc-input:focus {
     border-color: var(--acc-primary);
     box-shadow: 0 0 0 3px rgb(29 89 72 / 0.1);
-    background: #fff;
+    background-color: #fff;
+}
+
+select.acc-input:disabled {
+    opacity: .65;
+    cursor: not-allowed;
+    background-color: #f3f6f5;
+}
+
+.kp-geo-select {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 13px;
+    width: 100%;
+}
+
+.kp-geo-select__error {
+    display: block;
+    margin-top: 5px;
+    font-size: 11px;
+    color: var(--acc-danger, #b91c1c);
+}
+
+@media (max-width: 640px) {
+    .kp-geo-select {
+        grid-template-columns: 1fr;
+    }
 }
 
 .acc-input[dir="ltr"],

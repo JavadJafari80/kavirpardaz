@@ -2,6 +2,7 @@
 
 namespace Packages\Marketing\Http\Livewire\Public;
 
+use App\Livewire\Concerns\WithProvinceCitySelect;
 use Packages\Marketing\Models\MarketerContract;
 use Packages\Marketing\Models\MarketerProfile;
 use Packages\Marketing\Services\MarketerContractService;
@@ -15,6 +16,8 @@ use Livewire\Component;
 #[Title('وضعیت درخواست همکاری | کویر پرداز ارگ')]
 class Pending extends Component
 {
+    use WithProvinceCitySelect;
+
     public string $name = '';
 
     public string $last_name = '';
@@ -46,14 +49,14 @@ class Pending extends Component
     ): void {
         $user = auth()->user();
         if (! $user) {
-            $this->redirect(route('affiliate.register'), navigate: false);
+            $this->redirect(route('login'), navigate: false);
 
             return;
         }
 
         $profile = $user->marketerProfile;
         if (! $profile) {
-            $this->redirect(route('affiliate.register'), navigate: false);
+            $this->redirect(route('affiliate', ['apply' => 1]), navigate: false);
 
             return;
         }
@@ -70,6 +73,12 @@ class Pending extends Component
 
     public function saveProfile(MarketerContractService $contracts): void
     {
+        $this->validate(
+            $this->provinceCityValidationRules(),
+            $this->provinceCityValidationMessages()
+        );
+        $this->syncProvinceCityNames();
+
         $profile = $this->requireProfile();
         $contracts->updateContractProfile($profile, [
             'name' => $this->name,
@@ -159,11 +168,11 @@ class Pending extends Component
     {
         $profile = auth()->user()?->marketerProfile?->load('user');
 
-        return view('livewire.public.affiliate.pending', [
+        return view('livewire.public.affiliate.pending', array_merge([
             'profile' => $profile,
             'statuses' => MarketerProfile::STATUSES,
             'completeness' => $profile?->contractProfileCompleteness() ?? ['complete' => false, 'missing' => []],
-        ]);
+        ], $this->provinceCitySelectData()));
     }
 
     private function requireProfile(): MarketerProfile
@@ -186,6 +195,7 @@ class Pending extends Component
         $this->iban = (string) ($profile->iban ?? '');
         $this->bank_account_holder = (string) ($profile->bank_account_holder ?? '');
         $this->iban_ownership_confirmed = (bool) $profile->iban_ownership_confirmed;
+        $this->hydrateProvinceCitySelect($this->city);
     }
 
     private function prepareContractView(

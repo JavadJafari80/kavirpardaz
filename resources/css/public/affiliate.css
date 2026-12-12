@@ -121,11 +121,45 @@
 }
 
 .kpa-affiliate-form input,
-.kpa-affiliate-form textarea {
+.kpa-affiliate-form textarea,
+.kpa-affiliate-form select,
+.kpa-affiliate-input,
+.kp-geo-select select {
+    width: 100%;
     border: 1px solid #d5e0db;
     border-radius: .65rem;
     padding: .7rem .8rem;
     font: inherit;
+    background: #fff;
+    color: inherit;
+    box-sizing: border-box;
+}
+
+.kpa-affiliate-form select:disabled,
+.kp-geo-select select:disabled {
+    background: #f3f6f5;
+    color: #8a968f;
+    cursor: not-allowed;
+}
+
+.kpa-affiliate-form .kp-geo-select,
+.kpa-affiliate .kp-geo-select {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .85rem;
+}
+
+.kpa-affiliate .kp-geo-select label {
+    display: grid;
+    gap: .35rem;
+    font-size: .88rem;
+}
+
+@media (max-width: 640px) {
+    .kpa-affiliate-form .kp-geo-select,
+    .kpa-affiliate .kp-geo-select {
+        grid-template-columns: 1fr;
+    }
 }
 
 .kpa-affiliate-check {

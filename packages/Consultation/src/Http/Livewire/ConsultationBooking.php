@@ -3,6 +3,7 @@
 namespace Packages\Consultation\Http\Livewire;
 
 use App\Helpers\FormatHelper;
+use App\Livewire\Concerns\WithProvinceCitySelect;
 use Packages\Consultation\Models\ConsultationDuration;
 use Packages\Consultation\Models\ConsultationMeetingType;
 use Packages\Consultation\Models\ConsultationTopic;
@@ -23,6 +24,8 @@ use Morilog\Jalali\Jalalian;
  */
 class ConsultationBooking extends Component
 {
+    use WithProvinceCitySelect;
+
     public int $step = 1;
 
     /** @var int[] موضوعات انتخاب‌شده به ترتیب انتخاب */
@@ -84,6 +87,8 @@ class ConsultationBooking extends Component
             $this->last_name = $nameParts[1] ?? ($nameParts[0] ?? '');
             $this->mobile = $user->phone ?? '';
             $this->email = $user->email ?? '';
+            $this->city = (string) ($user->city ?? '');
+            $this->hydrateProvinceCitySelect($this->city);
         }
     }
 
@@ -258,6 +263,8 @@ class ConsultationBooking extends Component
         $this->resetErrorBag();
 
         try {
+            $this->syncProvinceCityNames();
+
             $reservation = app(ConsultationReservationService::class)->createFromBooking([
                 'first_name' => $this->first_name,
                 'last_name' => $this->last_name,
@@ -447,6 +454,6 @@ class ConsultationBooking extends Component
 
     public function render()
     {
-        return view('livewire.public.consultation-booking');
+        return view('livewire.public.consultation-booking', $this->provinceCitySelectData());
     }
 }

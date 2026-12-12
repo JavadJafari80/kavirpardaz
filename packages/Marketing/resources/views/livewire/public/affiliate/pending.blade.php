@@ -23,7 +23,7 @@
         <div class="kpa-affiliate-card">
             @if (! $profile)
                 <p>درخواستی ثبت نشده است.</p>
-                <a href="{{ route('affiliate.register') }}" class="kpa-affiliate-btn" style="margin-top:1rem">ثبت‌نام</a>
+                <a href="{{ route('affiliate.start') }}" class="kpa-affiliate-btn" style="margin-top:1rem">ثبت‌نام</a>
             @else
                 <p style="margin-top:0">
                     وضعیت:
@@ -49,7 +49,13 @@
                             <input type="text" wire:model="last_name" placeholder="نام خانوادگی" class="kpa-affiliate-input">
                             <input type="text" wire:model="father_name" placeholder="نام پدر" class="kpa-affiliate-input">
                             <input type="text" wire:model="national_id" placeholder="شماره ملی" class="kpa-affiliate-input" dir="ltr">
-                            <input type="text" wire:model="city" placeholder="شهر" class="kpa-affiliate-input">
+                            <x-forms.province-city-select
+                                :provinces="$provinces"
+                                :cities="$cities"
+                                :province-id="$provinceId"
+                                :nested="true"
+                                error-class="kpa-affiliate-error"
+                            />
                             <textarea wire:model="address" placeholder="نشانی محل سکونت" class="kpa-affiliate-input" rows="3"></textarea>
                             <input type="text" wire:model="iban" placeholder="شماره شبا (IR...)" class="kpa-affiliate-input" dir="ltr">
                             <input type="text" wire:model="bank_account_holder" placeholder="نام صاحب حساب" class="kpa-affiliate-input">

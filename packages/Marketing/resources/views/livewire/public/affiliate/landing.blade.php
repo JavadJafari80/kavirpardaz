@@ -16,8 +16,8 @@
                     <a href="#affiliate-apply" class="kpa-affiliate-btn" @click.prevent="document.getElementById('affiliate-apply')?.scrollIntoView({behavior:'smooth'}); $wire.set('apply', true)">درخواست همکاری</a>
                     <a href="{{ route('account.dashboard') }}" class="kpa-affiliate-btn kpa-affiliate-btn--ghost">پنل کاربری</a>
                 @elseif (auth()->guest())
-                    <a href="{{ route('affiliate.register') }}" class="kpa-affiliate-btn">ثبت‌نام بازاریاب</a>
-                    <a href="{{ route('login') }}" class="kpa-affiliate-btn kpa-affiliate-btn--ghost">ورود به پنل</a>
+                    <a href="{{ route('affiliate.start') }}" class="kpa-affiliate-btn">ثبت‌نام بازاریاب</a>
+                    <a href="{{ route('affiliate.start', ['to' => 'login']) }}" class="kpa-affiliate-btn kpa-affiliate-btn--ghost">ورود به حساب</a>
                 @endif
             </div>
         </section>
@@ -30,7 +30,13 @@
                     <label>نام <input type="text" wire:model="name">@error('name') <span class="kpa-affiliate-error">{{ $message }}</span> @enderror</label>
                     <label>نام خانوادگی <input type="text" wire:model="last_name"></label>
                     <label>کد ملی <input type="text" wire:model="national_id" dir="ltr"></label>
-                    <label>شهر <input type="text" wire:model="city"></label>
+                    <x-forms.province-city-select
+                        :provinces="$provinces"
+                        :cities="$cities"
+                        :province-id="$provinceId"
+                        :nested="true"
+                        error-class="kpa-affiliate-error"
+                    />
                     <label>آدرس <textarea wire:model="address" rows="2"></textarea></label>
                     <label>سوابق بازاریابی (اختیاری) <textarea wire:model="marketing_experience" rows="3"></textarea></label>
                     <label class="kpa-affiliate-check">
@@ -69,7 +75,7 @@
         <section class="kpa-affiliate-card">
             <h2>مراحل همکاری</h2>
             <ol class="kpa-affiliate-steps">
-                <li>ثبت‌نام و تأیید شماره موبایل</li>
+                <li>ورود به حساب و تکمیل درخواست همکاری</li>
                 <li>بررسی و تأیید حساب توسط مدیر</li>
                 <li>ثبت مشتری و تاریخچه مذاکره</li>
                 <li>پیکربندی سفارش و ارسال برای نهایی‌سازی</li>
@@ -107,7 +113,8 @@
                 @if ($canApply)
                     <a href="#affiliate-apply" class="kpa-affiliate-btn">ثبت درخواست همکاری</a>
                 @elseif (auth()->guest())
-                    <a href="{{ route('affiliate.register') }}" class="kpa-affiliate-btn">همین حالا ثبت‌نام کنید</a>
+                    <a href="{{ route('affiliate.start') }}" class="kpa-affiliate-btn">همین حالا ثبت‌نام کنید</a>
+                    <a href="{{ route('affiliate.start', ['to' => 'login']) }}" class="kpa-affiliate-btn kpa-affiliate-btn--ghost">ورود</a>
                 @endif
             </div>
         </section>

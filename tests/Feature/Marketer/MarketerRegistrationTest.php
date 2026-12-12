@@ -121,17 +121,59 @@ class MarketerRegistrationTest extends TestCase
         $this->assertSame(MarketerProfile::STATUS_APPROVED, $profile->fresh()->status);
     }
 
-    public function test_logged_in_user_is_redirected_away_from_register(): void
+    public function test_legacy_affiliate_register_redirects_to_start(): void
     {
-        $user = User::factory()->create(['phone' => '09120000003']);
+        $this->get(route('affiliate.register'))
+            ->assertRedirect(route('affiliate.start'));
+    }
+
+    public function test_guest_marketer_start_goes_to_site_register_with_affiliate_intended(): void
+    {
+        $this->get(route('affiliate.start'))
+            ->assertRedirect(route('register'));
+
+        $this->assertSame(route('affiliate', ['apply' => 1]), session('url.intended'));
+    }
+
+    public function test_guest_marketer_start_can_go_to_site_login(): void
+    {
+        $this->get(route('affiliate.start', ['to' => 'login']))
+            ->assertRedirect(route('login'));
+
+        $this->assertSame(route('affiliate', ['apply' => 1]), session('url.intended'));
+    }
+
+    public function test_authenticated_user_can_open_apply_via_start(): void
+    {
+        $user = User::factory()->create(['phone' => '09120000005']);
         UserRole::create([
             'user_id' => $user->id,
             'role_id' => Role::where('role_type', 'user')->first()->id,
         ]);
 
         $this->actingAs($user)
-            ->get(route('affiliate.register'))
+            ->get(route('affiliate.start'))
             ->assertRedirect(route('affiliate', ['apply' => 1]));
+    }
+
+    public function test_approved_marketer_start_goes_to_panel(): void
+    {
+        $user = User::factory()->create(['phone' => '09120000006']);
+        UserRole::create([
+            'user_id' => $user->id,
+            'role_id' => Role::where('role_type', 'marketer')->first()->id,
+        ]);
+        MarketerProfile::create([
+            'user_id' => $user->id,
+            'status' => MarketerProfile::STATUS_APPROVED,
+            'terms_accepted' => true,
+            'terms_accepted_at' => now(),
+            'reviewed_at' => now(),
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('affiliate.start'))
+            ->assertRedirect(route('marketer.dashboard'));
     }
 
     public function test_approved_marketer_is_redirected_from_landing_to_panel(): void

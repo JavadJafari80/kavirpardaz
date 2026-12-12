@@ -2,6 +2,7 @@
 
 namespace Packages\Store\Http\Livewire\Public;
 
+use App\Livewire\Concerns\WithProvinceCitySelect;
 use Packages\Store\Models\StoreShippingMethod;
 use Packages\Store\Services\StoreCartService;
 use Packages\Store\Services\StoreCheckoutService;
@@ -12,6 +13,8 @@ use Livewire\Component;
 
 class StoreCheckout extends Component
 {
+    use WithProvinceCitySelect;
+
     public string $name = '';
 
     public string $mobile = '';
@@ -46,6 +49,8 @@ class StoreCheckout extends Component
         if (Auth::user()) {
             $this->name = Auth::user()->name;
             $this->mobile = (string) Auth::user()->phone;
+            $this->city = (string) (Auth::user()->city ?? '');
+            $this->hydrateProvinceCitySelect($this->city);
         }
     }
 
@@ -68,6 +73,18 @@ class StoreCheckout extends Component
 
     public function submit(StoreCartService $carts, StoreCheckoutService $checkout): void
     {
+        $this->validate(array_merge([
+            'name' => ['required', 'string', 'max:120'],
+            'mobile' => ['required', 'string', 'max:20'],
+            'addressLine' => ['required', 'string', 'max:500'],
+        ], $this->provinceCityValidationRules(required: true)), array_merge([
+            'name.required' => 'نام را وارد کنید.',
+            'mobile.required' => 'شماره موبایل را وارد کنید.',
+            'addressLine.required' => 'آدرس کامل را وارد کنید.',
+        ], $this->provinceCityValidationMessages()));
+
+        $this->syncProvinceCityNames();
+
         $cart = $carts->resolveCart(request());
         $order = $checkout->createOrderFromCart(
             $cart,
@@ -99,10 +116,10 @@ class StoreCheckout extends Component
         $totals = $carts->totals($cart);
         $payable = bcadd(bcsub($totals['subtotal'], $this->discountPreview, 2), $this->shippingPreview, 2);
 
-        return view('livewire.public.shop.hardware-checkout', [
+        return view('livewire.public.shop.hardware-checkout', array_merge([
             'totals' => $totals,
             'payable' => $payable,
             'methods' => StoreShippingMethod::where('is_active', true)->orderBy('sort_order')->get(),
-        ])->layout('layouts.public');
+        ], $this->provinceCitySelectData()))->layout('layouts.public');
     }
 }

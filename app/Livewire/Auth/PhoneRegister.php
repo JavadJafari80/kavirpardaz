@@ -93,8 +93,13 @@ class PhoneRegister extends Component
         ]);
 
         $user = $otp->register($this->phone, $this->otp, $this->name, $this->last_name ?: null);
+        $path = $otp->redirectPath($user);
 
-        return redirect()->to($otp->redirectPath($user));
+        if ($user->isAdmin() || $user->marketerProfile?->isApproved()) {
+            return redirect()->to($path);
+        }
+
+        return redirect()->intended($path);
     }
 
     public function backToPhone(): void

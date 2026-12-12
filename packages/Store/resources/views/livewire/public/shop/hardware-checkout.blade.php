@@ -47,13 +47,15 @@
                     <label>کد ملی (اختیاری)</label>
                     <input class="kpa-input" wire:model="nationalId" dir="ltr">
                 </div>
-                <div class="kps-field">
-                    <label>استان</label>
-                    <input class="kpa-input" wire:model="province">
-                </div>
-                <div class="kps-field">
-                    <label>شهر</label>
-                    <input class="kpa-input" wire:model="city">
+                <div class="kps-field kps-span-2">
+                    <x-forms.province-city-select
+                        :provinces="$provinces"
+                        :cities="$cities"
+                        :province-id="$provinceId"
+                        field-class="kps-field"
+                        input-class="kpa-input"
+                        :required="true"
+                    />
                 </div>
                 <div class="kps-field">
                     <label>کد پستی</label>
