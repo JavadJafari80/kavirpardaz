@@ -61,7 +61,7 @@
                 </div>
                 <div class="border border-slate-200 rounded-xl bg-slate-50 p-4">
                     <div class="text-xs font-medium text-kp-text-500 uppercase">تاریخ ثبت</div>
-                    <div class="text-lg font-bold text-kp-text-900 mt-1">{{ $customer->created_at?->format('Y/m/d') }}</div>
+                    <div class="text-lg font-bold text-kp-text-900 mt-1">{{ fa_date($customer->created_at) }}</div>
                 </div>
             </div>
 
@@ -121,7 +121,7 @@
                             @foreach($this->quotes as $quote)
                                 <tr>
                                     <td class="text-kp-text-500 text-xs">{{ $quote->quote_number }}</td>
-                                    <td class="text-kp-text-500 text-xs">{{ $quote->created_at?->format('Y/m/d') }}</td>
+                                    <td class="text-kp-text-500 text-xs">{{ fa_date($quote->created_at) }}</td>
                                     <td class="text-kp-text-500 text-xs">{{ number_format($quote->total_amount, 2) }} تومان</td>
                                     <td>
                                         <span class="badge-kp text-xs">{{ $quote->getStatusLabel() }}</span>
@@ -159,7 +159,7 @@
                             @foreach($this->orders as $order)
                                 <tr>
                                     <td class="text-kp-text-500 text-xs">{{ $order->order_number }}</td>
-                                    <td class="text-kp-text-500 text-xs">{{ $order->created_at?->format('Y/m/d') }}</td>
+                                    <td class="text-kp-text-500 text-xs">{{ fa_date($order->created_at) }}</td>
                                     <td class="text-kp-text-500 text-xs">{{ number_format($order->total_amount, 2) }} تومان</td>
                                     <td>
                                         <span class="badge-kp text-xs">{{ $order->getPaymentStatusLabel() }}</span>
@@ -188,7 +188,7 @@
                         @foreach($this->activities as $activity)
                             <div class="px-4 py-3 text-sm">
                                 <div class="text-kp-text-900 font-medium">{{ $activity->description }}</div>
-                                <div class="text-xs text-kp-text-500 mt-1">{{ $activity->created_at?->format('Y/m/d H:i') }} — {{ $activity->user?->name ?? 'ناشناس' }}</div>
+                                <div class="text-xs text-kp-text-500 mt-1">{{ fa_datetime($activity->created_at) }} — {{ $activity->user?->name ?? 'ناشناس' }}</div>
                             </div>
                         @endforeach
                     </div>

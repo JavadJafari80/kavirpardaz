@@ -109,7 +109,7 @@
             <span class="kp-sitemap__stat-label">آخرین به‌روزرسانی</span>
             <strong class="kp-sitemap__stat-value kp-sitemap__stat-value--sm">
                 @if($status['generated_at'])
-                    {{ \Morilog\Jalali\Jalalian::fromDateTime(\Illuminate\Support\Carbon::parse($status['generated_at']))->format('Y/m/d H:i') }}
+                    {{ fa_datetime($status['generated_at']) }}
                 @else
                     هنوز تولید نشده
                 @endif
@@ -218,7 +218,7 @@
                             <tr>
                                 <td>{{ $i + 1 }}</td>
                                 <td dir="ltr"><a href="{{ $entry['loc'] }}" target="_blank" rel="noopener">{{ $entry['loc'] }}</a></td>
-                                <td dir="ltr">{{ $entry['lastmod'] ? \Illuminate\Support\Carbon::parse($entry['lastmod'])->format('Y-m-d') : '—' }}</td>
+                                <td dir="ltr">{{ fa_date($entry['lastmod'] ?? null) }}</td>
                                 <td>{{ $entry['priority'] }}</td>
                             </tr>
                         @endforeach

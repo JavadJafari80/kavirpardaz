@@ -12,7 +12,7 @@
         <div class="highlight">
             <strong>مشخصات حساب شما:</strong><br>
             ایمیل: {{ $user->email }}<br>
-            تاریخ عضویت: {{ jdate($user->created_at)->format('Y/m/d') }}
+            تاریخ عضویت: {{ fa_date($user->created_at) }}
         </div>
 
         <p>برای شروع، می‌توانید با کلیک بر روی دکمه زیر وارد حساب کاربری خود شوید:</p>

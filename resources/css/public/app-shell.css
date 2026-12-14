@@ -601,6 +601,11 @@
         background-color: #042530;
     }
 
+    .kpa-app-home__lead--education {
+        background-image: none;
+        background-color: #076E57;
+    }
+
     .kpa-app-home__lead strong {
         font-size: 0.95rem;
         font-weight: 900;

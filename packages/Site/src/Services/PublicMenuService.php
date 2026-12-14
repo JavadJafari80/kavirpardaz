@@ -25,6 +25,7 @@ class PublicMenuService
             ->where(function ($query) {
                 $query->whereHas('activePricingPlan')
                     ->orWhere('calculator_type', Product::CALCULATOR_INQUIRY)
+                    ->orWhere('calculator_type', Product::CALCULATOR_FIXED)
                     ->orWhere('price_type', Product::PRICE_INQUIRY);
             })
             ->with([

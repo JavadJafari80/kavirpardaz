@@ -49,11 +49,14 @@
             "Packages\\Marketing\\": "packages/Marketing/src/",
             "Packages\\Site\\": "packages/Site/src/",
             "Packages\\Settings\\": "packages/Settings/src/",
-            "Packages\\Account\\": "packages/Account/src/"
+            "Packages\\Account\\": "packages/Account/src/",
+            "Packages\\Education\\": "packages/Education/src/",
+            "Packages\\Education\\Database\\Seeders\\": "packages/Education/database/seeders/"
         },
         "files": [
             "app/Helpers/FileHelper.php",
-            "app/Helpers/FormatHelper.php"
+            "app/Helpers/FormatHelper.php",
+            "app/Helpers/jalali.php"
         ],
         "classmap": [
             "packages/Articles/ArticlesServiceProvider.php",
@@ -66,12 +69,14 @@
             "packages/Marketing/MarketingServiceProvider.php",
             "packages/Site/SiteServiceProvider.php",
             "packages/Settings/SettingsServiceProvider.php",
-            "packages/Account/AccountServiceProvider.php"
+            "packages/Account/AccountServiceProvider.php",
+            "packages/Education/EducationServiceProvider.php"
         ]
     },
     "autoload-dev": {
         "psr-4": {
-            "Tests\\": "tests/"
+            "Tests\\": "tests/",
+            "Packages\\Education\\Tests\\": "packages/Education/tests/"
         }
     },
     "scripts": {

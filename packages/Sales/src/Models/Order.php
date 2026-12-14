@@ -29,6 +29,9 @@ class Order extends Model
     /** شارژ کیف پول کاربر */
     public const SOURCE_WALLET_TOPUP = 'wallet_topup';
 
+    /** سفارش آموزش آنلاین (ویدئو، فصل، ماژول، دوره یا مجموعه) */
+    public const SOURCE_EDUCATION = 'education';
+
     public const STATUS_PENDING_PAYMENT = 'pending_payment';
 
     public const STATUS_PAYMENT_PROCESSING = 'payment_processing';

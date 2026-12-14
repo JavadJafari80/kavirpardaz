@@ -56,9 +56,9 @@
                             <td class="kp-cell-title">{{ $record->product->name ?? 'حذف شده' }}</td>
                             <td class="kp-cell-muted">{{ $record->priceList->name ?? 'قیمت پایه محصول' }}</td>
                             <td class="kp-cell-num">{{ number_format($record->amount, 2) }} <small>تومان</small></td>
-                            <td class="kp-cell-muted">{{ \Morilog\Jalali\Jalalian::fromDateTime($record->effective_from)->format('Y/m/d') }}</td>
-                            <td class="kp-cell-muted">{{ $record->effective_to ? \Morilog\Jalali\Jalalian::fromDateTime($record->effective_to)->format('Y/m/d') : 'دائم' }}</td>
-                            <td class="kp-cell-muted">{{ \Morilog\Jalali\Jalalian::fromDateTime($record->created_at)->format('Y/m/d H:i') }}</td>
+                            <td class="kp-cell-muted">{{ fa_date($record->effective_from) }}</td>
+                            <td class="kp-cell-muted">{{ $record->effective_to ? fa_date($record->effective_to) : 'دائم' }}</td>
+                            <td class="kp-cell-muted">{{ fa_datetime($record->created_at) }}</td>
                             <td class="kp-cell-muted">{{ $record->created_by ?? '—' }}</td>
                         </tr>
                     @endforeach

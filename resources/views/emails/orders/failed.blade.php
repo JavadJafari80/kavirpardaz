@@ -114,7 +114,7 @@
 
             <div class="detail-row">
                 <span class="detail-label">تاریخ درخواست:</span>
-                <span class="detail-value">{{ verta($order->created_at)->format('Y/m/d ساعت H:i') }}</span>
+                <span class="detail-value">{{ fa_datetime($order->created_at) }}</span>
             </div>
 
             <div class="detail-row">

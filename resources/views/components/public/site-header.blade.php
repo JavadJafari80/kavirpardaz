@@ -59,6 +59,9 @@
 
                     <x-public.mega-menu type="software" label="فروش نرم‌افزار" variant="mega" />
                     <x-public.mega-menu type="hardware" label="فروشگاه سخت‌افزار" variant="mega" />
+                    @if (\Illuminate\Support\Facades\Route::has('education.index'))
+                        <a href="{{ route('education.index') }}" class="hover:text-brand-goldLight transition-colors py-2 {{ $navActive('education.*') ? 'text-brand-goldLight' : '' }}">آموزش‌های ویدیویی</a>
+                    @endif
 
                     <div class="kpa-nav-drop" id="kpaSupportDrop" data-drop="support">
                         <button type="button"

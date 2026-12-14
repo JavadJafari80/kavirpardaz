@@ -92,7 +92,7 @@ class NotificationService
 
         $payload = [
             'reservation_number' => $reservation->reservation_number,
-            'starts_at' => $reservation->starts_at->format('Y-m-d H:i'),
+            'starts_at' => fa_datetime($reservation->starts_at),
             'amount' => $reservation->amount_total,
         ];
 

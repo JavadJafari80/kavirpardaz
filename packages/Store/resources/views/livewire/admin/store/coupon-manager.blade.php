@@ -105,11 +105,11 @@
                         </div>
                         <div>
                             <label class="mb-1 block text-xs font-medium text-kp-text-500">شروع</label>
-                            <input type="datetime-local" class="w-full input-kp" wire:model="startsAt">
+                            <x-jalali-picker time class="w-full input-kp" wire:model="startsAt" />
                         </div>
                         <div>
                             <label class="mb-1 block text-xs font-medium text-kp-text-500">پایان</label>
-                            <input type="datetime-local" class="w-full input-kp" wire:model="endsAt">
+                            <x-jalali-picker time class="w-full input-kp" wire:model="endsAt" />
                         </div>
                         <div class="md:col-span-2">
                             <label class="inline-flex items-center gap-2 text-sm"><input type="checkbox" wire:model="isActive"> فعال</label>

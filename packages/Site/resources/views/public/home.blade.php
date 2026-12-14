@@ -1046,7 +1046,7 @@
                                 <div class="flex items-center justify-between text-[11px] text-brand-muted">
                                     <span class="px-2.5 py-1 rounded-lg bg-brand-bg text-brand-primary font-bold">{{ $homeArticle->category?->name ?: 'مقاله' }}</span>
                                     @if ($homeArticle->published_at)
-                                        <span>{{ \Morilog\Jalali\Jalalian::fromCarbon($homeArticle->published_at)->format('Y/m/d') }}</span>
+                                        <span>{{ fa_date($homeArticle->published_at) }}</span>
                                     @endif
                                 </div>
                                 <h3 class="text-base font-extrabold text-brand-dark group-hover:text-brand-primary transition-colors leading-snug">

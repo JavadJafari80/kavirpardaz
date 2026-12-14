@@ -16,6 +16,7 @@ use Packages\Sales\Http\Livewire\Admin\QuoteDetail;
 use Packages\Sales\Http\Livewire\Admin\QuoteList;
 use Packages\Sales\Http\Livewire\Admin\QuotesTable;
 use Packages\Sales\Http\Livewire\Public\CheckoutForm;
+use Packages\Sales\Http\Livewire\Public\FixedProductPurchase;
 use Packages\Sales\Models\Order;
 use Packages\Sales\Models\Quote;
 
@@ -45,6 +46,7 @@ class SalesServiceProvider extends ModuleServiceProvider
         }
 
         Livewire::component('public.checkout-form', CheckoutForm::class);
+        Livewire::component('public.fixed-product-purchase', FixedProductPurchase::class);
         Livewire::component('admin.crm.quote-list', QuoteList::class);
         Livewire::component('admin.crm.quote-detail', QuoteDetail::class);
         Livewire::component('admin.crm.quotes-table', QuotesTable::class);

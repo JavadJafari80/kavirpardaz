@@ -24,6 +24,7 @@ return [
         'Site',
         'Settings',
         'Account',
+        'Education',
     ],
 
     'modules' => [
@@ -39,5 +40,6 @@ return [
         'Site' => true,
         'Settings' => true,
         'Account' => true,
+        'Education' => true,
     ],
 ];

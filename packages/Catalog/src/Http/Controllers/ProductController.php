@@ -3,8 +3,10 @@
 namespace Packages\Catalog\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use Illuminate\Validation\ValidationException;
 use Packages\Catalog\Models\Product;
 use Packages\Catalog\Models\TaxRate;
+use Packages\Sales\Services\CheckoutService;
 
 class ProductController extends Controller
 {
@@ -18,6 +20,12 @@ class ProductController extends Controller
             ->where('slug', $slug)
             ->with(['images', 'category', 'currentPrice'])
             ->firstOrFail();
+
+        if ($product->isFixedPrice()) {
+            abort_unless($product->isPublished(), 404);
+
+            return redirect()->route('products.show', ['slug' => $product->slug]);
+        }
 
         if ($product->isInquiryOnly() || isset(Product::LANDING_ROUTES[$product->slug])) {
             return redirect()->to($product->publicUrl());
@@ -47,6 +55,40 @@ class ProductController extends Controller
     }
 
     /**
+     * Fixed-price products render their own detail page. Every other product
+     * keeps the previous redirect to its calculator or landing page.
+     */
+    public function show($slug, CheckoutService $checkout)
+    {
+        $product = Product::query()->where('slug', $slug)->first();
+
+        if ($product && $product->isFixedPrice()) {
+            abort_unless($product->isPublished(), 404);
+            $product->load(['images', 'category']);
+
+            $quote = null;
+            $quoteError = null;
+
+            try {
+                $quote = $checkout->quoteFixed($product);
+            } catch (ValidationException $e) {
+                $quoteError = collect($e->errors())->flatten()->first();
+            }
+
+            return view('public.products.fixed', [
+                'metaTitle' => $product->meta_title ?: $product->name,
+                'metaDescription' => $product->meta_description ?: $product->short_description,
+                'canonicalUrl' => route('products.show', ['slug' => $product->slug]),
+                'product' => $product,
+                'quote' => $quote,
+                'quoteError' => $quoteError,
+            ]);
+        }
+
+        return $this->redirectToPrice($slug);
+    }
+
+    /**
      * Legacy product detail URLs redirect to the product's calculator.
      */
     public function redirectToPrice($slug)
@@ -54,6 +96,10 @@ class ProductController extends Controller
         $product = Product::active()->where('slug', $slug)->first();
 
         if ($product) {
+            if ($product->isFixedPrice() && $product->isPublished()) {
+                return redirect()->route('products.show', ['slug' => $product->slug]);
+            }
+
             if ($product->isInquiryOnly() || isset(Product::LANDING_ROUTES[$product->slug])) {
                 return redirect()->to($product->publicUrl(), 301);
             }

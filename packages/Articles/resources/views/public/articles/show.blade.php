@@ -90,7 +90,7 @@
                     @if ($article->published_at)
                         <time itemprop="datePublished" datetime="{{ $publishedIso }}">
                             <i class="far fa-calendar"></i>
-                            {{ \Morilog\Jalali\Jalalian::fromCarbon($article->published_at)->format('Y/m/d H:i') }}
+                            {{ fa_datetime($article->published_at) }}
                         </time>
                     @endif
                     <span><i class="far fa-eye"></i> {{ number_format($article->views_count + 1) }} بازدید</span>

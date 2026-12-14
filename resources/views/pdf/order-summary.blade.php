@@ -14,7 +14,7 @@
     <div>
         <strong>نوع سند:</strong> خلاصه سفارش<br>
         <strong>شماره سفارش:</strong> {{ $order->order_number }}<br>
-        <strong>تاریخ:</strong> {{ $order->created_at->format('Y/m/d') }}<br>
+        <strong>تاریخ:</strong> {{ fa_date($order->created_at) }}<br>
         <strong>وضعیت:</strong> {{ $order->getStatusLabel() }}<br>
         <strong>وضعیت پرداخت:</strong> {{ $order->getPaymentStatusLabel() }}
     </div>

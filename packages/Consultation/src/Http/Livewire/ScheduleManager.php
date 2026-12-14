@@ -157,7 +157,7 @@ class ScheduleManager extends Component
             'user_id' => auth()->id(),
         ]);
 
-        ActivityLogger::log('create', 'مسدودسازی زمان مشاوره: '.$this->block_date, 'consultation');
+        ActivityLogger::log('create', 'مسدودسازی زمان مشاوره: '.fa_date($this->block_date), 'consultation');
 
         $this->showBlockForm = false;
         session()->flash('success', 'مسدودسازی ثبت شد.');

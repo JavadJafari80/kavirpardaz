@@ -33,11 +33,11 @@
                 </div>
                 <div>
                     <label class="form-label">از تاریخ</label>
-                    <input type="date" wire:model="dateFrom" class="input-kp" style="direction:ltr;">
+                    <x-jalali-picker wire:model="dateFrom" class="input-kp" />
                 </div>
                 <div>
                     <label class="form-label">تا تاریخ</label>
-                    <input type="date" wire:model="dateTo" class="input-kp" style="direction:ltr;">
+                    <x-jalali-picker wire:model="dateTo" class="input-kp" />
                 </div>
             </div>
 

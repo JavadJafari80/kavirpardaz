@@ -132,8 +132,8 @@
                                 </span>
                             </td>
                             <td class="kp-cell-muted text-xs">
-                                <div>{{ $product->created_at?->format('Y/m/d') }}</div>
-                                <div class="text-kp-text-500">{{ $product->updated_at?->format('Y/m/d H:i') }}</div>
+                                <div>{{ fa_date($product->created_at) }}</div>
+                                <div class="text-kp-text-500">{{ fa_datetime($product->updated_at) }}</div>
                             </td>
                             <td>
                                 <div class="kp-row-actions">
@@ -259,7 +259,7 @@
                             <option value="{{ $calculatorKey }}">{{ $calculatorLabel }}</option>
                         @endforeach
                     </select>
-                    <p class="form-hint">برای راهکاران گزینه «صفحه معرفی / درخواست مشاوره» را انتخاب کنید.</p>
+                    <p class="form-hint">خرید مستقیم قیمت ثابت دارد و وارد ماشین‌حساب ماژول نمی‌شود. راهکاران روی «صفحه معرفی» می‌ماند.</p>
                 </div>
                 <div>
                     <label class="form-label">نوع قیمت‌گذاری</label>
@@ -282,6 +282,38 @@
                     </div>
                     @error('basePrice') <p class="error-text">{{ $message }}</p> @enderror
                 </div>
+                @if($calculatorType === 'fixed')
+                    <div class="mb-4">
+                        <label class="form-label">نرخ مالیات</label>
+                        <select wire:model="taxRateId" class="input-kp select-kp @error('taxRateId') field-error @enderror">
+                            <option value="">انتخاب کنید</option>
+                            @foreach($taxRates as $taxRate)
+                                <option value="{{ $taxRate->id }}">{{ $taxRate->name }} ({{ rtrim(rtrim((string) $taxRate->rate, '0'), '.') }}٪)</option>
+                            @endforeach
+                        </select>
+                        @error('taxRateId') <p class="error-text">{{ $message }}</p> @enderror
+                        <p class="form-hint">مبلغ نهایی در سفارش از قیمت پایه و همین نرخ، روی سرور محاسبه و در اسنپ‌شات ذخیره می‌شود.</p>
+                    </div>
+                    <div class="mb-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="form-label">اتصال اختیاری به آموزش</label>
+                            <select wire:model="educationSubjectType" class="input-kp select-kp">
+                                <option value="">بدون دسترسی آموزشی</option>
+                                <option value="course">یک دوره</option>
+                                <option value="bundle">یک مجموعه</option>
+                                <option value="module">یک ماژول آموزشی</option>
+                                <option value="chapter">یک فصل</option>
+                                <option value="video">یک ویدئو</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="form-label">شناسه همان محتوا</label>
+                            <input type="number" min="1" wire:model="educationSubjectId" class="input-kp @error('educationSubjectId') field-error @enderror" placeholder="خالی = بدون دسترسی">
+                            @error('educationSubjectId') <p class="error-text">{{ $message }}</p> @enderror
+                        </div>
+                    </div>
+                    <p class="form-hint mb-4">خرید این محصول به‌تنهایی هیچ دوره پولی را باز نمی‌کند. اگر هر دو فیلد پر شود، فقط همان یک محتوا بعد از پرداخت فعال می‌شود و با بازگشت وجه لغو می‌شود.</p>
+                @endif
             @else
                 <div class="mb-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
                     این محصول Inquiry Only است؛ قیمت آنلاین و ماشین‌حساب قیمت ندارد. مسیر تبدیل، مشاوره و تماس است.

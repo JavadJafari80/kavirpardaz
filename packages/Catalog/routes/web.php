@@ -7,5 +7,5 @@ Route::middleware('web')->group(function () {
     Route::get('/products', [ProductController::class, 'redirectToHome'])->name('products.index');
     Route::get('/products/category/{slug}', [ProductController::class, 'redirectToHome'])->name('products.category');
     Route::get('/products/{slug}/price', [ProductController::class, 'pricing'])->name('products.price');
-    Route::get('/products/{slug}', [ProductController::class, 'redirectToPrice'])->name('products.show');
+    Route::get('/products/{slug}', [ProductController::class, 'show'])->name('products.show');
 });

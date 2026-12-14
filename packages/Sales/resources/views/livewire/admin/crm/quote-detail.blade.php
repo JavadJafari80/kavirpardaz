@@ -25,11 +25,11 @@
                 <div class="grid grid-cols-2 gap-4">
                     <div class="border border-slate-200 rounded-xl p-3 bg-white">
                         <div class="text-xs font-medium text-kp-text-500">تاريخ صدور</div>
-                        <div class="text-sm font-bold text-kp-text-900">{{ $quote->created_at?->format('Y/m/d') }}</div>
+                        <div class="text-sm font-bold text-kp-text-900">{{ fa_date($quote->created_at) }}</div>
                     </div>
                     <div class="border border-slate-200 rounded-xl p-3 bg-white">
                         <div class="text-xs font-medium text-kp-text-500">تاريخ اعتبار</div>
-                        <div class="text-sm font-bold text-kp-text-900">{{ $quote->valid_until?->format('Y/m/d') ?? '—' }}</div>
+                        <div class="text-sm font-bold text-kp-text-900">{{ fa_date($quote->valid_until) }}</div>
                     </div>
                 </div>
             </div>

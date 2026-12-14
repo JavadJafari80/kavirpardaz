@@ -24,6 +24,10 @@
         'account.notifications' => 'اعلان‌ها',
         'account.profile' => 'اطلاعات حساب',
         'account.support' => 'پشتیبانی و درخواست‌ها',
+        'education.account' => 'آموزش‌های من',
+        'education.account.courses' => 'دوره‌های من',
+        'education.account.videos' => 'ویدئوهای من',
+        'education.account.progress' => 'ادامه تماشا',
     ];
     $resolvedPageTitle = 'پنل کاربری';
     foreach ($accountPageTitles as $routeName => $label) {
@@ -38,6 +42,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
     @if(SettingsHelper::get('favicon') && \Illuminate\Support\Facades\Storage::disk('public')->exists(SettingsHelper::get('favicon')))
         <link rel="icon" type="image/x-icon" href="{{ \Illuminate\Support\Facades\Storage::url(SettingsHelper::get('favicon')) }}">
     @else

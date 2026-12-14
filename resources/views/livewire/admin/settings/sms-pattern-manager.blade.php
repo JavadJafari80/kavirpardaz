@@ -142,7 +142,7 @@
                                 {{ $pattern->approvalLabel() }}
                             </span>
                         </td>
-                        <td class="px-3 py-3 text-slate-500 text-xs">{{ $pattern->updated_at?->format('Y/m/d H:i') }}</td>
+                        <td class="px-3 py-3 text-slate-500 text-xs">{{ fa_datetime($pattern->updated_at) }}</td>
                         <td class="px-3 py-3">
                             <div class="flex flex-wrap gap-1">
                                 <button type="button" wire:click="openDetail({{ $pattern->id }})" class="rounded border px-2 py-1 text-xs" title="جزئیات"><i class="fas fa-eye"></i></button>

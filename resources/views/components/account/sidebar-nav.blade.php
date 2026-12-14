@@ -30,6 +30,18 @@
                 ['route' => 'consultation.booking', 'match' => 'consultation.booking', 'icon' => 'far fa-calendar-plus', 'label' => 'رزرو جلسه مشاوره'],
             ],
         ],
+        ...(\Illuminate\Support\Facades\Route::has('education.account') ? [[
+            'id' => 'learning',
+            'label' => 'آموزش‌های من',
+            'icon' => 'fas fa-graduation-cap',
+            'match' => ['education.account*'],
+            'items' => [
+                ['route' => 'education.account', 'match' => 'education.account', 'icon' => 'fas fa-graduation-cap', 'label' => 'آموزش‌های من'],
+                ['route' => 'education.account.courses', 'match' => 'education.account.courses', 'icon' => 'fas fa-book', 'label' => 'دوره‌های من'],
+                ['route' => 'education.account.videos', 'match' => 'education.account.videos', 'icon' => 'fas fa-play', 'label' => 'ویدئوهای من'],
+                ['route' => 'education.account.progress', 'match' => 'education.account.progress', 'icon' => 'fas fa-clock-rotate-left', 'label' => 'ادامه تماشا'],
+            ],
+        ]] : []),
         [
             'id' => 'finance',
             'label' => 'مالی',

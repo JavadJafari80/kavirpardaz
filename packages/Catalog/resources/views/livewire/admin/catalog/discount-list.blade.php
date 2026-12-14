@@ -67,9 +67,9 @@
                                 <div>حداکثر تخفیف: {{ $discount->max_discount_amount ? number_format($discount->max_discount_amount, 2).' تومان' : '—' }}</div>
                             </td>
                             <td class="kp-cell-muted">
-                                {{ \Morilog\Jalali\Jalalian::fromDateTime($discount->effective_from)->format('Y/m/d') }}
+                                {{ fa_date($discount->effective_from) }}
                                 @if($discount->effective_to)
-                                    <span dir="ltr">→</span> {{ \Morilog\Jalali\Jalalian::fromDateTime($discount->effective_to)->format('Y/m/d') }}
+                                    <span dir="ltr">→</span> {{ fa_date($discount->effective_to) }}
                                 @else
                                     <span class="kp-cell-sub" dir="rtl">بدون تاریخ پایان</span>
                                 @endif
@@ -167,12 +167,12 @@
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                     <label class="form-label">از تاریخ</label>
-                    <input type="date" wire:model="effectiveFrom" class="input-kp @error('effective_from') field-error @enderror">
+                    <x-jalali-picker wire:model="effectiveFrom" class="input-kp @error('effective_from') field-error @enderror" />
                     @error('effective_from') <p class="error-text">{{ $message }}</p> @enderror
                 </div>
                 <div>
                     <label class="form-label">تا تاریخ</label>
-                    <input type="date" wire:model="effectiveTo" class="input-kp">
+                    <x-jalali-picker wire:model="effectiveTo" class="input-kp" />
                 </div>
             </div>
 

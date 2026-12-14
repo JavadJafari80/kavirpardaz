@@ -200,8 +200,8 @@
                     </div>
                     <div>
                         <label class="form-label">تاریخ پیگیری</label>
-                        <input type="date" wire:model="follow_up_date"
-                               class="input-kp @error('follow_up_date') field-error @enderror">
+                        <x-jalali-picker wire:model="follow_up_date"
+                               class="input-kp @error('follow_up_date') field-error @enderror" />
                         @error('follow_up_date') <p class="error-text">{{ $message }}</p> @enderror
                     </div>
                 </div>

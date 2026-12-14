@@ -64,6 +64,7 @@
 
     $extraLinks = [
         ['label' => 'مقالات و اخبار', 'url' => route('articles.index'), 'icon' => 'fas fa-newspaper'],
+        ...(\Illuminate\Support\Facades\Route::has('education.index') ? [['label' => 'آموزش‌های ویدیویی', 'url' => route('education.index'), 'icon' => 'fas fa-graduation-cap']] : []),
         ['label' => 'خدمات', 'url' => route('services'), 'icon' => 'fas fa-screwdriver-wrench'],
         ['label' => 'همکاری در فروش', 'url' => route('affiliate'), 'icon' => 'fas fa-handshake'],
         ['label' => 'درباره ما', 'url' => route('about'), 'icon' => 'fas fa-building'],

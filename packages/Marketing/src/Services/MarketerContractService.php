@@ -165,7 +165,7 @@ class MarketerContractService
             $contractNumber = $this->nextContractNumber('G');
             $body = $this->renderBody($template->body_html, $company, $marketer, null, [
                 'contract_number' => $contractNumber,
-                'issued_at' => now()->format('Y/m/d H:i'),
+                'issued_at' => fa_datetime(now()),
                 'template_version' => (string) $template->version,
             ]);
 
@@ -357,7 +357,7 @@ class MarketerContractService
 
             $generalBody = $this->renderBody($template->body_html, $company, $marketer, $ratesSnapshot, [
                 'contract_number' => $contractNumber,
-                'issued_at' => now()->format('Y/m/d H:i'),
+                'issued_at' => fa_datetime(now()),
                 'template_version' => (string) $template->version,
             ]);
 
@@ -471,7 +471,7 @@ class MarketerContractService
     {
         $body = $this->renderBody($template->body_html, $company, $marketer, $rates, [
             'contract_number' => 'PREVIEW',
-            'issued_at' => now()->format('Y/m/d H:i'),
+            'issued_at' => fa_datetime(now()),
             'template_version' => (string) $template->version,
         ]);
 
@@ -650,7 +650,7 @@ td,th{border:1px solid #ccc;padding:6px;text-align:right}
 </head>
 <body>
 <h1>{$this->e($title)}</h1>
-<p>نسخه قالب: {$this->e((string) $contract->template_version)} | تاریخ صدور: {$this->e(optional($contract->issued_at)->format('Y/m/d H:i') ?? '')}</p>
+<p>نسخه قالب: {$this->e((string) $contract->template_version)} | تاریخ صدور: {$this->e($contract->issued_at ? fa_datetime($contract->issued_at) : '')}</p>
 <hr>
 {$contract->body_html}
 </body>

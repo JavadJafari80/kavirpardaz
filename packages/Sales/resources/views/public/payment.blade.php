@@ -149,7 +149,7 @@
                     @if (($order->snapshot['period']['name'] ?? null))
                         <div class="kpa-pay-line"><span>دوره اشتراک</span><strong>{{ $order->snapshot['period']['name'] }}</strong></div>
                     @endif
-                    <div class="kpa-pay-line"><span>تاریخ ثبت</span><strong dir="ltr">{{ $order->created_at?->format('Y-m-d H:i') }}</strong></div>
+                    <div class="kpa-pay-line"><span>تاریخ ثبت</span><strong dir="ltr">{{ fa_datetime($order->created_at) }}</strong></div>
 
                     <div class="kpa-pay-line kpa-pay-total">
                         <span>مبلغ قابل پرداخت</span>

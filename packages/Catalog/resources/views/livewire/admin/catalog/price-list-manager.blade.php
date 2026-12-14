@@ -141,8 +141,8 @@
                                 <td class="kp-cell-id">{{ $item->id }}</td>
                                 <td class="kp-cell-title">{{ $item->product->name ?? 'حذف شده' }}</td>
                                 <td class="kp-cell-num">{{ number_format($item->amount, 2) }} <small>تومان</small></td>
-                                <td class="kp-cell-muted">{{ \Morilog\Jalali\Jalalian::fromDateTime($item->effective_from)->format('Y/m/d') }}</td>
-                                <td class="kp-cell-muted">{{ $item->effective_to ? \Morilog\Jalali\Jalalian::fromDateTime($item->effective_to)->format('Y/m/d') : 'دائم' }}</td>
+                                <td class="kp-cell-muted">{{ fa_date($item->effective_from) }}</td>
+                                <td class="kp-cell-muted">{{ $item->effective_to ? fa_date($item->effective_to) : 'دائم' }}</td>
                                 <td>
                                     <div class="kp-row-actions">
                                         <button type="button" wire:click="openItemForm({{ $item->id }})"
@@ -238,11 +238,11 @@
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
                         <label class="form-label">از تاریخ</label>
-                        <input type="date" wire:model="effectiveFrom" class="input-kp">
+                        <x-jalali-picker wire:model="effectiveFrom" class="input-kp" />
                     </div>
                     <div>
                         <label class="form-label">تا تاریخ (خالی = دائم)</label>
-                        <input type="date" wire:model="effectiveTo" class="input-kp">
+                        <x-jalali-picker wire:model="effectiveTo" class="input-kp" />
                     </div>
                 </div>
                 <div class="flex justify-end gap-2 pt-2">

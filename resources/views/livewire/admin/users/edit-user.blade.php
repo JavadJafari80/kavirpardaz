@@ -61,8 +61,8 @@
 
             <div>
                 <label class="mb-1 block text-xs font-medium text-slate-500">تاریخ تولد</label>
-                <input type="date" wire:model="birthdate"
-                       class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm outline-none focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-100">
+                <x-jalali-picker wire:model="birthdate"
+                       class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm outline-none focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-100" />
             </div>
 
             <div>

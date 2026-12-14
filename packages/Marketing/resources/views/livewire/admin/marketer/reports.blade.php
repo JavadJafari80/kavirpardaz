@@ -7,8 +7,8 @@
         </div>
 
         <div class="flex flex-wrap gap-2 items-end">
-            <label class="text-sm">از <input type="date" wire:model.live="from" class="border rounded-lg px-2 py-1"></label>
-            <label class="text-sm">تا <input type="date" wire:model.live="to" class="border rounded-lg px-2 py-1"></label>
+            <label class="text-sm">از <x-jalali-picker wire:model.live="from" class="border rounded-lg px-2 py-1" /></label>
+            <label class="text-sm">تا <x-jalali-picker wire:model.live="to" class="border rounded-lg px-2 py-1" /></label>
         </div>
 
         <div class="grid grid-cols-2 md:grid-cols-3 gap-3">

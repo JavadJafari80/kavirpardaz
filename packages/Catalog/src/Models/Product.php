@@ -85,11 +85,15 @@ class Product extends Model
     /** صفحات معرفی بدون ماشین‌حساب قیمت (مثل راهکاران) */
     public const CALCULATOR_INQUIRY = 'inquiry';
 
+    /** خرید مستقیم با قیمت ثابت؛ بدون ماژول و بدون ماشین‌حساب */
+    public const CALCULATOR_FIXED = 'fixed';
+
     public const CALCULATOR_TYPES = [
         self::CALCULATOR_MODULE => 'ماشین‌حساب ماژولی (سپیدار)',
         self::CALCULATOR_DASHT => 'ماشین‌حساب دشت',
         self::CALCULATOR_CLOUD => 'ماشین‌حساب اشتراکی (سپیدار ابری)',
         self::CALCULATOR_INQUIRY => 'صفحه معرفی / درخواست مشاوره (بدون قیمت‌گذاری آنلاین)',
+        self::CALCULATOR_FIXED => 'خرید مستقیم (قیمت ثابت، بدون ماشین‌حساب)',
     ];
 
     public const LANDING_ROUTES = [
@@ -111,7 +115,10 @@ class Product extends Model
         'specifications',
         'base_price',
         'price_type',
+        'tax_rate_id',
         'calculator_type',
+        'education_subject_type',
+        'education_subject_id',
         'is_active',
         'publish_status',
         'is_featured',
@@ -125,6 +132,8 @@ class Product extends Model
 
     protected $casts = [
         'base_price' => 'decimal:2',
+        'tax_rate_id' => 'integer',
+        'education_subject_id' => 'integer',
         'is_active' => 'boolean',
         'is_featured' => 'boolean',
         'show_in_menu' => 'boolean',
@@ -143,6 +152,11 @@ class Product extends Model
     public function menuLabel(): string
     {
         return $this->menu_title ?: $this->name;
+    }
+
+    public function taxRate(): BelongsTo
+    {
+        return $this->belongsTo(TaxRate::class);
     }
 
     public function category(): BelongsTo
@@ -314,6 +328,11 @@ class Product extends Model
             || $this->price_type === self::PRICE_INQUIRY;
     }
 
+    public function isFixedPrice(): bool
+    {
+        return $this->calculator_type === self::CALCULATOR_FIXED;
+    }
+
     /**
      * Public landing URL: inquiry products go to intro pages; others to the calculator.
      */
@@ -323,6 +342,10 @@ class Product extends Model
 
         if ($routeName && \Illuminate\Support\Facades\Route::has($routeName)) {
             return route($routeName);
+        }
+
+        if ($this->isFixedPrice()) {
+            return route('products.show', ['slug' => $this->slug]);
         }
 
         if ($this->isInquiryOnly()) {

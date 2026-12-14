@@ -575,17 +575,7 @@ class SiteSettings extends Component
         return view('livewire.admin.settings.site-settings', [
             'paymentGateways' => app(GatewayManager::class)->registered(),
             'smsProviders' => SmsSettings::PROVIDER_LABELS,
-            'availableSeeders' => [
-                \Database\Seeders\DatabaseSeeder::class => 'سیدر پایه استقرار (DatabaseSeeder)',
-                \Database\Seeders\DemoDataSeeder::class => 'داده نمونه دمو (DemoDataSeeder) — خطرناک',
-                \Database\Seeders\SiteSettingsSeeder::class => 'تنظیمات سایت',
-                \Database\Seeders\AdminSectionsSeeder::class => 'منوهای ادمین',
-                \Database\Seeders\AboutPageSeeder::class => 'صفحه درباره ما (محتوا، همکاران، چارت سازمانی)',
-                \Packages\Store\Database\Seeders\HardwareCatalogSeeder::class => 'کاتالوگ سخت‌افزار فروشگاه',
-                \Packages\Pricing\Database\Seeders\SoftwareProductImagesSeeder::class => 'تصاویر نرم‌افزارها (دشت / سپیدار / راهکاران)',
-                \Packages\Pricing\Database\Seeders\DashtProductImagesSeeder::class => 'فقط تصاویر نسخه‌های دشت',
-                \Packages\Pricing\Database\Seeders\SoftwareBrandImagesSeeder::class => 'فقط تصاویر سپیدار و راهکاران',
-            ],
+            'availableSeeders' => app(CoreMaintenanceService::class)->availableSeeders(),
         ])->layout('admin.layouts.master');
     }
 }

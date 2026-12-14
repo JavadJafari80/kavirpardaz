@@ -7,6 +7,7 @@ use Packages\Pricing\Models\PricingOption;
 use Packages\Pricing\Models\PricingPackage;
 use Packages\Pricing\Models\PricingPlan;
 use Packages\Catalog\Models\Product;
+use Packages\Catalog\Models\ProductCategory;
 use Packages\Catalog\Models\TaxRate;
 use Illuminate\Database\Seeder;
 
@@ -29,14 +30,7 @@ class PricingPlanDemoSeeder extends Seeder
             ]
         );
 
-        $product = Product::where('slug', 'sepidar-erp-system-demo')->first()
-            ?? Product::where('type', Product::TYPE_SOFTWARE)->first();
-
-        if (! $product) {
-            $this->command?->warn('محصولی برای ساخت طرح قیمت‌گذاری سپیدار پیدا نشد.');
-
-            return;
-        }
+        $product = $this->ensureSepidarProduct();
 
         if (str_contains($product->name, '(نمونه)') || str_contains((string) $product->short_description, 'نمایشی')) {
             $product->update([
@@ -273,5 +267,58 @@ class PricingPlanDemoSeeder extends Seeder
         }
 
         $this->command?->info('طرح قیمت‌گذاری سپیدار با داده‌های مرجع ایجاد/بروزرسانی شد.');
+    }
+
+    /**
+     * محصول و دسته واقعی سپیدار را می‌سازد. به محصول نمونه یا اولین نرم‌افزار موجود وصل نمی‌شود.
+     */
+    private function ensureSepidarProduct(): Product
+    {
+        $category = ProductCategory::query()->firstOrCreate(
+            ['slug' => 'sepidar'],
+            [
+                'name' => 'نرم‌افزار حسابداری سپیدار',
+                'menu_title' => 'سپیدار',
+                'description' => 'نرم‌افزار حسابداری سپیدار همکاران سیستم',
+                'icon' => 'fas fa-calculator',
+                'is_active' => true,
+                'sort_order' => 1,
+            ]
+        );
+
+        if ($category->menu_title !== 'سپیدار' || ! $category->is_active) {
+            $category->update([
+                'menu_title' => 'سپیدار',
+                'is_active' => true,
+            ]);
+        }
+
+        $product = Product::query()->firstOrCreate(
+            ['slug' => 'sepidar-erp-system-demo'],
+            [
+                'category_id' => $category->id,
+                'type' => Product::TYPE_SOFTWARE,
+                'sku' => 'SPD-ERP',
+                'name' => 'نرم‌افزار حسابداری سپیدار',
+                'menu_title' => 'سپیدار',
+                'show_in_menu' => true,
+                'short_description' => 'قیمت سیستم‌های نرم‌افزار حسابداری سپیدار را مشاهده کنید و سیستم‌ها و زیرسیستم‌های مورد نیاز خود را انتخاب کنید.',
+                'description' => 'ماشین‌حساب قیمت نرم‌افزار حسابداری سپیدار همکاران سیستم.',
+                'base_price' => 0,
+                'price_type' => Product::PRICE_FROM,
+                'calculator_type' => Product::CALCULATOR_MODULE,
+                'is_active' => true,
+                'publish_status' => Product::PUBLISH_PUBLISHED,
+                'is_featured' => true,
+                'sort_order' => 1,
+                'cta_label' => 'محاسبه قیمت',
+            ]
+        );
+
+        if ($product->category_id === null) {
+            $product->update(['category_id' => $category->id]);
+        }
+
+        return $product;
     }
 }

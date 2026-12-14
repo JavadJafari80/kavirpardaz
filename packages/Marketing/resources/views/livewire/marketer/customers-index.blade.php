@@ -57,7 +57,7 @@
                             </label>
                             <label>احتمال خرید (٪) <input type="number" min="0" max="100" wire:model="purchase_probability"></label>
                             <label>مبلغ احتمالی <input type="number" min="0" wire:model="estimated_amount" dir="ltr"></label>
-                            <label>تاریخ مذاکره <input type="date" wire:model="negotiation_date"></label>
+                            <label>تاریخ مذاکره <x-jalali-picker wire:model="negotiation_date" /></label>
                             <label style="grid-column:1/-1">توضیحات <textarea wire:model="notes" rows="3"></textarea></label>
                         </div>
 

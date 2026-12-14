@@ -17,9 +17,9 @@
     <div>
         <strong>نوع سند:</strong> پیشنهاد قیمت<br>
         <strong>شماره:</strong> {{ $quote->quote_number }}<br>
-        <strong>تاریخ:</strong> {{ $quote->created_at->format('Y/m/d') }}<br>
+        <strong>تاریخ:</strong> {{ fa_date($quote->created_at) }}<br>
         @if($quote->valid_until)
-        <strong>عتبر تا:</strong> {{ $quote->valid_until->format('Y/m/d') }}<br>
+        <strong>عتبر تا:</strong> {{ fa_date($quote->valid_until) }}<br>
         @endif
     </div>
     <div style="text-align:left;">

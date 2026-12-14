@@ -9,6 +9,7 @@ use Packages\Pricing\Models\PricingPlan;
 use Packages\Catalog\Models\Product;
 use Packages\Store\Models\StoreProduct;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Schema;
 
 class HomeController extends Controller
 {
@@ -65,6 +66,7 @@ class HomeController extends Controller
             'featuredHardware' => $featuredHardware,
             'rahkaranCloud' => Product::query()->published()->where('slug', 'rahkaran-cloud')->first(),
             'rahkaranOnPremise' => Product::query()->published()->where('slug', 'rahkaran-on-premise')->first(),
+            'videoCourses' => $this->videoCourses(),
         ]);
     }
 
@@ -92,6 +94,23 @@ class HomeController extends Controller
             ->orderBy('sort_order')
             ->orderBy('id')
             ->get(['name', 'description', 'slug', 'type']);
+    }
+
+    private function videoCourses()
+    {
+        if (! class_exists(\Packages\Education\Models\Course::class) || ! Schema::hasTable('edu_courses')) {
+            return collect();
+        }
+
+        return Cache::remember('home.video_courses', 300, function () {
+            return \Packages\Education\Models\Course::query()
+                ->where('is_published', true)
+                ->with('category:id,name,slug')
+                ->orderBy('sort_order')
+                ->orderBy('id')
+                ->limit(12)
+                ->get();
+        });
     }
 
     private function dashtVersions()

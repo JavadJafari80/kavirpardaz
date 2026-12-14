@@ -150,8 +150,8 @@
                             </select>
                         </div>
                         <div>
-                            <label class="form-label">تاریخ (میلادی) <span class="text-red-500">*</span></label>
-                            <input type="date" wire:model="block_date" class="input-kp" style="direction:ltr;">
+                            <label class="form-label">تاریخ <span class="text-red-500">*</span></label>
+                            <x-jalali-picker wire:model="block_date" class="input-kp" />
                             @error('block_date') <p class="error-text">{{ $message }}</p> @enderror
                         </div>
                         <div>

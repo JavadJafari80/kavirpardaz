@@ -31,7 +31,7 @@
                 </div>
                 <div class="border border-slate-200 rounded-xl p-4 bg-white">
                     <div class="text-xs font-medium text-kp-text-500">تاریخ ثبت</div>
-                    <div class="text-sm font-bold text-kp-text-900">{{ $order->created_at?->format('Y/m/d H:i') }}</div>
+                    <div class="text-sm font-bold text-kp-text-900">{{ fa_datetime($order->created_at) }}</div>
                     <div class="text-xs text-kp-text-500 mt-1">
                         نماینده: {{ $order->assignedUser?->name ?? '—' }}
                     </div>
@@ -70,7 +70,7 @@
                     </div>
                     <div class="rounded-lg bg-slate-50 p-2">
                         <div class="text-slate-500 mb-1">تاریخ پرداخت</div>
-                        <div class="font-bold text-slate-800" dir="ltr">{{ $order->paid_at?->format('Y-m-d H:i') ?? '—' }}</div>
+                        <div class="font-bold text-slate-800" dir="ltr">{{ fa_datetime($order->paid_at) }}</div>
                     </div>
                     @if($order->buyer_company)
                         <div class="rounded-lg bg-slate-50 p-2">
@@ -251,7 +251,7 @@
                                             {{ $payment->getStatusLabel() }}
                                         </span>
                                     </td>
-                                    <td class="text-kp-text-500 text-xs">{{ $payment->paid_at?->format('Y/m/d H:i') ?? '—' }}</td>
+                                    <td class="text-kp-text-500 text-xs">{{ fa_datetime($payment->paid_at) }}</td>
                                 </tr>
                             @endforeach
                         @endif

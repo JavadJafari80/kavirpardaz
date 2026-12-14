@@ -510,6 +510,14 @@ class ModulePricingService
         }
     }
 
+    /**
+     * Same rounding the calculator uses for tax: (amount × percent) / 100 at SCALE 2.
+     */
+    public function taxAmount(string $amount, string $percent): string
+    {
+        return $this->percentOf($amount, $percent);
+    }
+
     private function percentOf(string $amount, string $percent): string
     {
         if (bccomp($percent, '0', 4) <= 0) {

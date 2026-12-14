@@ -106,7 +106,8 @@ class ProductCatalogService
             $updatable = array_filter($data, fn ($k) => in_array($k, [
                 'category_id', 'type', 'sku', 'name', 'name_en', 'menu_title', 'show_in_menu', 'slug',
                 'short_description', 'description', 'specifications', 'base_price', 'price_type',
-                'calculator_type', 'is_active', 'publish_status', 'is_featured', 'sort_order',
+                'tax_rate_id', 'calculator_type', 'education_subject_type', 'education_subject_id',
+                'is_active', 'publish_status', 'is_featured', 'sort_order',
                 'meta_title', 'meta_description', 'cta_label', 'contact_phone', 'hero_image',
             ], true), 2);
 

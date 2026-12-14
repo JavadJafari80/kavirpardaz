@@ -53,8 +53,8 @@
                         <td class="px-3 py-2 font-mono dir-ltr text-left">{{ $log->smsir_template_id ?: '—' }}</td>
                         <td class="px-3 py-2">{{ $log->statusLabel() }}</td>
                         <td class="px-3 py-2 font-mono dir-ltr text-left text-xs">{{ $log->provider_message_id ?: '—' }}</td>
-                        <td class="px-3 py-2 text-xs">{{ optional($log->requested_at)->format('Y-m-d H:i') }}</td>
-                        <td class="px-3 py-2 text-xs">{{ optional($log->sent_at)->format('Y-m-d H:i') ?: '—' }}</td>
+                        <td class="px-3 py-2 text-xs">{{ fa_datetime($log->requested_at) }}</td>
+                        <td class="px-3 py-2 text-xs">{{ fa_datetime($log->sent_at) }}</td>
                         <td class="px-3 py-2 text-xs text-red-700">
                             @if ($log->error_code || $log->error_message)
                                 <span title="{{ $log->error_message }}">{{ $log->error_code ?: 'err' }}</span>

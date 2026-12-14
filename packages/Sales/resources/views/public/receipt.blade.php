@@ -205,9 +205,9 @@
         <div class="kp-meta">
             <div><span>شماره سفارش</span><strong>{{ $order->order_number }}</strong></div>
             <div><span>کد پیگیری سفارش</span><strong>{{ $order->tracking_code }}</strong></div>
-            <div><span>تاریخ ثبت</span><strong>{{ $order->created_at?->format('Y-m-d H:i') }}</strong></div>
+            <div><span>تاریخ ثبت</span><strong>{{ fa_datetime($order->created_at) }}</strong></div>
             @if ($isPaid)
-                <div><span>تاریخ پرداخت</span><strong>{{ $order->paid_at?->format('Y-m-d H:i') }}</strong></div>
+                <div><span>تاریخ پرداخت</span><strong>{{ fa_datetime($order->paid_at) }}</strong></div>
             @endif
             <div><span>خریدار</span><strong class="rtl">{{ $order->getBuyerDisplayName() }}</strong></div>
             <div><span>موبایل</span><strong>{{ $order->getBuyerDisplayMobile() }}</strong></div>

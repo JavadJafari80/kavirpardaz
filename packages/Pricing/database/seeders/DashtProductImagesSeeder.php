@@ -23,6 +23,7 @@ class DashtProductImagesSeeder extends Seeder
         'dasht-omoomi' => [
             'hero' => 'omoomi-banner.jpg',
             'gallery' => [
+                'omoomi-mobile.jpg',
                 'omoomi-intro.jpg',
                 'versions-overview.jpg',
                 'features.jpg',
@@ -34,6 +35,7 @@ class DashtProductImagesSeeder extends Seeder
         'dasht-pooshak-kaif-kafsh' => [
             'hero' => 'pooshak-banner.jpg',
             'gallery' => [
+                'pooshak-mobile.jpg',
                 'pooshak-slogan.jpg',
                 'pooshak-why.jpg',
                 'pooshak-rack.jpg',
@@ -49,35 +51,35 @@ class DashtProductImagesSeeder extends Seeder
         ],
         'dasht-arayeshi-behdashti' => [
             'hero' => 'arayeshi-banner.jpg',
-            'gallery' => ['features.jpg', 'versions-overview.jpg', 'omoomi-intro.jpg'],
+            'gallery' => ['arayeshi-mobile.jpg', 'features.jpg', 'versions-overview.jpg', 'omoomi-intro.jpg'],
         ],
         'dasht-supermarket' => [
             'hero' => 'supermarket-banner.jpg',
-            'gallery' => ['features.jpg', 'versions-overview.jpg', 'omoomi-intro.jpg'],
+            'gallery' => ['supermarket-mobile.jpg', 'features.jpg', 'versions-overview.jpg', 'omoomi-intro.jpg'],
         ],
         'dasht-lovazem-yadaki' => [
             'hero' => 'yadaki-banner.jpg',
-            'gallery' => ['yadaki-slogan.jpg', 'yadaki-poster.jpg', 'features.jpg'],
+            'gallery' => ['yadaki-mobile.jpg', 'yadaki-slogan.jpg', 'yadaki-poster.jpg', 'features.jpg'],
         ],
         'dasht-abzar-yeragh' => [
             'hero' => 'abzar-banner.jpg',
-            'gallery' => ['versions-overview.jpg', 'features.jpg'],
+            'gallery' => ['abzar-mobile.jpg', 'versions-overview.jpg', 'features.jpg'],
         ],
         'dasht-ghanadi-ajil' => [
             'hero' => 'ghanadi-banner.jpg',
-            'gallery' => ['ghanadi-poster.jpg', 'features.jpg', 'versions-overview.jpg'],
+            'gallery' => ['ghanadi-mobile.jpg', 'ghanadi-poster.jpg', 'features.jpg', 'versions-overview.jpg'],
         ],
         'dasht-computer-mobile' => [
             'hero' => 'computer-banner.jpg',
-            'gallery' => ['features.jpg', 'versions-overview.jpg'],
+            'gallery' => ['computer-mobile.jpg', 'features.jpg', 'versions-overview.jpg'],
         ],
         'dasht-lovazem-khanegi' => [
             'hero' => 'khanegi-banner.jpg',
-            'gallery' => ['khanegi-slogan.jpg', 'khanegi-poster.jpg', 'features.jpg'],
+            'gallery' => ['khanegi-mobile.jpg', 'khanegi-slogan.jpg', 'khanegi-poster.jpg', 'features.jpg'],
         ],
         'dasht-lovazem-tahrir' => [
             'hero' => 'tahrir-banner.jpg',
-            'gallery' => ['features.jpg', 'versions-overview.jpg', 'brand-logo.jpg'],
+            'gallery' => ['tahrir-mobile.jpg', 'features.jpg', 'versions-overview.jpg', 'brand-logo.jpg'],
         ],
     ];
 
@@ -121,7 +123,7 @@ class DashtProductImagesSeeder extends Seeder
 
     private function mirrorCampaignFiles(): void
     {
-        $sourceDir = dirname(__DIR__).'/data/dasht/campaign';
+        $sourceDir = __DIR__.'/data/dasht/campaign';
         $publicDir = public_path(self::PUBLIC_DIR);
         File::ensureDirectoryExists($publicDir);
 

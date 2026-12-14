@@ -118,7 +118,7 @@
                     @if($showReschedule)
                         <div style="margin-top:12px;border-top:1px dashed #EFF2EF;padding-top:12px;">
                             <label class="form-label">روز جدید</label>
-                            <input type="date" wire:model="rescheduleDate" wire:change="loadRescheduleSlots" class="input-kp mb-3" style="direction:ltr;">
+                            <x-jalali-picker wire:model="rescheduleDate" wire:change="loadRescheduleSlots" class="input-kp mb-3" />
                             @if(count($rescheduleSlots) > 0)
                                 <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;">
                                     @foreach($rescheduleSlots as $slot)

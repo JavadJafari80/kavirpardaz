@@ -118,8 +118,8 @@
                                         @endphp
                                         <span class="badge-kp {{ $badge }}">{{ $article->statusLabel() }}</span>
                                     </td>
-                                    <td class="kp-cell-muted whitespace-nowrap">{{ optional($article->created_at)->format('Y/m/d') }}</td>
-                                    <td class="kp-cell-muted whitespace-nowrap">{{ optional($article->published_at)->format('Y/m/d H:i') ?? '—' }}</td>
+                                    <td class="kp-cell-muted whitespace-nowrap">{{ fa_date($article->created_at) }}</td>
+                                    <td class="kp-cell-muted whitespace-nowrap">{{ fa_datetime($article->published_at) }}</td>
                                     <td class="kp-cell-num">{{ number_format($article->views_count) }}</td>
                                     <td class="kp-col-actions">
                                         <div class="kp-row-actions">

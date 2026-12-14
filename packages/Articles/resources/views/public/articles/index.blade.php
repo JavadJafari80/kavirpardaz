@@ -59,7 +59,7 @@
                             <div class="flex items-center justify-between gap-3 text-[11px] text-brand-muted mt-1">
                                 <time datetime="{{ optional($article->published_at)->toAtomString() }}">
                                     <i class="far fa-calendar"></i>
-                                    {{ $article->published_at ? \Morilog\Jalali\Jalalian::fromCarbon($article->published_at)->format('Y/m/d') : '—' }}
+                                    {{ fa_date($article->published_at) }}
                                 </time>
                                 <a href="{{ route('articles.show', $article->slug) }}" class="font-bold text-brand-dark hover:text-brand-gold">مطالعه <i class="fas fa-arrow-left"></i></a>
                             </div>

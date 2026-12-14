@@ -180,7 +180,7 @@
                                 </span>
 
                                 <span class="font-medium text-slate-800">
-                                    {{ \Morilog\Jalali\Jalalian::fromDateTime($selectedUser->created_at)->format('Y/m/d') }}
+                                    {{ fa_date($selectedUser->created_at) }}
                                 </span>
                             </div>
 

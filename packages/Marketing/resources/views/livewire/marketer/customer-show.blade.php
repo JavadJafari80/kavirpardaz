@@ -114,7 +114,7 @@
                     @endforeach
                 </select>
             </label>
-            <label>تاریخ <input type="date" wire:model="activity_date"></label>
+            <label>تاریخ <x-jalali-picker wire:model="activity_date" /></label>
             <label>توضیح <textarea wire:model="activity_description" rows="2"></textarea></label>
             @error('activity_description') <span style="color:#b71c1c;font-size:.8rem">{{ $message }}</span> @enderror
             <button type="submit" class="kpa-m-btn">ثبت فعالیت</button>
@@ -123,7 +123,7 @@
             @forelse ($negotiation->activities as $activity)
                 <li style="padding:.65rem 0;border-bottom:1px solid #f0f4f2">
                     <strong>{{ $activityTypes[$activity->type] ?? $activity->type }}</strong>
-                    · {{ optional($activity->activity_date)->format('Y/m/d') }}
+                    · {{ fa_date($activity->activity_date) }}
                     <div style="font-size:.88rem;color:#5b6b66;margin-top:.25rem">{{ $activity->description }}</div>
                 </li>
             @empty

@@ -98,7 +98,7 @@
                     نسخه فعال:
                     {{ $activeTemplate?->version ?? '—' }}
                     @if ($activeTemplate?->published_at)
-                        ({{ $activeTemplate->published_at->format('Y/m/d H:i') }})
+                        ({{ fa_datetime($activeTemplate->published_at) }})
                     @endif
                 </div>
                 <div>

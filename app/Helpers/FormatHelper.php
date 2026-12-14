@@ -83,6 +83,41 @@ class FormatHelper
     }
 
     /**
+     * تاریخ شمسی عددی (۱۴۰۴/۰۹/۲۲)
+     */
+    public static function faDateNum(string|\Carbon\CarbonInterface|null $date = null): string
+    {
+        $jalali = self::jalaliOrNull($date);
+
+        return $jalali ? self::faNum($jalali->format('Y/m/d')) : '—';
+    }
+
+    /**
+     * تاریخ و ساعت شمسی عددی (۱۴۰۴/۰۹/۲۲ ۱۴:۳۰)
+     */
+    public static function faDateTimeNum(string|\Carbon\CarbonInterface|null $date = null): string
+    {
+        $jalali = self::jalaliOrNull($date);
+
+        return $jalali ? self::faNum($jalali->format('Y/m/d H:i')) : '—';
+    }
+
+    private static function jalaliOrNull(string|\Carbon\CarbonInterface|null $date): ?Jalalian
+    {
+        if ($date === null || $date === '') {
+            return null;
+        }
+
+        try {
+            $carbon = $date instanceof \Carbon\CarbonInterface ? $date : \Carbon\Carbon::parse($date);
+
+            return Jalalian::fromCarbon($carbon);
+        } catch (\Throwable) {
+            return null;
+        }
+    }
+
+    /**
      * تاریخ و ساعت شمسی (۲۵ اردیبهشت ۱۴۰۴ ساعت ۱۴:۳۰)
      */
     public static function faDateTime(string|\Carbon\CarbonInterface|null $date = null): string

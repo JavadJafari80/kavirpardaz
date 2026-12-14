@@ -175,6 +175,8 @@ class CoreMaintenanceService
      */
     public function runMigrations(): array
     {
+        @set_time_limit(0);
+
         return $this->runArtisan('migrate', ['--force' => true], 'مایگریشن‌ها با موفقیت اجرا شدند.');
     }
 
@@ -188,13 +190,70 @@ class CoreMaintenanceService
             $params['--seed'] = true;
         }
 
-        return $this->runArtisan(
+        @set_time_limit(0);
+
+        $result = $this->runArtisan(
             'migrate:fresh',
             $params,
             $withSeed
-                ? 'دیتابیس از نو ساخته شد و سیدر پایه اجرا شد (migrate:fresh --seed).'
+                ? 'دیتابیس از نو ساخته شد و سیدر تحویل اجرا شد. سفارش و فروش نمونه‌ای ساخته نشده است. دوباره با کاربر ادمین وارد شوید.'
                 : 'دیتابیس از نو ساخته شد (migrate:fresh). تمام جداول حذف و دوباره ساخته شدند.'
         );
+
+        if ($result['ok'] && $withSeed) {
+            $link = $this->ensureStorageLink();
+            $result['output'] = trim($result['output']."\n\n".$link['output']);
+            if (! $link['ok']) {
+                $result['ok'] = false;
+                $result['message'] .= ' سیدر انجام شد، ولی لینک تصاویر ساخته نشد: '.$link['message'];
+            } else {
+                $result['message'] .= ' لینک تصاویر عمومی هم بررسی شد.';
+            }
+        }
+
+        return $result;
+    }
+
+    /**
+     * سیدرهای قابل اجرا از تنظیمات. سیدرهای فروش و کاتالوگ ساختگی در این فهرست نیستند.
+     *
+     * @return array<class-string, string>
+     */
+    public function availableSeeders(): array
+    {
+        return [
+            \Database\Seeders\DatabaseSeeder::class => 'سیدر تحویل (همه داده‌های واقعی، بدون سفارش)',
+            \Database\Seeders\RolesSeeder::class => 'نقش‌ها',
+            \Database\Seeders\AdminUsersSeeder::class => 'کاربران اولیه ادمین',
+            \Database\Seeders\AdminSectionsSeeder::class => 'منوهای ادمین',
+            \Database\Seeders\RoleAccessSeeder::class => 'دسترسی نقش‌ها',
+            \Database\Seeders\DefaultUserRolesSeeder::class => 'نقش پیش‌فرض کاربران',
+            \Database\Seeders\ProvincesSeeder::class => 'استان‌ها',
+            \Database\Seeders\CitiesSeeder::class => 'شهرها',
+            \Database\Seeders\SiteSettingsSeeder::class => 'تنظیمات سایت',
+            \Database\Seeders\PaymentSettingsSeeder::class => 'تنظیمات پرداخت',
+            \Database\Seeders\SoftwareDocumentTemplateSeeder::class => 'قالب اسناد نرم‌افزار',
+            \Database\Seeders\SmsSystemSeeder::class => 'سامانه پیامک و الگوها',
+            \Database\Seeders\SmsPatternSeeder::class => 'الگوهای پیامک (نام قدیمی سامانه پیامک)',
+            \Database\Seeders\AboutPageSeeder::class => 'صفحه درباره ما',
+            \Database\Seeders\RahkaranProductsSeeder::class => 'محصولات راهکاران',
+            \Packages\Store\Database\Seeders\StoreSettingsSeeder::class => 'تنظیمات فروشگاه سخت‌افزار',
+            \Packages\Store\Database\Seeders\HardwareCategorySeeder::class => 'دسته‌بندی سخت‌افزار',
+            \Packages\Store\Database\Seeders\HardwareProductSeeder::class => 'محصولات سخت‌افزار و تصاویر',
+            \Packages\Store\Database\Seeders\HardwareProductSpecificationSeeder::class => 'مشخصات فنی سخت‌افزار',
+            \Packages\Store\Database\Seeders\HardwareCatalogSeeder::class => 'کاتالوگ کامل سخت‌افزار',
+            \Packages\Consultation\Database\Seeders\ConsultationSettingsSeeder::class => 'تنظیمات مشاوره',
+            \Packages\Consultation\Database\Seeders\ConsultationSeeder::class => 'خدمات مشاوره',
+            \Packages\Pricing\Database\Seeders\PricingPlanDemoSeeder::class => 'ماشین‌حساب و قیمت ماژول‌های سپیدار',
+            \Packages\Pricing\Database\Seeders\PricingSystemSeeder::class => 'دشت و سپیدار ابری',
+            \Packages\Pricing\Database\Seeders\SoftwareProductImagesSeeder::class => 'تصاویر نرم‌افزارها',
+            \Packages\Pricing\Database\Seeders\DashtProductImagesSeeder::class => 'فقط تصاویر نسخه‌های دشت',
+            \Packages\Pricing\Database\Seeders\SoftwareBrandImagesSeeder::class => 'فقط تصاویر سپیدار و راهکاران',
+            \Packages\Catalog\Database\Seeders\SepidarEducationalProductSeeder::class => 'نسخه آموزشی سپیدار',
+            \Packages\Education\Database\Seeders\EducationSeeder::class => 'دسته‌بندی‌های آموزش',
+            \Packages\Education\Database\Seeders\EducationVideoCatalogSeeder::class => 'دوره‌های ویدیویی (بدون فایل ویدیو و بدون خرید)',
+            \Packages\Articles\Database\Seeders\ArticlesDemoSeeder::class => 'مقالات نمونه (سفارش نمی‌سازد؛ جزو سیدر تحویل نیست)',
+        ];
     }
 
     /**
@@ -211,17 +270,21 @@ class CoreMaintenanceService
      */
     public function runSeeder(string $seederClass): array
     {
-        $allowed = [
-            \Database\Seeders\DatabaseSeeder::class,
+        $blocked = [
             \Database\Seeders\DemoDataSeeder::class,
-            \Database\Seeders\SiteSettingsSeeder::class,
-            \Database\Seeders\AdminSectionsSeeder::class,
-            \Database\Seeders\AboutPageSeeder::class,
-            \Packages\Store\Database\Seeders\HardwareCatalogSeeder::class,
-            \Packages\Pricing\Database\Seeders\SoftwareProductImagesSeeder::class,
-            \Packages\Pricing\Database\Seeders\DashtProductImagesSeeder::class,
-            \Packages\Pricing\Database\Seeders\SoftwareBrandImagesSeeder::class,
+            \Packages\Catalog\Database\Seeders\CatalogDemoSeeder::class,
+            \Packages\Store\Database\Seeders\StoreShopDemoSeeder::class,
         ];
+
+        if (in_array($seederClass, $blocked, true)) {
+            return [
+                'ok' => false,
+                'message' => 'این سیدر محصول یا فروش نمایشی می‌سازد و برای تحویل سایت اجرا نمی‌شود.',
+                'output' => $seederClass,
+            ];
+        }
+
+        $allowed = array_keys($this->availableSeeders());
 
         if (! in_array($seederClass, $allowed, true)) {
             return [
@@ -239,11 +302,23 @@ class CoreMaintenanceService
             ];
         }
 
-        return $this->runArtisan(
+        @set_time_limit(0);
+
+        $result = $this->runArtisan(
             'db:seed',
             ['--class' => $seederClass, '--force' => true],
             'سیدر با موفقیت اجرا شد: '.$seederClass
         );
+
+        if ($result['ok']) {
+            $link = $this->ensureStorageLink();
+            $result['output'] = trim($result['output']."\n\n".$link['output']);
+            if (! $link['ok']) {
+                $result['message'] .= ' سیدر انجام شد، ولی لینک تصاویر ساخته نشد.';
+            }
+        }
+
+        return $result;
     }
 
     /**

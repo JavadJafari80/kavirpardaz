@@ -59,8 +59,8 @@
 
             @if(!empty($rahkaranCloud))
                 <a href="{{ $rahkaranCloud->publicUrl() }}" class="kpa-app-pcard">
-                    <div class="kpa-app-pcard__media kpa-app-pcard__media--rahkaran">
-                        <img src="{{ asset('img/products/rahkaran-mark.png') }}" alt="{{ $rahkaranCloud->name }}" loading="lazy">
+                    <div class="kpa-app-pcard__media kpa-app-pcard__media--rahkaran {{ SoftwareMobileHomeBanner::hasMobileArt($rahkaranCloud) ? 'kpa-app-pcard__media--banner' : '' }}">
+                        <img src="{{ SoftwareMobileHomeBanner::urlFor($rahkaranCloud, asset('img/products/rahkaran-mark.png')) }}" alt="{{ $rahkaranCloud->name }}" loading="lazy">
                     </div>
                     <div class="kpa-app-pcard__body">
                         <h4>{{ $rahkaranCloud->name }}</h4>
@@ -71,8 +71,8 @@
 
             @foreach(($dashtVersions ?? collect()) as $dasht)
                 <a href="{{ route('products.price', ['slug' => $dasht->slug]) }}" class="kpa-app-pcard">
-                    <div class="kpa-app-pcard__media kpa-app-pcard__media--dasht">
-                        <img src="{{ asset('img/products/dasht-mark.png') }}" alt="{{ $dasht->name }}" loading="lazy">
+                    <div class="kpa-app-pcard__media kpa-app-pcard__media--dasht {{ SoftwareMobileHomeBanner::hasMobileArt($dasht) ? 'kpa-app-pcard__media--banner' : '' }}">
+                        <img src="{{ SoftwareMobileHomeBanner::urlFor($dasht, asset('img/products/dasht-mark.png')) }}" alt="{{ $dasht->name }}" loading="lazy">
                     </div>
                     <div class="kpa-app-pcard__body">
                         <h4>{{ $dasht->name }}</h4>
@@ -82,6 +82,44 @@
             @endforeach
         </div>
     </div>
+
+    @if (\Illuminate\Support\Facades\Route::has('education.index'))
+        <div class="kpa-app-home__section">
+            <div class="kpa-app-home__section-head">
+                <h3>آموزش‌های ویدیویی</h3>
+                <a href="{{ route('education.index') }}">مشاهده همه</a>
+            </div>
+            <div class="kpa-app-home__rail">
+                <a href="{{ route('education.index') }}" class="kpa-app-home__lead kpa-app-home__lead--education">
+                    <strong>آموزش<br>ویدیویی</strong>
+                    <span>مشاهده همه <i class="fas fa-chevron-left"></i></span>
+                </a>
+                @foreach (($videoCourses ?? collect()) as $course)
+                    @php
+                        $eduArt = [
+                            'amoozesh-sepidar' => 'img/products/banners/sepidar-accounting-mobile.jpg',
+                            'amoozesh-sepidar-abri' => 'img/products/banners/sepidar-cloud-mobile.jpg',
+                            'amoozesh-rahkaran' => 'img/products/banners/rahkaran-cloud-mobile.jpg',
+                            'amoozesh-dasht' => 'img/products/dasht/omoomi-mobile.jpg',
+                        ][$course->slug] ?? null;
+                    @endphp
+                    <a href="{{ route('education.courses.show', ['course' => $course->slug]) }}" class="kpa-app-pcard">
+                        <div class="kpa-app-pcard__media {{ $eduArt ? 'kpa-app-pcard__media--banner' : '' }}">
+                            @if ($eduArt)
+                                <img src="{{ asset($eduArt) }}" alt="{{ $course->title }}" loading="lazy">
+                            @else
+                                <i class="fas fa-play"></i>
+                            @endif
+                        </div>
+                        <div class="kpa-app-pcard__body">
+                            <h4>{{ $course->title }}</h4>
+                            <div class="kpa-app-pcard__price"><span class="now">مشاهده دوره</span></div>
+                        </div>
+                    </a>
+                @endforeach
+            </div>
+        </div>
+    @endif
 
     <div class="kpa-app-home__section">
         <div class="kpa-app-home__section-head">

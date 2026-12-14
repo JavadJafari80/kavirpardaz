@@ -218,11 +218,11 @@
                         @endif
                         <div>
                             <label class="form-label">از تاریخ</label>
-                            <input type="datetime-local" wire:model="effective_from" class="input-kp" style="direction:ltr;">
+                            <x-jalali-picker time wire:model="effective_from" class="input-kp" />
                         </div>
                         <div>
                             <label class="form-label">تا تاریخ</label>
-                            <input type="datetime-local" wire:model="effective_to" class="input-kp" style="direction:ltr;">
+                            <x-jalali-picker time wire:model="effective_to" class="input-kp" />
                         </div>
                         <label style="display:flex;align-items:center;gap:8px;font-size:12px;">
                             <input type="checkbox" wire:model="is_active"> فعال

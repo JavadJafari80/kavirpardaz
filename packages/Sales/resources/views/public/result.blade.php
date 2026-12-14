@@ -130,7 +130,7 @@
                     @if ($state === 'success')
                         <div class="kpa-pr-line"><span>شماره پیگیری بانکی</span><strong dir="ltr">{{ $lastPayment?->gateway_transaction_id ?? $lastPayment?->transaction_reference }}</strong></div>
                         <div class="kpa-pr-line"><span>مبلغ پرداخت‌شده</span><strong>{{ number_format((float) $order->paid_amount, 0) }} <small>{{ $order->getCurrency() }}</small></strong></div>
-                        <div class="kpa-pr-line"><span>زمان پرداخت</span><strong dir="ltr">{{ $order->paid_at?->format('Y-m-d H:i') }}</strong></div>
+                        <div class="kpa-pr-line"><span>زمان پرداخت</span><strong dir="ltr">{{ fa_datetime($order->paid_at) }}</strong></div>
                     @else
                         <div class="kpa-pr-line"><span>مبلغ قابل پرداخت</span><strong>{{ number_format((float) $order->total_amount, 0) }} <small>{{ $order->getCurrency() }}</small></strong></div>
                         @if ($lastPayment)
@@ -144,6 +144,11 @@
                         <x-public.ui.btn :href="route('checkout.receipt', ['orderNumber' => $order->order_number, 'trackingCode' => $order->tracking_code])" variant="gold" class="w-full" target="_blank">
                             <i class="fas fa-print"></i> مشاهده و چاپ رسید پرداخت
                         </x-public.ui.btn>
+                        @if (($order->snapshot['kind'] ?? null) === 'education' && \Illuminate\Support\Facades\Route::has('education.account'))
+                            <x-public.ui.btn :href="route('education.account')" variant="primary" class="w-full">
+                                <i class="fas fa-graduation-cap"></i> رفتن به آموزش‌های من
+                            </x-public.ui.btn>
+                        @endif
                     @elseif ($order->isPayable())
                         <x-public.ui.btn :href="route('checkout.payment', ['orderNumber' => $order->order_number, 'trackingCode' => $order->tracking_code])" variant="gold" class="w-full">
                             <i class="fas fa-credit-card"></i> تلاش مجدد برای پرداخت

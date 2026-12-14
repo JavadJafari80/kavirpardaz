@@ -19,12 +19,15 @@ class SoftwareBrandImagesSeeder extends Seeder
     private const MAP = [
         'sepidar-erp-system-demo' => [
             'hero' => 'sepidar-accounting-banner.jpg',
+            'gallery' => ['sepidar-accounting-mobile.jpg'],
         ],
         'sepidar-cloud' => [
             'hero' => 'sepidar-cloud-banner.jpg',
+            'gallery' => ['sepidar-cloud-mobile.jpg'],
         ],
         'rahkaran-cloud' => [
             'hero' => 'rahkaran-cloud-banner.jpg',
+            'gallery' => ['rahkaran-cloud-mobile.jpg'],
         ],
     ];
 
@@ -68,7 +71,7 @@ class SoftwareBrandImagesSeeder extends Seeder
 
     private function mirrorCampaignFiles(): void
     {
-        $sourceDir = dirname(__DIR__).'/data/software/banners';
+        $sourceDir = __DIR__.'/data/software/banners';
         $publicDir = public_path(self::PUBLIC_DIR);
         File::ensureDirectoryExists($publicDir);
 

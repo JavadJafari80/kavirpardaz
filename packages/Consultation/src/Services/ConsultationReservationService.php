@@ -321,7 +321,7 @@ class ConsultationReservationService
                 'from_status' => $reservation->getOriginal('status'),
                 'to_status' => $reservation->status,
                 'user_id' => $user?->id,
-                'note' => ($note ? $note.' — ' : '').'تغییر زمان از '.$from->format('Y-m-d H:i').' به '.$newStartsAt->format('Y-m-d H:i'),
+                'note' => ($note ? $note.' — ' : '').'تغییر زمان از '.fa_datetime($from).' به '.fa_datetime($newStartsAt),
             ]);
 
             $this->notify($reservation, 'reservation_rescheduled');

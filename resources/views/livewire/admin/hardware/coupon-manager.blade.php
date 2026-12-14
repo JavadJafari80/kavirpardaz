@@ -28,8 +28,8 @@
     <input class="form-control mb-2" wire:model="minOrderAmount" placeholder="حداقل سفارش">
     <input class="form-control mb-2" wire:model="maxDiscountAmount" placeholder="سقف تخفیف">
     <input class="form-control mb-2" wire:model="usageLimit" placeholder="سقف مصرف">
-    <input type="datetime-local" class="form-control mb-2" wire:model="startsAt">
-    <input type="datetime-local" class="form-control mb-2" wire:model="endsAt">
+    <div class="mb-2"><x-jalali-picker time class="form-control" wire:model="startsAt" /></div>
+    <div class="mb-2"><x-jalali-picker time class="form-control" wire:model="endsAt" /></div>
     <label><input type="checkbox" wire:model="isActive"> فعال</label>
 </div>
 <div class="kp-modal-footer"><button class="btn-kp-primary" wire:click="save">ذخیره</button></div></div></div>

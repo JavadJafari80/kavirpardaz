@@ -5,6 +5,8 @@ namespace Packages\Sales\Services;
 use App\Helpers\GeneralHelper;
 use App\Support\IranIdentityValidator;
 use App\Support\SoftwareDocuments\CalculationItemMapper;
+use Packages\Catalog\Models\Product;
+use Packages\Catalog\Models\TaxRate;
 use Packages\Customers\Models\Customer;
 use Packages\Sales\Models\Order;
 use Packages\Pricing\Models\PricingPeriod;
@@ -229,6 +231,199 @@ class CheckoutService
     }
 
     /**
+     * Server-side quote for a fixed-price product. Browser amounts are ignored;
+     * tax uses the same rounding as the module calculator and is not applied twice.
+     *
+     * @return array{
+     *   product: Product,
+     *   base: string,
+     *   tax_rate: array{id: int, name: string, rate: string},
+     *   tax_amount: string,
+     *   total: string,
+     *   currency: string
+     * }
+     */
+    public function quoteFixed(Product|string $product): array
+    {
+        $product = $product instanceof Product
+            ? $product
+            : Product::query()->where('slug', $product)->first();
+
+        if (! $product || ! $product->isFixedPrice() || ! $product->isPublished()) {
+            throw ValidationException::withMessages([
+                'product' => 'این محصول برای خرید مستقیم در دسترس نیست.',
+            ]);
+        }
+
+        $base = bcadd((string) $product->base_price, '0', 2);
+        if (bccomp($base, '0', 2) <= 0) {
+            throw ValidationException::withMessages([
+                'base_price' => 'قیمت پایه این محصول تنظیم نشده است.',
+            ]);
+        }
+
+        $taxRate = $product->tax_rate_id
+            ? TaxRate::query()->where('id', $product->tax_rate_id)->active()->effectiveOn(today())->first()
+            : null;
+
+        if (! $taxRate) {
+            throw ValidationException::withMessages([
+                'tax' => 'نرخ مالیات معتبر برای این محصول تنظیم نشده است.',
+            ]);
+        }
+
+        $taxAmount = $this->pricing->taxAmount($base, (string) $taxRate->rate);
+        $total = bcadd($base, $taxAmount, 2);
+
+        return [
+            'product' => $product,
+            'base' => $base,
+            'tax_rate' => [
+                'id' => (int) $taxRate->id,
+                'name' => (string) $taxRate->name,
+                'rate' => (string) $taxRate->rate,
+            ],
+            'tax_amount' => $taxAmount,
+            'total' => $total,
+            'currency' => 'تومان',
+        ];
+    }
+
+    /**
+     * Pending software order for a fixed-price product. Selections and client
+     * totals are not accepted; the snapshot freezes the rate and amounts.
+     *
+     * @param  array<string, mixed>  $buyer
+     */
+    public function createFixedOrder(string $slug, array $buyer, ?User $user = null): Order
+    {
+        $identity = $this->buyerValidator->validated($buyer);
+        $quote = $this->quoteFixed($slug);
+        /** @var Product $product */
+        $product = $quote['product'];
+
+        $order = DB::transaction(function () use ($product, $quote, $identity, $user) {
+            $customer = Customer::withTrashed()->firstOrCreate(
+                ['mobile' => $identity['mobile']],
+                [
+                    'full_name' => $identity['name'],
+                    'type' => $identity['type'],
+                    'status' => Customer::STATUS_ACTIVE,
+                ]
+            );
+
+            if ($customer->trashed()) {
+                $customer->restore();
+            }
+
+            $customer->fill([
+                'full_name' => $identity['name'],
+                'type' => $identity['type'],
+                'address' => $identity['address'],
+                'postal_code' => $identity['postal_code'],
+                'status' => Customer::STATUS_ACTIVE,
+            ]);
+
+            if ($identity['type'] === Customer::TYPE_INDIVIDUAL) {
+                $customer->fill([
+                    'national_id' => $identity['national_id'],
+                ]);
+            } else {
+                $customer->fill([
+                    'company_name' => $identity['company'],
+                    'company_national_id' => $identity['company_national_id'],
+                    'company_address' => $identity['address'],
+                    'company_postal_code' => $identity['postal_code'],
+                ]);
+            }
+
+            if ($customer->isDirty()) {
+                $customer->save();
+            }
+
+            $educationType = is_string($product->education_subject_type) && $product->education_subject_type !== ''
+                ? $product->education_subject_type
+                : null;
+            $educationId = $educationType && $product->education_subject_id
+                ? (int) $product->education_subject_id
+                : null;
+
+            $order = Order::create([
+                'order_number' => $this->generateOrderNumber(),
+                'tracking_code' => $this->generateTrackingCode(),
+                'customer_id' => $customer->id,
+                'user_id' => $user?->id,
+                'source' => Order::SOURCE_CHECKOUT,
+                'status' => Order::STATUS_PENDING_PAYMENT,
+                'payment_status' => Order::PAYMENT_UNPAID,
+                'fulfillment_status' => Order::FULFILLMENT_PENDING,
+                'subtotal' => $quote['base'],
+                'discount_amount' => '0.00',
+                'tax_amount' => $quote['tax_amount'],
+                'total_amount' => $quote['total'],
+                'paid_amount' => '0.00',
+                'buyer_name' => $identity['name'],
+                'buyer_mobile' => $identity['mobile'],
+                'buyer_company' => $identity['company'],
+                'buyer_national_id' => $identity['national_id'],
+                'buyer_type' => $identity['type'],
+                'buyer_company_national_id' => $identity['company_national_id'],
+                'buyer_address' => $identity['address'],
+                'buyer_postal_code' => $identity['postal_code'],
+                'snapshot' => [
+                    'kind' => 'fixed_software',
+                    'product_name' => $product->name,
+                    'product_slug' => $product->slug,
+                    'calculator_type' => Product::CALCULATOR_FIXED,
+                    'plan' => [
+                        'id' => null,
+                        'name' => $product->name,
+                        'slug' => $product->slug,
+                        'level' => null,
+                        'type' => 'fixed',
+                    ],
+                    'modules' => [],
+                    'module_ids' => [],
+                    'options' => [],
+                    'education_subject_type' => $educationId ? $educationType : null,
+                    'education_subject_id' => $educationId,
+                    'currency' => $quote['currency'],
+                    'totals' => [
+                        'subtotal' => $quote['base'],
+                        'discount_amount' => '0.00',
+                        'tax_rate' => $quote['tax_rate'],
+                        'tax_amount' => $quote['tax_amount'],
+                        'total' => $quote['total'],
+                    ],
+                ],
+            ]);
+
+            $order->items()->create([
+                'product_id' => $product->id,
+                'product_name_snapshot' => $product->name,
+                'sku_snapshot' => $product->sku,
+                'quantity' => 1,
+                'unit_price' => $quote['base'],
+                'discount_percent' => 0,
+                'discount_amount' => '0.00',
+                'line_total' => $quote['base'],
+            ]);
+
+            return $order->load('items', 'customer');
+        });
+
+        $this->notifyAdminsAfterCommit(
+            'order_created',
+            OrderCreatedNotification::class,
+            $order,
+            'سفارش جدید ثبت شد: '.$order->order_number,
+            'سفارش «'.$product->name.'» به مبلغ '.$order->total_amount.' '.$order->getCurrency().' توسط '.($user?->name ?? $identity['name']).' ثبت شد.'
+        );
+
+        return $order;
+    }
+
+    /**
      * Immutable snapshot of the selection and every unit price at order time.
      *
      * @param  array<string, mixed>  $calculation
@@ -257,6 +452,8 @@ class CheckoutService
             'modules' => collect($calculation['items'])
                 ->filter(fn ($item) => in_array($item['type'], ['module', 'base'], true))
                 ->map(fn ($item) => [
+                    'id' => isset($item['id']) ? (int) $item['id'] : null,
+                    'type' => $item['type'] ?? null,
                     'name' => $item['name'],
                     'quantity' => (int) $item['quantity'],
                     'unit_price' => $item['unit_price'],
@@ -264,6 +461,12 @@ class CheckoutService
                     'discount_percent' => (int) ($item['discount_percent'] ?? 0),
                     'line_total' => $item['line_total'],
                 ])->values()->all(),
+            'module_ids' => collect($calculation['items'] ?? [])
+                ->filter(fn ($item) => ($item['type'] ?? null) === 'module' && ! empty($item['id']))
+                ->map(fn ($item) => (int) $item['id'])
+                ->unique()
+                ->values()
+                ->all(),
             'options' => collect($calculation['option_details'] ?? [])
                 ->filter(fn ($option) => (int) $option['quantity'] > 0)
                 ->map(fn ($option, $id) => [

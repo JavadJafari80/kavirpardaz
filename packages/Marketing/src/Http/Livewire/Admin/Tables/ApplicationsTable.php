@@ -36,12 +36,12 @@ class ApplicationsTable extends PowerGridComponent
                 return e(trim(($row->user?->name ?? '').' '.($row->user?->last_name ?? '')) ?: '—');
             })
             ->add('mobile_label', fn (MarketerProfile $row) => e($row->user?->phone ?? '—'))
-            ->add('created_label', fn (MarketerProfile $row) => optional($row->created_at)->format('Y/m/d H:i') ?? '—')
+            ->add('created_label', fn (MarketerProfile $row) => fa_datetime($row->created_at))
             ->add('status_label', fn (MarketerProfile $row) => e($row->statusLabel()))
             ->add('agent_label', function (MarketerProfile $row) {
                 return e(trim(($row->assignedAgent?->name ?? '').' '.($row->assignedAgent?->last_name ?? '')) ?: '—');
             })
-            ->add('followup_label', fn (MarketerProfile $row) => optional($row->last_follow_up_at)->format('Y/m/d H:i') ?? '—')
+            ->add('followup_label', fn (MarketerProfile $row) => fa_datetime($row->last_follow_up_at))
             ->add('profile_complete_label', fn (MarketerProfile $row) => $row->isContractProfileComplete() ? 'کامل' : 'ناقص')
             ->add('contract_label', function (MarketerProfile $row) {
                 if ($row->final_contract_accepted_at) {

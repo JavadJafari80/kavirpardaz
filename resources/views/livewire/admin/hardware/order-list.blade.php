@@ -63,7 +63,7 @@
             <h6 class="mt-3">تاریخچه وضعیت</h6>
             <ul class="small">
                 @forelse($history as $h)
-                    <li>{{ $h->from_status }} → {{ $h->to_status }} — {{ $h->created_at }}</li>
+                    <li>{{ $h->from_status }} → {{ $h->to_status }} — {{ fa_datetime($h->created_at) }}</li>
                 @empty<li>بدون تاریخچه</li>@endforelse
             </ul>
         </div>

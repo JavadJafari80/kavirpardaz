@@ -61,9 +61,9 @@
             <input class="form-control mb-2" wire:model="regularPrice" placeholder="قیمت عادی">
             <input class="form-control mb-2" wire:model="salePrice" placeholder="قیمت فروش ویژه">
             <label class="form-label">شروع فروش ویژه</label>
-            <input type="datetime-local" class="form-control mb-2" wire:model="saleStartsAt">
+            <div class="mb-2"><x-jalali-picker time class="form-control" wire:model="saleStartsAt" /></div>
             <label class="form-label">پایان فروش ویژه</label>
-            <input type="datetime-local" class="form-control mb-2" wire:model="saleEndsAt">
+            <div class="mb-2"><x-jalali-picker time class="form-control" wire:model="saleEndsAt" /></div>
         @endif
 
         @if($tab==='inventory')

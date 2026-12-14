@@ -128,6 +128,19 @@ class AdminSectionsSeeder extends Seeder
                     ['name' => 'تنظیمات', 'link' => '/admin/store/settings', 'icon' => 'fas fa-gear'],
                 ],
             ],
+            'آموزش‌های ویدیویی' => [
+                'icon' => 'fas fa-graduation-cap',
+                'group' => 'کاتالوگ',
+                'subsections' => [
+                    ['name' => 'داشبورد آموزش', 'link' => '/admin/education', 'icon' => 'fas fa-chart-pie'],
+                    ['name' => 'دسته‌بندی‌ها', 'link' => '/admin/education/categories', 'icon' => 'fas fa-sitemap'],
+                    ['name' => 'دوره‌ها', 'link' => '/admin/education/courses', 'icon' => 'fas fa-book'],
+                    ['name' => 'ماژول‌ها', 'link' => '/admin/education/modules', 'icon' => 'fas fa-puzzle-piece'],
+                    ['name' => 'ویدیوها', 'link' => '/admin/education/videos', 'icon' => 'fas fa-video'],
+                    ['name' => 'دسترسی‌ها', 'link' => '/admin/education/access', 'icon' => 'fas fa-key'],
+                    ['name' => 'گزارش فروش', 'link' => '/admin/education/reports', 'icon' => 'fas fa-chart-line'],
+                ],
+            ],
             'مشاوره' => [
                 'icon' => 'fas fa-calendar-check',
                 'group' => 'کاتالوگ',

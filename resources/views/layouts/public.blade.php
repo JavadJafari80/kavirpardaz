@@ -11,6 +11,9 @@
     <meta name="description" content="{{ $metaDescription ?? SettingsHelper::get('site_description', 'شرکت کویر پرداز ارگ – ارائه انواع نرم‌افزارهای حسابداری، پیاده‌سازی، آموزش و پشتیبانی فنی') }}">
     <meta name="keywords" content="نرم‌افزار حسابداری, سیپیدار, دشت, کویر پرداز ارگ, فروش نرم‌افزار حسابداری, پیاده‌سازی حسابداری">
     <meta name="author" content="شرکت کویر پرداز ارگ">
+    @if (! empty($robots))
+        <meta name="robots" content="{{ $robots }}">
+    @endif
 
     <link rel="canonical" href="{{ $canonicalUrl ?? url()->current() }}">
 
@@ -117,6 +120,9 @@
                 <ul class="kpa-ft__list">
                     <li><a href="{{ route('pricing') }}">محصولات نرم‌افزاری</a></li>
                     <li><a href="{{ route('shop.index') }}">فروشگاه سخت‌افزار</a></li>
+                    @if (\Illuminate\Support\Facades\Route::has('education.index'))
+                        <li><a href="{{ route('education.index') }}">آموزش‌های ویدیویی</a></li>
+                    @endif
                     <li><a href="{{ route('services') }}">خدمات و پشتیبانی</a></li>
                     <li><a href="{{ route('about') }}">درباره ما</a></li>
                     <li><a href="{{ route('contact') }}">تماس با ما</a></li>

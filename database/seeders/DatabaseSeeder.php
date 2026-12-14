@@ -6,9 +6,9 @@ use App\Modules\ModuleManager;
 use Illuminate\Database\Seeder;
 
 /**
- * سیدر استقرار. فقط داده پایه ماژول‌های روشن را می‌سازد و داده نمونه را صدا نمی‌زند.
+ * سیدر تحویل. داده پایه، کاتالوگ واقعی، تصاویر و آموزش را می‌سازد.
+ * سفارش، فروش و محصول نمایشی (CatalogDemo / StoreShopDemo) ساخته نمی‌شود.
  *
- * داده نمونه: php artisan db:seed --class=Database\\Seeders\\DemoDataSeeder
  * SmsPatternSeeder نام قدیمی SmsSystemSeeder است و اینجا جدا صدا زده نمی‌شود.
  */
 class DatabaseSeeder extends Seeder
@@ -41,11 +41,19 @@ class DatabaseSeeder extends Seeder
             RahkaranProductsSeeder::class,
         ]);
         $this->seedModule('Pricing', [
+            \Packages\Pricing\Database\Seeders\PricingPlanDemoSeeder::class,
             \Packages\Pricing\Database\Seeders\PricingSystemSeeder::class,
             \Packages\Pricing\Database\Seeders\SoftwareProductImagesSeeder::class,
         ]);
+        $this->seedModule('Catalog', [
+            \Packages\Catalog\Database\Seeders\SepidarEducationalProductSeeder::class,
+        ]);
         $this->seedModule('Site', [
             AboutPageSeeder::class,
+        ]);
+        $this->seedModule('Education', [
+            \Packages\Education\Database\Seeders\EducationSeeder::class,
+            \Packages\Education\Database\Seeders\EducationVideoCatalogSeeder::class,
         ]);
     }
 

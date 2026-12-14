@@ -189,8 +189,8 @@
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
                     <div>
                         <label class="form-label">تاريخ اعتبار</label>
-                        <input type="date" wire:model="valid_until"
-                               class="input-kp @error('valid_until') field-error @enderror">
+                        <x-jalali-picker wire:model="valid_until"
+                               class="input-kp @error('valid_until') field-error @enderror" />
                         @error('valid_until') <p class="error-text">{{ $message }}</p> @enderror
                     </div>
                     <div>

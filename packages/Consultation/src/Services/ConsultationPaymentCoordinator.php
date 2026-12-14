@@ -46,7 +46,7 @@ class ConsultationPaymentCoordinator
                 'snapshot' => [
                     'kind' => 'consultation',
                     'reservation_number' => $reservation->reservation_number,
-                    'session' => $reservation->starts_at->format('Y-m-d H:i'),
+                    'session' => fa_datetime($reservation->starts_at),
                     'duration_minutes' => $reservation->duration_minutes,
                     'topics' => $reservation->topics()->pluck('title_snapshot')->all(),
                     'currency' => 'تومان',

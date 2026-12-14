@@ -40,6 +40,24 @@ class CoreMaintenanceServiceTest extends TestCase
         $this->assertSame('کلاس سیدر مجاز نیست.', $result['message']);
     }
 
+    public function test_run_seeder_rejects_fake_catalog_seeders(): void
+    {
+        $service = app(CoreMaintenanceService::class);
+
+        foreach ([
+            \Database\Seeders\DemoDataSeeder::class,
+            \Packages\Catalog\Database\Seeders\CatalogDemoSeeder::class,
+            \Packages\Store\Database\Seeders\StoreShopDemoSeeder::class,
+        ] as $class) {
+            $result = $service->runSeeder($class);
+            $this->assertFalse($result['ok']);
+            $this->assertStringContainsString('نمایشی', $result['message']);
+        }
+
+        $this->assertArrayHasKey(\Database\Seeders\DatabaseSeeder::class, $service->availableSeeders());
+        $this->assertArrayNotHasKey(\Database\Seeders\DemoDataSeeder::class, $service->availableSeeders());
+    }
+
     public function test_software_product_images_seeder_is_allowlisted(): void
     {
         $result = app(CoreMaintenanceService::class)->runSeeder(

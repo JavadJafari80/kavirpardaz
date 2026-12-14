@@ -709,7 +709,8 @@
                         <p>
                             معادل <code>php artisan migrate:fresh --force</code>.
                             <strong>تمام جداول و داده‌ها حذف</strong> و از نو ساخته می‌شوند.
-                            فقط برای نصب اولیه یا ریست کامل استفاده کنید.
+                            دکمه Fresh + Seed همان سیدر تحویل را هم اجرا می‌کند: کاتالوگ، تصاویر و آموزش، بدون سفارش یا فروش ساختگی.
+                            بعد از آن لینک تصاویر هم ساخته می‌شود و باید دوباره وارد شوید.
                         </p>
                     </div>
                     <div class="tool-action-stripe__actions">
@@ -723,7 +724,7 @@
                         </button>
                         <button type="button"
                                 wire:click="runMigrateFreshSeed"
-                                wire:confirm="هشدار جدی: همه داده‌ها پاک می‌شود، جداول از نو ساخته می‌شوند و سیدر پایه هم اجرا می‌شود. ادامه؟"
+                                wire:confirm="هشدار جدی: همه داده‌ها پاک می‌شود. بعد جداول، کاتالوگ واقعی و تصاویر ساخته می‌شوند و هیچ سفارش نمونه‌ای ثبت نمی‌شود. ادامه؟"
                                 wire:loading.attr="disabled"
                                 class="stripe-btn btn-danger">
                             <span wire:loading.remove wire:target="runMigrateFreshSeed"><i class="fas fa-bomb"></i> Fresh + Seed</span>
@@ -735,7 +736,7 @@
                 <div class="tool-action-stripe">
                     <div class="stripe-info">
                         <h5>اجرای سیدرها</h5>
-                        <p>معادل <code>php artisan db:seed --class=...</code>. روی دیتای زنده با احتیاط استفاده کنید.</p>
+                        <p>هر سیدر تحویل جدا اجرا می‌شود. سیدرهای محصول و فروشگاه ساختگی در این فهرست نیستند تا خرید و فروش فیک ثبت نشود.</p>
                         <div class="tool-seeder-select">
                             <select wire:model.live="selectedSeeder">
                                 @foreach($availableSeeders as $class => $label)

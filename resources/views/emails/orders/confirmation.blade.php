@@ -521,7 +521,7 @@
                         <i class="fas fa-calendar-alt"></i>
                         تاریخ ثبت:
                     </span>
-                    <span class="value">{{ $order->created_at->format('Y/m/d ساعت H:i') }}</span>
+                    <span class="value">{{ fa_datetime($order->created_at) }}</span>
                 </div>
 
                 <div class="form-row">

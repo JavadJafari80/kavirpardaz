@@ -226,13 +226,12 @@
 
                     <div class="kp-spf__field mb-0">
                         <label class="form-label" for="article-published-at">تاریخ و ساعت انتشار</label>
-                        <input
+                        <x-jalali-picker
+                            time
                             id="article-published-at"
-                            type="datetime-local"
                             class="w-full input-kp @error('publishedAt') field-error @enderror"
-                            dir="ltr"
                             wire:model="publishedAt"
-                        >
+                        />
                         <p class="form-hint">
                             @if ($status === Article::STATUS_SCHEDULED)
                                 تا قبل از این زمان در سایت دیده نمی‌شود.

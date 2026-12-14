@@ -69,7 +69,7 @@
             @foreach ($order->events as $event)
                 <li style="padding:.6rem 0;border-bottom:1px solid #f0f4f2;font-size:.88rem">
                     <strong>{{ $statuses[$event->to_status] ?? $event->to_status }}</strong>
-                    · {{ optional($event->created_at)->format('Y/m/d H:i') }}
+                    · {{ fa_datetime($event->created_at) }}
                     @if ($event->note)
                         <div style="color:#5b6b66;margin-top:.2rem">{{ $event->note }}</div>
                     @endif

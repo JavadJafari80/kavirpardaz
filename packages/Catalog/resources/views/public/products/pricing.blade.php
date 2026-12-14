@@ -25,11 +25,20 @@
     <div class="kpa-page kpa-page-pricing">
         <header class="kpa-calc-mhead">
             <div class="kpa-calc-mhead__inner">
-                @php $heroUrl = $product->heroImageUrl(); @endphp
-                @if ($heroUrl)
-                    <div class="kpa-calc-mhead__hero" style="margin-bottom:1rem;">
-                        <img src="{{ $heroUrl }}" alt="{{ $product->name }}" loading="lazy"
-                             style="width:100%;max-height:220px;object-fit:cover;border-radius:16px;display:block;">
+                @php
+                    $heroUrl = $product->heroImageUrl();
+                    $mobileHero = \App\Support\SoftwareMobileHomeBanner::hasMobileArt($product)
+                        ? \App\Support\SoftwareMobileHomeBanner::urlFor($product)
+                        : null;
+                @endphp
+                @if ($heroUrl || $mobileHero)
+                    <div class="kpa-calc-mhead__hero">
+                        <picture>
+                            @if ($mobileHero && $mobileHero !== $heroUrl)
+                                <source media="(max-width: 767.98px)" srcset="{{ $mobileHero }}">
+                            @endif
+                            <img src="{{ $heroUrl ?: $mobileHero }}" alt="{{ $product->name }}" loading="lazy">
+                        </picture>
                     </div>
                 @endif
                 <div class="kpa-calc-mhead__eyebrow">آخرین بروزرسانی قیمت‌ها: {{ $updatedLabel }}</div>

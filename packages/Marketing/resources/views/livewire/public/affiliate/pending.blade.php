@@ -124,7 +124,7 @@
                     @endif
                 @endif
 
-                <p class="kpa-affiliate-hint">تاریخ ثبت: {{ optional($profile->created_at)->format('Y/m/d H:i') }}</p>
+                <p class="kpa-affiliate-hint">تاریخ ثبت: {{ fa_datetime($profile->created_at) }}</p>
             @endif
         </div>
     </div>

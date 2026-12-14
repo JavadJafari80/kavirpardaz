@@ -92,8 +92,8 @@
                             <td class="text-xs text-kp-text-500" dir="ltr">{{ $quote->customer_phone }}</td>
                             <td class="text-sm text-kp-text-700">{{ $quote->softwareFamilyLabel() }}</td>
                             <td class="font-medium text-kp-text-900 whitespace-nowrap">{{ number_format((float) $quote->total_amount) }}</td>
-                            <td class="text-xs text-kp-text-500 whitespace-nowrap">{{ optional($quote->issued_at ?? $quote->created_at)->format('Y/m/d') }}</td>
-                            <td class="text-xs text-kp-text-500 whitespace-nowrap">{{ optional($quote->valid_until)->format('Y/m/d') ?: '—' }}</td>
+                            <td class="text-xs text-kp-text-500 whitespace-nowrap">{{ fa_date($quote->issued_at ?? $quote->created_at) }}</td>
+                            <td class="text-xs text-kp-text-500 whitespace-nowrap">{{ fa_date($quote->valid_until) }}</td>
                             <td class="text-sm text-kp-text-700">{{ $quote->creator?->name ?? '—' }}</td>
                             <td><span class="badge-kp text-xs {{ $badge }}">{{ $status }}</span></td>
                             <td><span class="badge-kp text-xs {{ $smsBadge }}">{{ $quote->sms_status ?? '—' }}</span></td>

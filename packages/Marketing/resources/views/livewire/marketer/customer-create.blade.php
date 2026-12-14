@@ -35,7 +35,7 @@
         <label>احتمال خرید (٪) <input type="number" min="0" max="100" wire:model="purchase_probability"></label>
         <label>مبلغ احتمالی (تومان) <input type="number" min="0" wire:model="estimated_amount" dir="ltr"></label>
         <label>یادداشت مذاکره <textarea wire:model="negotiation_notes" rows="3"></textarea></label>
-        <label>تاریخ مذاکره <input type="date" wire:model="negotiation_date"></label>
+        <label>تاریخ مذاکره <x-jalali-picker wire:model="negotiation_date" /></label>
         <div style="display:flex;gap:.5rem;flex-wrap:wrap">
             <button type="submit" class="kpa-m-btn">ذخیره</button>
             <a href="{{ route('marketer.customers') }}" class="kpa-m-btn kpa-m-btn--ghost">انصراف</a>

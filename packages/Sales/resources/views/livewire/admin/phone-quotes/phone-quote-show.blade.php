@@ -73,7 +73,7 @@
                         <span class="text-lg font-bold text-kp-green-900">{{ number_format((float) $quote->total_amount) }}</span>
                     </div>
                     <div class="grid grid-cols-2 gap-2 mt-4 text-xs text-kp-text-500">
-                        <div>اعتبار تا: <strong class="text-kp-text-900">{{ optional($quote->valid_until)->format('Y/m/d') ?: '—' }}</strong></div>
+                        <div>اعتبار تا: <strong class="text-kp-text-900">{{ fa_date($quote->valid_until) }}</strong></div>
                         <div>پیامک: <strong class="text-kp-text-900">{{ $quote->sms_status ?? '—' }}</strong> ({{ $quote->sms_attempts }})</div>
                     </div>
                 </div>
@@ -140,7 +140,7 @@
                                 <div class="text-sm font-medium text-kp-text-900">{{ $event->event }}</div>
                                 <div class="text-xs text-kp-text-500">{{ $event->message }} @if($event->user) · {{ $event->user->name }} @endif</div>
                             </div>
-                            <div class="text-xs text-kp-text-500 whitespace-nowrap">{{ $event->created_at?->format('Y/m/d H:i') }}</div>
+                            <div class="text-xs text-kp-text-500 whitespace-nowrap">{{ fa_datetime($event->created_at) }}</div>
                         </li>
                     @empty
                         <li class="px-4 py-6 text-center text-sm text-kp-text-500">رویدادی ثبت نشده است.</li>

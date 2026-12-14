@@ -14,7 +14,7 @@
     <div>
         <strong>نوع سند:</strong> دریافت پرداخت<br>
         <strong>شماره پرداخت:</strong> {{ $payment->transaction_reference }}<br>
-        <strong>تاریخ:</strong> {{ $payment->paid_at?->format('Y/m/d H:i') ?? $payment->created_at->format('Y/m/d H:i') }}<br>
+        <strong>تاریخ:</strong> {{ fa_datetime($payment->paid_at ?? $payment->created_at) }}<br>
         <strong>روش:</strong> {{ $payment->gateway }}
     </div>
     <div style="text-align:left;">

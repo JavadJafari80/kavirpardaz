@@ -224,11 +224,11 @@
                         <div class="kp-spf__row">
                             <div class="kp-spf__field">
                                 <label class="form-label">شروع فروش ویژه</label>
-                                <input type="datetime-local" class="input-kp" wire:model="saleStartsAt">
+                                <x-jalali-picker time class="input-kp" wire:model="saleStartsAt" />
                             </div>
                             <div class="kp-spf__field">
                                 <label class="form-label">پایان فروش ویژه</label>
-                                <input type="datetime-local" class="input-kp" wire:model="saleEndsAt">
+                                <x-jalali-picker time class="input-kp" wire:model="saleEndsAt" />
                             </div>
                         </div>
                         <div class="kp-spf__preview">

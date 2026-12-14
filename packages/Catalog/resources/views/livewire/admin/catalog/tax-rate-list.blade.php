@@ -49,8 +49,8 @@
                             <td class="kp-cell-id">{{ $rate->id }}</td>
                             <td class="kp-cell-title">{{ $rate->name }}</td>
                             <td class="kp-cell-num">{{ number_format($rate->rate, 4) }}%</td>
-                            <td class="kp-cell-muted">{{ \Morilog\Jalali\Jalalian::fromDateTime($rate->effective_from)->format('Y/m/d') }}</td>
-                            <td class="kp-cell-muted">{{ $rate->effective_to ? \Morilog\Jalali\Jalalian::fromDateTime($rate->effective_to)->format('Y/m/d') : 'دائم' }}</td>
+                            <td class="kp-cell-muted">{{ fa_date($rate->effective_from) }}</td>
+                            <td class="kp-cell-muted">{{ $rate->effective_to ? fa_date($rate->effective_to) : 'دائم' }}</td>
                             <td>
                                 <span class="badge-kp {{ $rate->is_active ? 'badge-kp-active' : 'badge-kp-inactive' }}">
                                     {{ $rate->is_active ? 'فعال' : 'غیرفعال' }}
@@ -110,12 +110,12 @@
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                     <label class="form-label">از تاریخ <span class="text-red-500">*</span></label>
-                    <input type="date" wire:model="effectiveFrom" class="input-kp @error('effective_from') field-error @enderror">
+                    <x-jalali-picker wire:model="effectiveFrom" class="input-kp @error('effective_from') field-error @enderror" />
                     @error('effective_from') <p class="error-text">{{ $message }}</p> @enderror
                 </div>
                 <div>
                     <label class="form-label">تا تاریخ</label>
-                    <input type="date" wire:model="effectiveTo" class="input-kp">
+                    <x-jalali-picker wire:model="effectiveTo" class="input-kp" />
                 </div>
             </div>
 

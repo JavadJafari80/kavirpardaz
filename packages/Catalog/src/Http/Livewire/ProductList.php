@@ -6,6 +6,8 @@ use Packages\Catalog\Models\Product;
 use Packages\Catalog\Models\ProductAttribute;
 use Packages\Catalog\Models\ProductCategory;
 use Packages\Catalog\Models\ProductPackage;
+use Packages\Catalog\Models\TaxRate;
+use Packages\Education\Services\EducationCatalog;
 use App\Services\ActivityLogger;
 use App\Services\Content\RahkaranPageContent;
 use Packages\Catalog\Services\ProductCatalogService;
@@ -60,6 +62,12 @@ class ProductList extends Component
     public string $priceType = 'fixed';
 
     public string $calculatorType = Product::CALCULATOR_MODULE;
+
+    public ?int $taxRateId = null;
+
+    public string $educationSubjectType = '';
+
+    public string $educationSubjectId = '';
 
     public string $menuTitle = '';
 
@@ -173,6 +181,9 @@ class ProductList extends Component
             $this->basePrice = (float) $product->base_price;
             $this->priceType = $product->price_type;
             $this->calculatorType = $product->calculator_type ?: Product::CALCULATOR_MODULE;
+            $this->taxRateId = $product->tax_rate_id ? (int) $product->tax_rate_id : null;
+            $this->educationSubjectType = (string) ($product->education_subject_type ?? '');
+            $this->educationSubjectId = $product->education_subject_id ? (string) $product->education_subject_id : '';
             $this->menuTitle = $product->menu_title ?? '';
             $this->showInMenu = (bool) $product->show_in_menu;
             $this->isActive = (bool) $product->is_active;
@@ -221,6 +232,9 @@ class ProductList extends Component
             $this->basePrice = 0;
             $this->priceType = 'fixed';
             $this->calculatorType = Product::CALCULATOR_MODULE;
+            $this->taxRateId = null;
+            $this->educationSubjectType = '';
+            $this->educationSubjectId = '';
             $this->menuTitle = '';
             $this->showInMenu = true;
             $this->isActive = true;
@@ -259,6 +273,10 @@ class ProductList extends Component
             $this->priceType = Product::PRICE_INQUIRY;
             $this->basePrice = 0;
         }
+
+        if ($value === Product::CALCULATOR_FIXED) {
+            $this->priceType = Product::PRICE_FIXED;
+        }
     }
 
     public function rules(): array
@@ -273,6 +291,9 @@ class ProductList extends Component
             'basePrice' => 'nullable|numeric|min:0',
             'priceType' => 'required|in:'.implode(',', array_keys(Product::PRICE_TYPES)),
             'calculatorType' => 'required|in:'.implode(',', array_keys(Product::CALCULATOR_TYPES)),
+            'taxRateId' => 'nullable|exists:tax_rates,id',
+            'educationSubjectType' => 'nullable|in:video,chapter,module,course,bundle',
+            'educationSubjectId' => 'nullable|integer|min:1',
             'publishStatus' => 'required|in:'.implode(',', array_keys(Product::PUBLISH_STATUSES)),
             'ctaLabel' => 'nullable|string|max:120',
             'contactPhone' => 'nullable|string|max:40',
@@ -348,6 +369,31 @@ class ProductList extends Component
             $this->basePrice = 0;
         }
 
+        if ($this->calculatorType === Product::CALCULATOR_FIXED) {
+            $this->priceType = Product::PRICE_FIXED;
+            if ($this->basePrice <= 0) {
+                $this->addError('basePrice', 'برای خرید مستقیم، قیمت پایه باید بیشتر از صفر باشد.');
+
+                return;
+            }
+            if (! $this->taxRateId) {
+                $this->addError('taxRateId', 'نرخ مالیات این محصول را انتخاب کنید.');
+
+                return;
+            }
+            $linked = $this->educationSubjectType !== '' || $this->educationSubjectId !== '';
+            if ($linked && ($this->educationSubjectType === '' || $this->educationSubjectId === '')) {
+                $this->addError('educationSubjectId', 'برای اتصال آموزش، هم نوع و هم شناسه محتوا لازم است.');
+
+                return;
+            }
+            if ($linked && ! app(EducationCatalog::class)->find($this->educationSubjectType, (int) $this->educationSubjectId)) {
+                $this->addError('educationSubjectId', 'محتوای آموزشی با این شناسه پیدا نشد.');
+
+                return;
+            }
+        }
+
         try {
             $images = [];
 
@@ -383,6 +429,13 @@ class ProductList extends Component
                 'specifications' => trim($this->specifications) === '' ? [] : json_decode($this->specifications, true) ?? [],
                 'base_price' => $this->basePrice,
                 'price_type' => $this->priceType,
+                'tax_rate_id' => $this->calculatorType === Product::CALCULATOR_FIXED ? $this->taxRateId : null,
+                'education_subject_type' => $this->calculatorType === Product::CALCULATOR_FIXED && $this->educationSubjectType !== ''
+                    ? $this->educationSubjectType
+                    : null,
+                'education_subject_id' => $this->calculatorType === Product::CALCULATOR_FIXED && $this->educationSubjectId !== ''
+                    ? (int) $this->educationSubjectId
+                    : null,
                 'menu_title' => $this->menuTitle ?: null,
                 'show_in_menu' => $this->showInMenu,
                 'calculator_type' => $this->calculatorType,
@@ -411,7 +464,10 @@ class ProductList extends Component
                 session()->flash('success', 'محصول جدید ایجاد شد.');
             }
 
-            $catalog->syncPackages($product, $this->packageSelected);
+            $catalog->syncPackages(
+                $product,
+                $this->calculatorType === Product::CALCULATOR_FIXED ? [] : $this->packageSelected
+            );
 
             if (isset(Product::LANDING_ROUTES[$product->slug])) {
                 $rahkaranContent->flushCache(
@@ -481,6 +537,7 @@ class ProductList extends Component
             'types' => Product::TYPES,
             'priceTypes' => Product::PRICE_TYPES,
             'publishStatuses' => Product::PUBLISH_STATUSES,
+            'taxRates' => TaxRate::query()->active()->orderBy('name')->get(),
             'products' => $this->productsQuery()->paginate(15),
         ])->layout('admin.layouts.master');
     }

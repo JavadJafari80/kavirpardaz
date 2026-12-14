@@ -90,7 +90,7 @@
                     <tbody>
                     @forelse($transactions as $tx)
                         <tr class="border-b border-slate-50 hover:bg-slate-50/80">
-                            <td class="px-3 py-3 whitespace-nowrap" dir="ltr">{{ optional($tx->completed_at ?? $tx->created_at)->format('Y-m-d H:i') }}</td>
+                            <td class="px-3 py-3 whitespace-nowrap" dir="ltr">{{ fa_datetime($tx->completed_at ?? $tx->created_at) }}</td>
                             <td class="px-3 py-3">{{ $tx->typeLabel() }}</td>
                             <td class="px-3 py-3 tabular-nums {{ $tx->isCredit() ? 'text-emerald-700' : 'text-red-600' }}" dir="ltr">
                                 {{ $tx->isCredit() ? '+' : '-' }}{{ number_format((float) $tx->amount) }}

@@ -26,6 +26,7 @@ class SoftwareHubService
                 ])
                 ->where(function ($query) {
                     $query->where('calculator_type', Product::CALCULATOR_INQUIRY)
+                        ->orWhere('calculator_type', Product::CALCULATOR_FIXED)
                         ->orWhere('price_type', Product::PRICE_INQUIRY)
                         ->orWhereIn('slug', array_keys(Product::LANDING_ROUTES))
                         ->orWhereHas('activePricingPlan');
@@ -78,6 +79,10 @@ class SoftwareHubService
 
     public function resolveMode(Product $product): string
     {
+        if ($product->isFixedPrice()) {
+            return 'fixed';
+        }
+
         if (isset(Product::LANDING_ROUTES[$product->slug]) || $product->isInquiryOnly()) {
             return 'inquiry';
         }
@@ -97,6 +102,13 @@ class SoftwareHubService
             return [
                 'label' => 'مشاهده معرفی',
                 'url' => $product->publicUrl(),
+            ];
+        }
+
+        if ($mode === 'fixed') {
+            return [
+                'label' => 'خرید',
+                'url' => route('products.show', ['slug' => $product->slug]),
             ];
         }
 
@@ -129,7 +141,7 @@ class SoftwareHubService
             ];
         }
 
-        if ($mode === 'calculator') {
+        if ($mode === 'fixed' || $mode === 'calculator') {
             return [
                 'label' => 'درخواست مشاوره',
                 'url' => route('consultation.booking'),
@@ -187,6 +199,10 @@ class SoftwareHubService
 
         if ($mode === 'inquiry') {
             return 'مسیر مشاوره تخصصی';
+        }
+
+        if ($mode === 'fixed') {
+            return 'قیمت ثابت';
         }
 
         return match ($product->calculator_type) {

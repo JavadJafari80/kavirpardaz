@@ -92,8 +92,8 @@
                     <div class="kpa-pq-grid">
                         <div><span class="kpa-pq-label">شماره</span><span class="kpa-pq-value">{{ $quote->quote_number }}</span></div>
                         <div><span class="kpa-pq-label">وضعیت</span><span class="kpa-pq-value">{{ $quote->displayStatus() }}</span></div>
-                        <div><span class="kpa-pq-label">تاریخ صدور</span><span class="kpa-pq-value">{{ optional($quote->issued_at ?? $quote->created_at)->format('Y/m/d') }}</span></div>
-                        <div><span class="kpa-pq-label">اعتبار تا</span><span class="kpa-pq-value">{{ optional($quote->valid_until)->format('Y/m/d') ?: '—' }}</span></div>
+                        <div><span class="kpa-pq-label">تاریخ صدور</span><span class="kpa-pq-value">{{ fa_date($quote->issued_at ?? $quote->created_at) }}</span></div>
+                        <div><span class="kpa-pq-label">اعتبار تا</span><span class="kpa-pq-value">{{ fa_date($quote->valid_until) }}</span></div>
                         <div><span class="kpa-pq-label">مشتری</span><span class="kpa-pq-value">{{ $quote->customer_name }}</span></div>
                         <div><span class="kpa-pq-label">شرکت</span><span class="kpa-pq-value">{{ $quote->customer_company ?: '—' }}</span></div>
                         <div><span class="kpa-pq-label">نرم‌افزار</span><span class="kpa-pq-value">{{ $quote->softwareFamilyLabel() }}</span></div>

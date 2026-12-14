@@ -149,7 +149,7 @@
             @forelse ($profile->applicationNotes->sortByDesc('id') as $note)
                 <div class="rounded-xl bg-slate-50 px-3 py-2 text-sm">
                     <div class="text-xs text-slate-500">
-                        {{ optional($note->created_at)->format('Y/m/d H:i') }} —
+                        {{ fa_datetime($note->created_at) }} —
                         {{ trim(($note->author?->name ?? '').' '.($note->author?->last_name ?? '')) }}
                         ({{ $note->type }})
                     </div>
