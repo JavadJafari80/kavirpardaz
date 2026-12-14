@@ -98,10 +98,14 @@
                     <div class="border-b border-slate-100 py-2 text-sm">
                         <div style="font-weight:600;">{{ $m->product?->name }}</div>
                         <div class="text-muted">
-                            {{ $m->movement_type }}
+                            {{ $m->typeLabel() }}
                             <span dir="ltr" style="font-weight:700;color:{{ $m->quantity_delta >= 0 ? '#267152' : '#B84B42' }}">
                                 {{ $m->quantity_delta >= 0 ? '+' : '' }}{{ $m->quantity_delta }}
                             </span>
+                            @if ($m->quantity_before !== null)
+                                <span> — قبل {{ $m->quantity_before }} / بعد {{ $m->quantity_after }}</span>
+                            @endif
+                            <span> — {{ fa_datetime($m->created_at) }}</span>
                         </div>
                     </div>
                 @empty

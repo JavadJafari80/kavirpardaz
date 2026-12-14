@@ -3,6 +3,7 @@
 namespace Packages\Store\Services;
 
 use Packages\Store\Models\StoreOrder;
+use Packages\Store\Models\StoreOrderStatusHistory;
 use Packages\Store\Models\StorePayment;
 use App\Services\Payment\PaymentSettings;
 use Illuminate\Support\Facades\DB;
@@ -12,7 +13,11 @@ use Illuminate\Validation\ValidationException;
 
 class StorePaymentService
 {
-    public function __construct(private StoreInventoryCoordinator $inventory) {}
+    public function __construct(
+        private StoreInventoryCoordinator $inventory,
+        private StoreStockReservationService $reservations,
+        private StoreOrderPriceService $prices,
+    ) {}
 
     public function generateReference(): string
     {
@@ -58,40 +63,68 @@ class StorePaymentService
                 return;
             }
 
-            if ($order && ! $order->isPayable() && $order->payment_status !== StoreOrder::PAYMENT_PAID) {
-                Log::warning('store confirm refused: order not payable', [
-                    'payment' => $locked->transaction_reference,
-                    'order' => $order->order_number,
-                    'status' => $order->status,
-                ]);
-
-                $this->markFailedLocked($locked, $order, 'سفارش قابل تأیید پرداخت نیست.');
+            if (! $order) {
+                $this->markPaymentSucceeded($locked, $gatewayResponseCode, $gatewayTransactionId, $verifyResponse);
 
                 return;
             }
 
-            $locked->update([
-                'status' => StorePayment::STATUS_SUCCESS,
-                'gateway_response_code' => $gatewayResponseCode,
-                'gateway_transaction_id' => $gatewayTransactionId,
-                'verify_response' => $verifyResponse,
-                'paid_at' => now(),
-            ]);
-
-            if ($order) {
-                $wasUnpaid = $order->payment_status !== StoreOrder::PAYMENT_PAID;
+            if (in_array($order->status, [StoreOrder::STATUS_CANCELLED, StoreOrder::STATUS_REFUNDED], true)) {
+                $this->markPaymentSucceeded($locked, $gatewayResponseCode, $gatewayTransactionId, $verifyResponse);
                 $order->update([
                     'paid_amount' => $locked->amount,
                     'payment_status' => StoreOrder::PAYMENT_PAID,
                     'paid_at' => now(),
                 ]);
-                if ($order->canTransitionTo(StoreOrder::STATUS_PAID)) {
-                    $order->update(['status' => StoreOrder::STATUS_PAID]);
-                }
 
-                if ($wasUnpaid) {
-                    $this->inventory->onOrderPaid($order->fresh());
-                }
+                return;
+            }
+
+            if ($order->status === StoreOrder::STATUS_EXPIRED) {
+                $this->flagStockConflict(
+                    $locked,
+                    $order,
+                    ['این سفارش پیش‌تر منقضی شده بود. پرداخت بانکی ثبت شد و برای رسیدگی نگه داشته می‌شود.'],
+                    $gatewayResponseCode,
+                    $gatewayTransactionId,
+                    $verifyResponse
+                );
+
+                return;
+            }
+
+            $issues = $this->reservations->stockIssues($order);
+
+            if ($issues !== []) {
+                $this->flagStockConflict($locked, $order, array_column($issues, 'message'), $gatewayResponseCode, $gatewayTransactionId, $verifyResponse);
+
+                return;
+            }
+
+            $committed = $this->reservations->commitForOrder($order);
+            if (! $committed) {
+                $this->flagStockConflict(
+                    $locked,
+                    $order->fresh(),
+                    ['موجودی در لحظه تأیید پرداخت کافی نبود. پرداخت ثبت شد و هیچ موجودی‌ای کسر نشد.'],
+                    $gatewayResponseCode,
+                    $gatewayTransactionId,
+                    $verifyResponse
+                );
+
+                return;
+            }
+
+            $this->markPaymentSucceeded($locked, $gatewayResponseCode, $gatewayTransactionId, $verifyResponse);
+            $from = $order->status;
+            $order->update([
+                'paid_amount' => $locked->amount,
+                'payment_status' => StoreOrder::PAYMENT_PAID,
+                'paid_at' => now(),
+            ]);
+            if ($order->canTransitionTo(StoreOrder::STATUS_PAID)) {
+                $order->update(['status' => StoreOrder::STATUS_PAID]);
+                $this->rememberStatus($order, $from, StoreOrder::STATUS_PAID, 'پرداخت تأیید شد و موجودی کسر شد.');
             }
         });
     }
@@ -151,11 +184,12 @@ class StorePaymentService
 
     /**
      * Start or resume a pending payment. Amount is taken only from the order row.
-     * Concurrent callers serialize on the order lock and reuse a matching pending row.
+     * A catalog price change is saved first and does not open the gateway until
+     * the same order is confirmed with the server-issued review token.
      */
-    public function initiate(StoreOrder $order, StoreStockReservationService $reservations): StorePayment
+    public function initiate(StoreOrder $order, StoreStockReservationService $reservations, ?string $priceAck = null): StorePayment
     {
-        return DB::transaction(function () use ($order, $reservations) {
+        $outcome = DB::transaction(function () use ($order, $reservations, $priceAck) {
             /** @var StoreOrder $lockedOrder */
             $lockedOrder = StoreOrder::query()
                 ->whereKey($order->id)
@@ -166,6 +200,31 @@ class StorePaymentService
                 throw ValidationException::withMessages([
                     'payment' => 'این سفارش قابل پرداخت نیست.',
                 ]);
+            }
+
+            $issues = $this->reservations->stockIssues($lockedOrder);
+            if ($issues !== []) {
+                throw ValidationException::withMessages([
+                    'stock' => array_column($issues, 'message'),
+                ]);
+            }
+
+            $quote = $this->prices->quote($lockedOrder);
+            if ($quote['needs_update']) {
+                $this->prices->persist($lockedOrder, $quote, true);
+                $this->abandonPendingPayments($lockedOrder);
+
+                return null;
+            }
+
+            $review = $lockedOrder->pendingPriceReview();
+            if ($review !== null) {
+                $token = (string) ($review['token'] ?? '');
+                if (! $this->reviewTokenMatches($priceAck, $token)) {
+                    return null;
+                }
+
+                $this->prices->acceptReview($lockedOrder);
             }
 
             $gatewayName = PaymentSettings::activeGateway();
@@ -220,6 +279,106 @@ class StorePaymentService
 
             return $payment;
         });
+
+        if (! $outcome instanceof StorePayment) {
+            throw ValidationException::withMessages([
+                'price' => StoreOrderPriceService::PRICE_CHANGED_MESSAGE,
+            ]);
+        }
+
+        return $outcome;
+    }
+
+    private function abandonPendingPayments(StoreOrder $order): void
+    {
+        StorePayment::query()
+            ->where('store_order_id', $order->id)
+            ->where('status', StorePayment::STATUS_PENDING)
+            ->update([
+                'status' => StorePayment::STATUS_CANCELLED,
+                'gateway_response' => 'مبلغ سفارش تغییر کرده؛ پرداخت قبلی باطل شد.',
+            ]);
+    }
+
+    private function reviewTokenMatches(?string $given, string $expected): bool
+    {
+        if ($given === null || $expected === '' || strlen($given) !== strlen($expected)) {
+            return false;
+        }
+
+        return hash_equals($expected, $given);
+    }
+
+    private function markPaymentSucceeded(
+        StorePayment $locked,
+        ?string $gatewayResponseCode,
+        ?string $gatewayTransactionId,
+        ?array $verifyResponse
+    ): void {
+        $locked->update([
+            'status' => StorePayment::STATUS_SUCCESS,
+            'gateway_response_code' => $gatewayResponseCode,
+            'gateway_transaction_id' => $gatewayTransactionId,
+            'verify_response' => $verifyResponse,
+            'paid_at' => $locked->paid_at ?? now(),
+        ]);
+    }
+
+    /**
+     * @param  list<string>  $reasons
+     */
+    private function flagStockConflict(
+        StorePayment $locked,
+        StoreOrder $order,
+        array $reasons,
+        ?string $gatewayResponseCode,
+        ?string $gatewayTransactionId,
+        ?array $verifyResponse
+    ): void {
+        if ($order->payment_status !== StoreOrder::PAYMENT_PAID) {
+            $this->reservations->releaseActiveForOrder($order);
+        }
+
+        $snapshot = $order->snapshot ?? [];
+        $snapshot['fulfillment_issue'] = [
+            'reasons' => array_values($reasons),
+            'at' => now()->toIso8601String(),
+        ];
+        $from = $order->status;
+
+        $this->markPaymentSucceeded($locked, $gatewayResponseCode, $gatewayTransactionId, $verifyResponse);
+        $order->update([
+            'paid_amount' => $locked->amount,
+            'payment_status' => StoreOrder::PAYMENT_PAID,
+            'paid_at' => now(),
+            'status' => StoreOrder::STATUS_STOCK_CONFLICT,
+            'inventory_commit_status' => StoreOrder::INVENTORY_SHORTAGE,
+            'snapshot' => $snapshot,
+        ]);
+        $this->rememberStatus($order, $from, StoreOrder::STATUS_STOCK_CONFLICT, implode(' ', $reasons));
+
+        try {
+            $this->inventory->notifyConflict($order, implode(' ', $reasons));
+        } catch (\Throwable $e) {
+            Log::error('store stock conflict notify failed', [
+                'order' => $order->order_number,
+                'error' => $e->getMessage(),
+            ]);
+        }
+    }
+
+    private function rememberStatus(StoreOrder $order, ?string $from, string $to, string $note): void
+    {
+        if ($from === $to) {
+            return;
+        }
+
+        StoreOrderStatusHistory::create([
+            'store_order_id' => $order->id,
+            'from_status' => $from,
+            'to_status' => $to,
+            'note' => $note,
+        ]);
     }
 
     private function markFailedLocked(StorePayment $locked, ?StoreOrder $order, ?string $reason): void

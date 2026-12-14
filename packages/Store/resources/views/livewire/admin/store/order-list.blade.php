@@ -14,9 +14,22 @@
         <div class="p-4">
             @include('livewire.admin.store.partials.flash')
 
-            <div class="mb-4" style="max-width:360px">
-                <label class="mb-1 block text-xs font-medium text-kp-text-500">جستجو</label>
-                <input class="w-full input-kp" wire:model.live.debounce.300ms="search" placeholder="شماره سفارش یا موبایل...">
+            <div class="mb-4 grid grid-cols-1 md:grid-cols-2 gap-3" style="max-width:720px">
+                <div>
+                    <label class="mb-1 block text-xs font-medium text-kp-text-500">جستجو</label>
+                    <input class="w-full input-kp" wire:model.live.debounce.300ms="search" placeholder="شماره سفارش یا موبایل...">
+                </div>
+                <div>
+                    <label class="mb-1 block text-xs font-medium text-kp-text-500">وضعیت</label>
+                    <select class="w-full input-kp select-kp" wire:model.live="statusFilter">
+                        <option value="">همه</option>
+                        <option value="pending_payment">در انتظار پرداخت</option>
+                        <option value="expired">منقضی‌شده</option>
+                        <option value="paid">پرداخت‌شده</option>
+                        <option value="stock_conflict">مغایرت پرداخت و موجودی</option>
+                        <option value="review">نیازمند رسیدگی یا بازپرداخت</option>
+                    </select>
+                </div>
             </div>
 
             @if ($orders->isEmpty())
@@ -53,11 +66,11 @@
                                     <td class="kp-cell-num">{{ number_format((float) $o->total_amount) }} <small>تومان</small></td>
                                     <td>
                                         <span class="badge-kp {{ $o->payment_status === 'paid' ? 'badge-kp-success' : 'badge-kp-warning' }}">
-                                            {{ $o->payment_status === 'paid' ? 'پرداخت‌شده' : $o->payment_status }}
+                                            {{ $o->paymentStatusLabel() }}
                                         </span>
                                     </td>
-                                    <td><span class="badge-kp badge-kp-neutral">{{ $o->status }}</span></td>
-                                    <td class="kp-cell-muted">{{ $o->inventory_commit_status ?? '—' }}</td>
+                                    <td><span class="badge-kp badge-kp-neutral">{{ $o->statusLabel() }}</span></td>
+                                    <td class="kp-cell-muted">{{ $o->inventoryStatusLabel() }}</td>
                                     <td class="kp-col-actions">
                                         <div class="kp-row-actions">
                                             <button type="button" class="kp-icon-btn kp-icon-btn--view" wire:click="show({{ $o->id }})" title="جزئیات" aria-label="جزئیات">
@@ -87,6 +100,31 @@
                         <strong>{{ $detail->buyer_name }}</strong>
                         <span class="text-muted" dir="ltr"> — {{ $detail->buyer_mobile }}</span>
                     </p>
+                    <p class="mb-3 text-sm">
+                        وضعیت: {{ $detail->statusLabel() }}
+                        — پرداخت: {{ $detail->paymentStatusLabel() }}
+                        — موجودی: {{ $detail->inventoryStatusLabel() }}
+                    </p>
+                    @if ($detail->status === \Packages\Store\Models\StoreOrder::STATUS_STOCK_CONFLICT)
+                        <div class="kp-flash-item error mb-3" dir="rtl">
+                            <strong>پرداخت ثبت شده اما کالا تأمین نشده است.</strong>
+                            @foreach ($detail->fulfillmentIssues() as $reason)
+                                <div>{{ $reason }}</div>
+                            @endforeach
+                            @foreach ($detail->payments as $payment)
+                                <div class="mt-1">
+                                    تراکنش {{ $payment->transaction_reference }}
+                                    — مبلغ {{ number_format((float) $payment->amount) }}
+                                    @if ($payment->gateway_transaction_id)
+                                        — شناسه بانک {{ $payment->gateway_transaction_id }}
+                                    @endif
+                                    @if ($payment->paid_at)
+                                        — {{ fa_datetime($payment->paid_at) }}
+                                    @endif
+                                </div>
+                            @endforeach
+                        </div>
+                    @endif
 
                     <div class="kp-table-wrap mb-3">
                         <table class="table-kp">
@@ -126,7 +164,7 @@
                                 @endif
                             </div>
                             @if ($shipment)
-                                <p class="small text-muted mt-2 mb-0">مرسوله: {{ $shipment->status }} — {{ $shipment->tracking_code }}</p>
+                                <p class="small text-muted mt-2 mb-0">مرسوله: {{ \Packages\Store\Models\StoreOrder::SHIPMENT_STATUSES[$shipment->status] ?? $shipment->status }} — {{ $shipment->tracking_code }}</p>
                             @endif
                         </div>
                     </div>
@@ -142,7 +180,7 @@
                     <h6 class="font-bold mb-2">تاریخچه وضعیت</h6>
                     <ul class="small mb-0" style="padding-inline-start:1.1rem">
                         @forelse ($history as $h)
-                            <li>{{ $h->from_status ?: '—' }} → {{ $h->to_status }} — {{ fa_datetime($h->created_at) }}</li>
+                            <li>{{ \Packages\Store\Models\StoreOrder::STATUSES[$h->from_status] ?? ($h->from_status ?: '—') }} → {{ \Packages\Store\Models\StoreOrder::STATUSES[$h->to_status] ?? $h->to_status }} — {{ fa_datetime($h->created_at) }}</li>
                         @empty
                             <li>بدون تاریخچه</li>
                         @endforelse

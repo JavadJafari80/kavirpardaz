@@ -18,6 +18,8 @@ class OrderList extends Component
 
     public string $search = '';
 
+    public string $statusFilter = '';
+
     public ?int $detailId = null;
 
     public string $trackingCode = '';
@@ -78,11 +80,30 @@ class OrderList extends Component
         session()->flash($ok ? 'success' : 'error', $ok ? 'موجودی کسر شد.' : 'کسر موجودی ناموفق بود.');
     }
 
+    public function updatingStatusFilter(): void
+    {
+        $this->resetPage();
+    }
+
     public function render()
     {
         $orders = StoreOrder::query()
-            ->when($this->search !== '', fn ($q) => $q->where('order_number', 'like', '%'.$this->search.'%')
-                ->orWhere('buyer_mobile', 'like', '%'.$this->search.'%'))
+            ->when($this->search !== '', function ($query) {
+                $term = '%'.$this->search.'%';
+                $query->where(function ($inner) use ($term) {
+                    $inner->where('order_number', 'like', $term)
+                        ->orWhere('buyer_mobile', 'like', $term);
+                });
+            })
+            ->when($this->statusFilter === 'pending_payment', fn ($q) => $q
+                ->whereIn('status', [StoreOrder::STATUS_PENDING_PAYMENT, StoreOrder::STATUS_PAYMENT_PROCESSING])
+                ->where('payment_status', '!=', StoreOrder::PAYMENT_PAID))
+            ->when($this->statusFilter === 'expired', fn ($q) => $q->where('status', StoreOrder::STATUS_EXPIRED))
+            ->when($this->statusFilter === 'paid', fn ($q) => $q
+                ->where('payment_status', StoreOrder::PAYMENT_PAID)
+                ->where('status', '!=', StoreOrder::STATUS_STOCK_CONFLICT))
+            ->when($this->statusFilter === 'stock_conflict', fn ($q) => $q->where('status', StoreOrder::STATUS_STOCK_CONFLICT))
+            ->when($this->statusFilter === 'review', fn ($q) => $q->whereIn('status', [StoreOrder::STATUS_STOCK_CONFLICT, StoreOrder::STATUS_REFUNDED]))
             ->latest()
             ->paginate(20);
 

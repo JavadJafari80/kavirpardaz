@@ -12,14 +12,25 @@ class StoreInventoryMovement extends Model
 
     protected $fillable = [
         'warehouse_id', 'product_id', 'variation_id', 'movement_type',
-        'quantity_delta', 'quantity_after', 'reference_type', 'reference_id',
+        'quantity_delta', 'quantity_before', 'quantity_after', 'reference_type', 'reference_id',
         'reason', 'user_id',
     ];
 
     protected $casts = [
         'quantity_delta' => 'integer',
+        'quantity_before' => 'integer',
         'quantity_after' => 'integer',
     ];
+
+    public function typeLabel(): string
+    {
+        return match ($this->movement_type) {
+            'sale' => 'کسر موجودی',
+            'receipt' => 'افزایش موجودی',
+            'adjustment' => 'اصلاح موجودی',
+            default => (string) $this->movement_type,
+        };
+    }
 
     public function product(): BelongsTo
     {

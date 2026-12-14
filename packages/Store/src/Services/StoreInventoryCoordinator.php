@@ -11,6 +11,11 @@ class StoreInventoryCoordinator
 {
     public function __construct(private StoreStockReservationService $reservations) {}
 
+    public function notifyConflict(StoreOrder $order, string $message): void
+    {
+        $this->notifyAdmins($order, $message);
+    }
+
     public function onOrderPaid(StoreOrder $order): void
     {
         try {

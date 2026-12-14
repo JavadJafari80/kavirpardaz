@@ -27,6 +27,10 @@ class StoreOrder extends Model
 
     public const STATUS_REFUNDED = 'refunded';
 
+    public const STATUS_EXPIRED = 'expired';
+
+    public const STATUS_STOCK_CONFLICT = 'stock_conflict';
+
     public const STATUSES = [
         self::STATUS_PENDING_PAYMENT => 'در انتظار پرداخت',
         self::STATUS_PAYMENT_PROCESSING => 'در حال پردازش پرداخت',
@@ -35,6 +39,8 @@ class StoreOrder extends Model
         self::STATUS_COMPLETED => 'تکمیل شده',
         self::STATUS_CANCELLED => 'لغو شده',
         self::STATUS_REFUNDED => 'بازپرداخت شده',
+        self::STATUS_EXPIRED => 'منقضی‌شده',
+        self::STATUS_STOCK_CONFLICT => 'مغایرت پرداخت و موجودی',
     ];
 
     public const PAYMENT_UNPAID = 'unpaid';
@@ -46,6 +52,35 @@ class StoreOrder extends Model
     public const PAYMENT_FAILED = 'failed';
 
     public const PAYMENT_REFUNDED = 'refunded';
+
+    public const PAYMENT_STATUSES = [
+        self::PAYMENT_UNPAID => 'پرداخت‌نشده',
+        self::PAYMENT_PROCESSING => 'در حال پرداخت',
+        self::PAYMENT_PAID => 'پرداخت‌شده',
+        self::PAYMENT_FAILED => 'ناموفق',
+        self::PAYMENT_REFUNDED => 'بازپرداخت‌شده',
+    ];
+
+    public const INVENTORY_PENDING = 'pending';
+
+    public const INVENTORY_COMMITTED = 'committed';
+
+    public const INVENTORY_FAILED = 'failed';
+
+    public const INVENTORY_SHORTAGE = 'shortage';
+
+    public const INVENTORY_STATUSES = [
+        self::INVENTORY_PENDING => 'در انتظار',
+        self::INVENTORY_COMMITTED => 'کسر شده',
+        self::INVENTORY_FAILED => 'ناموفق',
+        self::INVENTORY_SHORTAGE => 'مغایرت موجودی',
+    ];
+
+    public const SHIPMENT_STATUSES = [
+        'pending' => 'در انتظار',
+        'shipped' => 'ارسال شده',
+        'delivered' => 'تحویل شده',
+    ];
 
     public const FULFILLMENT_PENDING = 'pending';
 
@@ -109,16 +144,37 @@ class StoreOrder extends Model
     public function canTransitionTo(string $newStatus): bool
     {
         $allowed = [
-            self::STATUS_PENDING_PAYMENT => [self::STATUS_PAYMENT_PROCESSING, self::STATUS_PAID, self::STATUS_CANCELLED],
-            self::STATUS_PAYMENT_PROCESSING => [self::STATUS_PAID, self::STATUS_CANCELLED, self::STATUS_PENDING_PAYMENT],
+            self::STATUS_PENDING_PAYMENT => [self::STATUS_PAYMENT_PROCESSING, self::STATUS_PAID, self::STATUS_CANCELLED, self::STATUS_EXPIRED, self::STATUS_STOCK_CONFLICT],
+            self::STATUS_PAYMENT_PROCESSING => [self::STATUS_PAID, self::STATUS_CANCELLED, self::STATUS_PENDING_PAYMENT, self::STATUS_EXPIRED, self::STATUS_STOCK_CONFLICT],
             self::STATUS_PAID => [self::STATUS_PROCESSING, self::STATUS_COMPLETED, self::STATUS_REFUNDED, self::STATUS_CANCELLED],
             self::STATUS_PROCESSING => [self::STATUS_COMPLETED, self::STATUS_CANCELLED],
             self::STATUS_COMPLETED => [self::STATUS_REFUNDED],
             self::STATUS_CANCELLED => [],
             self::STATUS_REFUNDED => [],
+            self::STATUS_EXPIRED => [self::STATUS_STOCK_CONFLICT],
+            self::STATUS_STOCK_CONFLICT => [self::STATUS_PAID, self::STATUS_REFUNDED, self::STATUS_CANCELLED],
         ];
 
         return in_array($newStatus, $allowed[$this->status] ?? [], true);
+    }
+
+    public function statusLabel(): string
+    {
+        return self::STATUSES[$this->status] ?? (string) $this->status;
+    }
+
+    public function paymentStatusLabel(): string
+    {
+        return self::PAYMENT_STATUSES[$this->payment_status] ?? (string) $this->payment_status;
+    }
+
+    public function inventoryStatusLabel(): string
+    {
+        if ($this->inventory_commit_status === null || $this->inventory_commit_status === '') {
+            return '—';
+        }
+
+        return self::INVENTORY_STATUSES[$this->inventory_commit_status] ?? (string) $this->inventory_commit_status;
     }
 
     public function isFullyPaid(): bool
@@ -126,10 +182,36 @@ class StoreOrder extends Model
         return bccomp((string) $this->paid_amount, (string) $this->total_amount, 2) >= 0;
     }
 
+    /**
+     * @return array{pending: bool, token?: string, changes?: list<array<string, mixed>>, previous_total?: string, new_total?: string}|null
+     */
+    public function pendingPriceReview(): ?array
+    {
+        $review = $this->snapshot['price_review'] ?? null;
+        if (! is_array($review) || empty($review['pending'])) {
+            return null;
+        }
+
+        return $review;
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function fulfillmentIssues(): array
+    {
+        $reasons = $this->snapshot['fulfillment_issue']['reasons'] ?? [];
+
+        return is_array($reasons) ? array_values(array_filter($reasons, 'is_string')) : [];
+    }
+
     public function isPayable(): bool
     {
-        return ! $this->isFullyPaid()
-            && ! in_array($this->status, [self::STATUS_CANCELLED, self::STATUS_REFUNDED], true);
+        if ($this->isFullyPaid()) {
+            return false;
+        }
+
+        return in_array($this->status, [self::STATUS_PENDING_PAYMENT, self::STATUS_PAYMENT_PROCESSING], true);
     }
 
     /**

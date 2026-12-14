@@ -67,9 +67,14 @@ class StorePaymentController extends Controller
         }
 
         try {
-            $payment = $this->payments->initiate($order, $this->reservations);
+            $ack = $request->input('price_ack');
+            $payment = $this->payments->initiate($order, $this->reservations, is_string($ack) ? $ack : null);
         } catch (ValidationException $e) {
-            return redirect()->route('shop.payment.result', [
+            $target = isset($e->errors()['price']) || isset($e->errors()['stock'])
+                ? 'shop.payment.show'
+                : 'shop.payment.result';
+
+            return redirect()->route($target, [
                 'orderNumber' => $order->order_number,
                 'trackingCode' => $order->tracking_code,
             ])->withErrors($e->errors());
@@ -111,10 +116,6 @@ class StorePaymentController extends Controller
         }
 
         $order = $payment->order;
-        if ($order && ! $order->isPayable() && $payment->status !== StorePayment::STATUS_SUCCESS) {
-            return $this->redirectToResult($order);
-        }
-
         $result = $gateways->forPayment($payment)->verifyPayment($payment, $request->all());
 
         DB::transaction(function () use ($payment, $result): void {
@@ -135,7 +136,7 @@ class StorePaymentController extends Controller
         $payment = $storePayment;
         $order = $payment->order;
 
-        if ($payment->status === StorePayment::STATUS_PENDING && $order && $order->isPayable()) {
+        if ($payment->status === StorePayment::STATUS_PENDING) {
             $result = $gateways->forPayment($payment)->verifyPayment($payment, $request->query->all());
 
             DB::transaction(function () use ($payment, $result): void {

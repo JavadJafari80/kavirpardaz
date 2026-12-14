@@ -36,7 +36,8 @@ class StoreInventoryService
 
             $before = (int) $stock->quantity_on_hand;
             $delta = $qty - $before;
-            $stock->update(['quantity_on_hand' => max(0, $qty)]);
+            $next = max(0, $qty);
+            $stock->update(['quantity_on_hand' => $next]);
 
             $product->update([
                 'stock_qty' => max(0, $qty),
@@ -50,6 +51,7 @@ class StoreInventoryService
                     'variation_id' => $stock->variation_id,
                     'movement_type' => 'adjustment',
                     'quantity_delta' => $delta,
+                    'quantity_before' => $before,
                     'quantity_after' => (int) $stock->quantity_on_hand,
                     'reason' => $reason,
                     'user_id' => $userId,
@@ -69,7 +71,8 @@ class StoreInventoryService
         return DB::transaction(function () use ($product, $qty, $userId, $reason) {
             $stock = $this->ensureStockRow($product);
             $stock = StoreInventoryStock::query()->whereKey($stock->id)->lockForUpdate()->first();
-            $stock->update(['quantity_on_hand' => $stock->quantity_on_hand + $qty]);
+            $before = (int) $stock->quantity_on_hand;
+            $stock->update(['quantity_on_hand' => $before + $qty]);
             $product->update([
                 'stock_qty' => $stock->quantity_on_hand,
                 'stock_status' => StoreProduct::STOCK_IN,
@@ -80,6 +83,7 @@ class StoreInventoryService
                 'product_id' => $product->id,
                 'movement_type' => 'receipt',
                 'quantity_delta' => $qty,
+                'quantity_before' => $before,
                 'quantity_after' => $stock->quantity_on_hand,
                 'reason' => $reason,
                 'user_id' => $userId,

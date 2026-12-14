@@ -8,7 +8,7 @@
     <x-public.ui.page-hero
         eyebrow="نتیجه سفارش"
         :title="'سفارش '.$order->order_number"
-        :lead="$paid ? 'پرداخت با موفقیت انجام شد.' : 'در انتظار تکمیل پرداخت یا تأیید سفارش.'"
+        :lead="$order->status === \Packages\Store\Models\StoreOrder::STATUS_STOCK_CONFLICT ? 'پرداخت ثبت شد، اما کالا قابل تأمین نبود.' : ($paid ? 'پرداخت با موفقیت انجام شد.' : 'در انتظار تکمیل پرداخت یا تأیید سفارش.')"
     />
 
     <div class="kpa-container kps-page">
@@ -32,10 +32,18 @@
         </div>
         <h2 style="font-size:1.45rem;font-weight:800;margin:0 0 .75rem">جزئیات وضعیت</h2>
         <p style="color:var(--kps-muted);margin:0 0 1.25rem;line-height:1.8">
-            وضعیت سفارش: <strong style="color:var(--kps-text)">{{ $order->status }}</strong><br>
-            وضعیت پرداخت: <strong style="color:var(--kps-text)">{{ $order->payment_status }}</strong><br>
+            وضعیت سفارش: <strong style="color:var(--kps-text)">{{ $order->statusLabel() }}</strong><br>
+            وضعیت پرداخت: <strong style="color:var(--kps-text)">{{ $order->paymentStatusLabel() }}</strong><br>
             مبلغ: <strong style="color:var(--kps-primary)">{{ number_format((float) $order->total_amount) }} تومان</strong>
         </p>
+
+        @if ($order->status === \Packages\Store\Models\StoreOrder::STATUS_STOCK_CONFLICT)
+            <div class="kps-flash err" dir="rtl" style="text-align:right;margin-bottom:1rem">
+                @foreach ($order->fulfillmentIssues() as $reason)
+                    <p style="margin:.35rem 0">{{ $reason }}</p>
+                @endforeach
+            </div>
+        @endif
 
         <div style="display:flex;gap:.65rem;justify-content:center;flex-wrap:wrap">
             @if ($order->isPayable())
