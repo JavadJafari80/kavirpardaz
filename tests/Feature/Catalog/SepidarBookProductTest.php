@@ -46,7 +46,9 @@ class SepidarBookProductTest extends TestCase
         $this->get(route('products.show', ['slug' => $book->slug]))
             ->assertOk()
             ->assertSee('کتاب آموزش نرم‌افزار سپیدار')
-            ->assertSee('کتاب سپیدار · قیمت ثابت')
+            ->assertSee('کتاب آموزشی سپیدار سیستم')
+            ->assertSee('سرفصل‌های آموزشی')
+            ->assertSee('سیستم حسابداری و ثبت اسناد مالی')
             ->assertSee(FormatHelper::faMoney(650000))
             ->assertSee(FormatHelper::faMoney(715000))
             ->assertSee('سامانه مودیان')
@@ -89,7 +91,14 @@ class SepidarBookProductTest extends TestCase
     {
         $this->seed(SepidarBookProductSeeder::class);
         $book = Product::query()->where('slug', SepidarBookProductSeeder::SLUG)->firstOrFail();
-        $book->update(['name' => 'عنوان مدیر', 'base_price' => 500000, 'is_active' => false, 'show_in_menu' => false]);
+        $book->update([
+            'name' => 'عنوان مدیر',
+            'base_price' => 500000,
+            'is_active' => false,
+            'show_in_menu' => false,
+            'description' => 'متن قدیمی',
+            'specifications' => ['eyebrow' => 'قدیمی'],
+        ]);
 
         $this->seed(SepidarBookProductSeeder::class);
 
@@ -98,6 +107,8 @@ class SepidarBookProductTest extends TestCase
         $this->assertSame(0, bccomp('500000.00', (string) $book->base_price, 2));
         $this->assertFalse($book->is_active);
         $this->assertFalse($book->show_in_menu);
+        $this->assertStringContainsString('سرفصل‌های آموزشی کتاب', (string) $book->description);
+        $this->assertSame('کتاب آموزشی سپیدار سیستم', $book->specifications['eyebrow'] ?? null);
         $this->assertSame(1, Product::query()->where('slug', SepidarBookProductSeeder::SLUG)->count());
     }
 }

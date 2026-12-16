@@ -684,8 +684,8 @@
 
                 <div class="tool-action-stripe">
                     <div class="stripe-info">
-                        <h5>اجرای مایگریشن‌ها</h5>
-                        <p>معادل <code>php artisan migrate --force</code>. ساختار دیتابیس را به‌روز می‌کند.</p>
+                        <h5>php artisan migrate</h5>
+                        <p>معادل <code>php artisan migrate --force</code>. مایگریشن‌های جدید را اجرا می‌کند و داده موجود را پاک نمی‌کند.</p>
                     </div>
                     <div class="tool-action-stripe__actions">
                         <button type="button" wire:click="showMigrationStatus" wire:loading.attr="disabled" class="stripe-btn btn-secondary">
@@ -697,7 +697,7 @@
                                 wire:confirm="مایگریشن‌ها روی دیتابیس اجرا می‌شوند. مطمئن هستید؟"
                                 wire:loading.attr="disabled"
                                 class="stripe-btn btn-primary">
-                            <span wire:loading.remove wire:target="runMigrations"><i class="fas fa-database"></i> اجرای Migrate</span>
+                            <span wire:loading.remove wire:target="runMigrations"><i class="fas fa-database"></i> php artisan migrate</span>
                             <span wire:loading wire:target="runMigrations"><i class="fas fa-spinner fa-spin"></i> در حال اجرا...</span>
                         </button>
                     </div>
