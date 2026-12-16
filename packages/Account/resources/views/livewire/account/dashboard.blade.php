@@ -63,7 +63,7 @@
     <nav class="kpa-app-profile__menu" aria-label="منوی حساب">
         <a href="{{ route('account.support') }}"><i class="fas fa-headset"></i> پشتیبانی <i class="fas fa-chevron-left chev"></i></a>
         <a href="{{ route('account.orders') }}"><i class="fas fa-box"></i> سفارش‌های من <i class="fas fa-chevron-left chev"></i></a>
-        <a href="{{ route('account.store-orders') }}"><i class="fas fa-microchip"></i> سفارش‌های سخت‌افزار <i class="fas fa-chevron-left chev"></i></a>
+        <a href="{{ route('account.store-orders') }}"><i class="fas fa-microchip"></i> سفارش‌های فروشگاه <i class="fas fa-chevron-left chev"></i></a>
         <a href="{{ route('account.payments') }}"><i class="fas fa-receipt"></i> تراکنش‌ها <i class="fas fa-chevron-left chev"></i></a>
         <a href="{{ route('account.wallet') }}"><i class="fas fa-wallet"></i> کیف پول <i class="fas fa-chevron-left chev"></i></a>
         <a href="{{ route('account.invoices') }}"><i class="far fa-file-lines"></i> پیش‌فاکتورها <i class="fas fa-chevron-left chev"></i></a>

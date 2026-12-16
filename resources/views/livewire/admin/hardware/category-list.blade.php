@@ -1,8 +1,8 @@
-@section('title', 'دسته‌بندی سخت‌افزار')
+@section('title', 'دسته‌بندی فروشگاه')
 
 <div class="p-4">
     <div class="kp-page-header">
-        <div><h4 class="kp-page-title">دسته‌بندی‌های سخت‌افزار</h4></div>
+        <div><h4 class="kp-page-title">دسته‌بندی‌های فروشگاه</h4></div>
         <button type="button" class="btn-kp-primary" wire:click="openForm()"><i class="fas fa-plus"></i> دسته جدید</button>
     </div>
     @if(session('success'))<div class="kp-flash-item success mb-3">{{ session('success') }}</div>@endif

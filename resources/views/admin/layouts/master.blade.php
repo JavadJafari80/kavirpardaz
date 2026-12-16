@@ -60,6 +60,11 @@
             border-radius: 12px;
             padding: 0.85rem 1rem;
         }
+        .tox-tinymce-aux,
+        .tox-dialog-wrap,
+        .tox-dialog {
+            z-index: 100010 !important;
+        }
     </style>
 </head>
 <body class="kp-admin-body" dir="rtl">

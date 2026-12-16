@@ -143,7 +143,7 @@ class StoreCheckoutService
                 'from_status' => null,
                 'to_status' => StoreOrder::STATUS_PENDING_PAYMENT,
                 'user_id' => $user?->id,
-                'note' => 'ثبت سفارش فروشگاه سخت‌افزار',
+                'note' => 'ثبت سفارش فروشگاه',
             ]);
 
             $this->reservations->reserveForOrder($order);

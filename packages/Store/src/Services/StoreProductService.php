@@ -111,7 +111,7 @@ class StoreProductService
                 $this->inventory->syncProductQty($product, (int) $product->stock_qty, $user->id, 'تنظیم موجودی از فرم محصول');
             }
 
-            ActivityLogger::log('store_product_saved', 'محصول سخت‌افزار ذخیره شد: '.$product->name, 'store', $product);
+            ActivityLogger::log('store_product_saved', 'محصول فروشگاه ذخیره شد: '.$product->name, 'store', $product);
 
             return $product->fresh(['brand', 'categories', 'images', 'attributeValues.attribute', 'attributeValues.value']);
         });

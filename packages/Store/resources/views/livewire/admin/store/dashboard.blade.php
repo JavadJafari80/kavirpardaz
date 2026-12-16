@@ -1,5 +1,5 @@
 @php use App\Helpers\FormatHelper; @endphp
-@section('title', 'داشبورد سخت‌افزار | '.Packages\Settings\Helpers\SettingsHelper::get('site_title'))
+@section('title', 'داشبورد فروشگاه | '.Packages\Settings\Helpers\SettingsHelper::get('site_title'))
 
 <div class="kp-store-root">
     @include('livewire.admin.store.partials.page-head', ['title' => 'داشبورد', 'crumb' => 'داشبورد'])
@@ -7,9 +7,9 @@
     <div class="kp-panel" style="margin-bottom:14px;">
         <div class="kp-page-header" style="border-bottom:none;">
             <div>
-                <div class="kp-store-eyebrow"><i class="fas fa-microchip"></i> مدیریت سخت‌افزار</div>
-                <h4 class="kp-page-title">داشبورد سخت‌افزار</h4>
-                <p class="kp-page-subtitle">خلاصه موجودی، سفارش‌ها و فروش ماژول سخت‌افزار</p>
+                <div class="kp-store-eyebrow"><i class="fas fa-microchip"></i> مدیریت فروشگاه</div>
+                <h4 class="kp-page-title">داشبورد فروشگاه</h4>
+                <p class="kp-page-subtitle">خلاصه موجودی، سفارش‌ها و فروش فروشگاه</p>
             </div>
             <div class="d-flex gap-2 flex-wrap">
                 <a href="{{ route('store.products.create') }}" class="btn-kp-primary btn-kp-sm">
@@ -34,7 +34,7 @@
         <article class="kp-metric">
             <header class="kp-metric__head"><span>سفارش‌ها</span><span class="kp-metric__icon"><i class="fas fa-receipt"></i></span></header>
             <div class="kp-metric__value">{{ FormatHelper::faNum($orderCount) }}</div>
-            <footer class="kp-metric__foot">کل سفارش‌های سخت‌افزار</footer>
+            <footer class="kp-metric__foot">کل سفارش‌های فروشگاه</footer>
         </article>
         <article class="kp-metric">
             <header class="kp-metric__head"><span>فروش پرداخت‌شده</span><span class="kp-metric__icon kp-metric__icon--gold"><i class="fas fa-sack-dollar"></i></span></header>
@@ -47,7 +47,7 @@
         <header class="kp-panel__head">
             <div>
                 <div class="kp-panel__title"><i class="fas fa-clock-rotate-left"></i> آخرین سفارش‌ها</div>
-                <p class="kp-panel__sub">جدیدترین سفارش‌های ثبت‌شده در سخت‌افزار</p>
+                <p class="kp-panel__sub">جدیدترین سفارش‌های ثبت‌شده در فروشگاه</p>
             </div>
             <a href="{{ route('store.orders') }}" class="btn-kp-ghost btn-kp-sm">
                 همه سفارش‌ها <i class="fas fa-chevron-left" style="font-size:9px;"></i>

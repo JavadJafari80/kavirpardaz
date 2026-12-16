@@ -404,7 +404,7 @@
     <nav class="kpa-breadcrumb" aria-label="مسیر صفحه">
         <a href="{{ route('home') }}">خانه</a>
         <span class="sep">/</span>
-        <a href="{{ route('shop.index') }}">سخت‌افزار</a>
+        <a href="{{ route('shop.index') }}">فروشگاه</a>
         @if ($product->brand)
             <span class="sep">/</span>
             <a href="{{ route('shop.brand', $product->brand->slug) }}">{{ $product->brand->name }}</a>

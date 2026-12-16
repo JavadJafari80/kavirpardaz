@@ -1,4 +1,4 @@
-﻿@section('title', 'برندها | فروشگاه سخت‌افزار')
+﻿@section('title', 'برندها | فروشگاه')
 <div class="p-4">
     <div class="kp-page-header"><div><h4 class="kp-page-title">برندها</h4></div>
         <button type="button" wire:click="openForm()" class="btn-kp-primary"><i class="fas fa-plus"></i> برند جدید</button></div>

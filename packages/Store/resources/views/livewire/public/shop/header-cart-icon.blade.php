@@ -12,7 +12,7 @@
         <a href="{{ route('shop.cart') }}" class="kpa-btn kpa-btn--outline kpa-btn--sm kpa-btn--block kpa-header-cart-menu">
             <span class="kpa-header-cart-menu__label">
                 <i class="fas fa-shopping-bag"></i>
-                سبد خرید سخت‌افزار
+                سبد خرید
             </span>
             @if ($count > 0)
                 <span class="kpa-header-cart-menu__count" aria-label="{{ $countLabel }} کالا در سبد">{{ $countLabel }}</span>
@@ -36,8 +36,8 @@
         <a
             href="{{ route('shop.cart') }}"
             class="kpa-icon-btn kpa-icon-btn--cart"
-            aria-label="سبد خرید سخت‌افزار{{ $count > 0 ? ' — '.$countLabel.' کالا' : '' }}"
-            title="سبد خرید سخت‌افزار"
+            aria-label="سبد خرید{{ $count > 0 ? ' — '.$countLabel.' کالا' : '' }}"
+            title="سبد خرید"
         >
             <i class="fas fa-shopping-bag" aria-hidden="true"></i>
             <span class="kpa-cart-badge" aria-hidden="true">{{ $countLabel }}</span>

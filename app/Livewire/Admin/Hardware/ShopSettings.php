@@ -9,7 +9,7 @@ use Livewire\Component;
 
 class ShopSettings extends Component
 {
-    public string $shopTitle = 'فروشگاه سخت‌افزار';
+    public string $shopTitle = 'فروشگاه';
 
     public string $supportPhone = '';
 
@@ -19,7 +19,7 @@ class ShopSettings extends Component
 
     public function mount(): void
     {
-        $this->shopTitle = (string) SettingsHelper::get('hardware_shop_title', 'فروشگاه سخت‌افزار');
+        $this->shopTitle = (string) SettingsHelper::get('hardware_shop_title', 'فروشگاه');
         $this->supportPhone = (string) SettingsHelper::get('hardware_support_phone', '');
         $this->freeShippingMin = (string) SettingsHelper::get('hardware_free_shipping_min', '');
         $this->reservationTtl = (string) SettingsHelper::get('hardware_reservation_ttl', '30');

@@ -1,8 +1,8 @@
 <!--acc-root-->
 <div>
 @include('livewire.account.partials.page-head', [
-    'title' => 'سفارش‌های سخت‌افزار',
-    'subtitle' => 'پیگیری سفارش‌های سخت‌افزار — جدا از سفارش‌های نرم‌افزار',
+    'title' => 'سفارش‌های فروشگاه',
+    'subtitle' => 'پیگیری سفارش‌های فروشگاه — جدا از سفارش‌های نرم‌افزار',
 ])
 
 <div class="acc-card">
@@ -11,7 +11,7 @@
             <div style="font-size:1.5rem;margin-bottom:.65rem;color:#93B029"><i class="fas fa-receipt"></i></div>
             سفارشی ثبت نشده.
             <div style="margin-top:12px">
-                <a href="{{ route('shop.index') }}" class="acc-btn acc-btn--primary">مشاهده سخت‌افزار</a>
+                <a href="{{ route('shop.index') }}" class="acc-btn acc-btn--primary">مشاهده فروشگاه</a>
             </div>
         </div>
     @else

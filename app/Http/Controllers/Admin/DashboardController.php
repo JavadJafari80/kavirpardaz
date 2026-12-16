@@ -403,8 +403,8 @@ class DashboardController extends Controller
         ])->count();
         if ($storePending > 0) {
             $items[] = [
-                'title' => 'سفارش‌های سخت‌افزار در انتظار پرداخت',
-                'sub' => 'تسویه سخت‌افزار هنوز کامل نشده',
+                'title' => 'سفارش‌های فروشگاه در انتظار پرداخت',
+                'sub' => 'تسویه فروشگاه هنوز کامل نشده',
                 'count' => $storePending,
                 'url' => route('store.orders'),
                 'icon' => 'fas fa-microchip',
@@ -415,7 +415,7 @@ class DashboardController extends Controller
         $storeFailed = StorePayment::where('status', StorePayment::STATUS_FAILED)->count();
         if ($storeFailed > 0) {
             $items[] = [
-                'title' => 'پرداخت‌های ناموفق سخت‌افزار',
+                'title' => 'پرداخت‌های ناموفق فروشگاه',
                 'sub' => 'نیازمند پیگیری درگاه فروشگاه',
                 'count' => $storeFailed,
                 'url' => route('store.orders'),
@@ -427,7 +427,7 @@ class DashboardController extends Controller
         $lowStock = $this->lowStockQuery()->count();
         if ($lowStock > 0) {
             $items[] = [
-                'title' => 'محصولات کم‌موجود سخت‌افزار',
+                'title' => 'محصولات کم‌موجود',
                 'sub' => 'نیاز به تأمین انبار',
                 'count' => $lowStock,
                 'url' => route('store.inventory'),
@@ -440,7 +440,7 @@ class DashboardController extends Controller
         if ($pendingReviews > 0) {
             $items[] = [
                 'title' => 'نظرات در انتظار تأیید',
-                'sub' => 'بازخورد خریداران سخت‌افزار',
+                'sub' => 'بازخورد خریداران',
                 'count' => $pendingReviews,
                 'url' => route('store.reviews'),
                 'icon' => 'fas fa-star',
@@ -687,7 +687,7 @@ class DashboardController extends Controller
     }
 
     /**
-     * نمودار روند فروش سخت‌افزار
+     * نمودار روند فروش
      */
     private function storeSalesChart(string $range): array
     {
@@ -800,7 +800,7 @@ class DashboardController extends Controller
     }
 
     /**
-     * ترکیب درآمد سخت‌افزار بر اساس برند
+     * ترکیب درآمد بر اساس برند
      */
     private function storeRevenueMix(): array
     {

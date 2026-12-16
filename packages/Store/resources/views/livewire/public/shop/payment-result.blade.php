@@ -15,7 +15,7 @@
     <nav class="kpa-breadcrumb" aria-label="مسیر صفحه">
         <a href="{{ route('home') }}">خانه</a>
         <span class="sep">/</span>
-        <a href="{{ route('shop.index') }}">سخت‌افزار</a>
+        <a href="{{ route('shop.index') }}">فروشگاه</a>
         <span class="sep">/</span>
         <span class="current">نتیجه سفارش</span>
     </nav>
@@ -54,7 +54,7 @@
             @auth
                 <a class="kpa-btn kpa-btn--outline" href="{{ route('account.store-orders') }}">سفارش‌های من</a>
             @endauth
-            <a class="kpa-btn kpa-btn--ghost" href="{{ route('shop.index') }}">بازگشت به سخت‌افزار</a>
+            <a class="kpa-btn kpa-btn--ghost" href="{{ route('shop.index') }}">بازگشت به فروشگاه</a>
         </div>
     </div>
     </div>

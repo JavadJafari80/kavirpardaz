@@ -1,4 +1,4 @@
-@section('title', 'ویژگی‌های سخت‌افزار')
+@section('title', 'ویژگی‌های فروشگاه')
 
 <div class="p-4">
     <div class="kp-page-header">

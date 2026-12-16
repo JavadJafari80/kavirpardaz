@@ -170,7 +170,7 @@ class StoreStockReservationService
                     'quantity_after' => $after,
                     'reference_type' => StoreOrder::class,
                     'reference_id' => $order->id,
-                    'reason' => 'کسر موجودی پس از پرداخت موفق فروشگاه سخت‌افزار',
+                    'reason' => 'کسر موجودی پس از پرداخت موفق فروشگاه',
                 ]);
 
                 $line['product']->update([

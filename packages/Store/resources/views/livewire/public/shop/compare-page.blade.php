@@ -3,7 +3,7 @@
 <div class="kpa-page">
     <x-public.ui.page-hero
         eyebrow="مقایسه"
-        title="مقایسه محصولات سخت‌افزاری"
+        title="مقایسه محصولات"
         lead="مشخصات فنی و قیمت را کنار هم ببینید و انتخاب دقیق‌تری داشته باشید."
     />
 
@@ -11,7 +11,7 @@
     <nav class="kpa-breadcrumb" aria-label="مسیر صفحه">
         <a href="{{ route('home') }}">خانه</a>
         <span class="sep">/</span>
-        <a href="{{ route('shop.index') }}">سخت‌افزار</a>
+        <a href="{{ route('shop.index') }}">فروشگاه</a>
         <span class="sep">/</span>
         <span class="current">مقایسه</span>
     </nav>
@@ -27,7 +27,7 @@
             <i class="fas fa-balance-scale"></i>
             هنوز محصولی برای مقایسه انتخاب نشده.
             <div class="mt-3">
-                <a href="{{ route('shop.index') }}" class="kpa-btn kpa-btn--primary kpa-btn--sm">رفتن به سخت‌افزار</a>
+                <a href="{{ route('shop.index') }}" class="kpa-btn kpa-btn--primary kpa-btn--sm">رفتن به فروشگاه</a>
             </div>
         </div>
     @else

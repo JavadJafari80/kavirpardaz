@@ -119,7 +119,7 @@
                 <h4>لینک‌های مفید</h4>
                 <ul class="kpa-ft__list">
                     <li><a href="{{ route('pricing') }}">محصولات نرم‌افزاری</a></li>
-                    <li><a href="{{ route('shop.index') }}">فروشگاه سخت‌افزار</a></li>
+                    <li><a href="{{ route('shop.index') }}">فروشگاه</a></li>
                     @if (\Illuminate\Support\Facades\Route::has('education.index'))
                         <li><a href="{{ route('education.index') }}">آموزش‌های ویدیویی</a></li>
                     @endif

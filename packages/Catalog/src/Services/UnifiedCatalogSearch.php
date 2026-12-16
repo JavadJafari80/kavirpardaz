@@ -199,7 +199,7 @@ class UnifiedCatalogSearch
                 'type' => 'hardware',
                 'label' => $product->name,
                 'url' => route('shop.product', $product->slug),
-                'meta' => 'سخت‌افزار',
+                'meta' => 'فروشگاه',
                 'image' => $image,
                 'price' => $price,
                 'stock' => $stock,

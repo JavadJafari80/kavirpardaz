@@ -3,7 +3,7 @@
 <div class="kpa-page">
     <x-public.ui.page-hero
         eyebrow="تسویه حساب"
-        title="ثبت سفارش سخت‌افزار"
+        title="ثبت سفارش فروشگاه"
         lead="اطلاعات خریدار و ارسال را وارد کنید؛ مبلغ نهایی پس از اعمال ارسال و کوپن محاسبه می‌شود."
     />
 
@@ -11,7 +11,7 @@
     <nav class="kpa-breadcrumb" aria-label="مسیر صفحه">
         <a href="{{ route('home') }}">خانه</a>
         <span class="sep">/</span>
-        <a href="{{ route('shop.index') }}">سخت‌افزار</a>
+        <a href="{{ route('shop.index') }}">فروشگاه</a>
         <span class="sep">/</span>
         <a href="{{ route('shop.cart') }}">سبد خرید</a>
         <span class="sep">/</span>

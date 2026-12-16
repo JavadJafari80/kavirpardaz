@@ -16,6 +16,8 @@
     $features = array_values(array_filter((array) ($specs['features'] ?? [])));
     $uses = array_values(array_filter((array) ($specs['uses'] ?? [])));
     $audience = array_values(array_filter((array) ($specs['audience'] ?? [])));
+    $eyebrow = filled($specs['eyebrow'] ?? null) ? (string) $specs['eyebrow'] : 'نسخه آموزشی · قیمت ثابت';
+    $descriptionHtml = app(\Packages\Articles\Services\HtmlSanitizer::class)->sanitize((string) $product->description);
     $schemaImages = $gallery->pluck('src')->values()->all();
 @endphp
 
@@ -23,7 +25,7 @@
     <div class="kpa-page kpa-edu-page" dir="rtl">
         <header class="kpa-page-hero kpa-edu-hero">
             <div class="kpa-page-wrap kpa-edu-hero__inner">
-                <span class="kpa-page-hero__eyebrow">نسخه آموزشی · قیمت ثابت</span>
+                <span class="kpa-page-hero__eyebrow">{{ $eyebrow }}</span>
                 <h1>{{ $product->name }}</h1>
                 <p>{{ $product->short_description }}</p>
             </div>
@@ -59,10 +61,10 @@
                         </section>
                     @endif
 
-                    @if (filled($product->description))
+                    @if (filled(trim(strip_tags(str_replace('&nbsp;', ' ', $descriptionHtml)))))
                         <section class="kpa-edu-card">
                             <h2>معرفی محصول</h2>
-                            <p>{{ $product->description }}</p>
+                            <div class="kpa-edu-copy">{!! $descriptionHtml !!}</div>
                         </section>
                     @endif
 
@@ -156,6 +158,11 @@
         .kpa-edu-card { background: #fff; border: 1px solid var(--kpa-border, #E5E9E4); border-radius: 1rem; padding: 1.1rem 1.2rem; margin-bottom: 1rem; color: var(--kpa-text, #13141C); }
         .kpa-edu-card h2 { margin: 0 0 0.7rem; font-size: 1.05rem; font-weight: 800; color: var(--kpa-green-dark, #042530); }
         .kpa-edu-card p { margin: 0 0 0.75rem; line-height: 1.9; font-size: 0.95rem; }
+        .kpa-edu-copy { line-height: 1.9; font-size: 0.95rem; }
+        .kpa-edu-copy > :last-child { margin-bottom: 0; }
+        .kpa-edu-copy img { max-width: 100%; height: auto; }
+        .kpa-edu-copy table { width: 100%; border-collapse: collapse; }
+        .kpa-edu-copy td, .kpa-edu-copy th { border: 1px solid var(--kpa-border, #E5E9E4); padding: 0.45rem 0.6rem; }
         .kpa-edu-card ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.55rem; }
         .kpa-edu-card li { position: relative; padding-inline-start: 1.15rem; line-height: 1.8; font-size: 0.92rem; }
         .kpa-edu-card li::before { content: ""; position: absolute; inset-inline-start: 0; top: 0.7rem; width: 0.45rem; height: 0.45rem; border-radius: 999px; background: var(--kpa-green, #076E57); }

@@ -55,7 +55,7 @@
                 'label' => 'لینک‌های سریع',
                 'items' => [
                     ['label' => 'نرم‌افزار', 'url' => route('pricing'), 'icon' => 'fas fa-calculator'],
-                    ['label' => 'سخت‌افزار', 'url' => route('shop.index'), 'icon' => 'fas fa-microchip'],
+                    ['label' => 'فروشگاه', 'url' => route('shop.index'), 'icon' => 'fas fa-microchip'],
                     ['label' => 'مشاوره', 'url' => route('consultation.booking'), 'icon' => 'fas fa-calendar-check'],
                 ],
             ]],

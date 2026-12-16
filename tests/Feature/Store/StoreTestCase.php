@@ -18,7 +18,7 @@ abstract class StoreTestCase extends TestCase
     protected function storeAdmin(): User
     {
         $role = Role::create(['role_name' => 'مدیر فروشگاه', 'role_type' => 'admin']);
-        $section = AdminSection::create(['name' => 'فروشگاه سخت‌افزار', 'icon' => 'fas fa-store']);
+        $section = AdminSection::create(['name' => 'فروشگاه', 'icon' => 'fas fa-store']);
 
         foreach ([
             'admin/store/dashboard',

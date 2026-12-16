@@ -1,8 +1,8 @@
-@section('title', 'محصولات سخت‌افزار')
+@section('title', 'محصولات')
 
 <div class="p-4">
     <div class="kp-page-header">
-        <div><h4 class="kp-page-title">محصولات سخت‌افزار</h4></div>
+        <div><h4 class="kp-page-title">محصولات</h4></div>
         <div class="d-flex gap-2">
             <a href="{{ route('hardware.products.create') }}" class="btn-kp-primary">افزودن محصول</a>
             <button class="btn-kp-ghost" wire:click="exportCsv">خروجی CSV</button>

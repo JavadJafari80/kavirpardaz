@@ -179,7 +179,7 @@ class PublicMenuService
 
         if ($groups === []) {
             $groups[] = [
-                'title' => 'فروشگاه سخت‌افزار',
+                'title' => 'فروشگاه',
                 'icon' => 'fas fa-store',
                 'sort' => 0,
                 'items' => [

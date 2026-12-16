@@ -60,7 +60,7 @@ class StoreShopDemoSeeder extends Seeder
                 [
                     'name' => $row['name'],
                     'website' => $row['website'],
-                    'description' => 'برند نمایشی '.$row['name'].' برای فروشگاه سخت‌افزار',
+                    'description' => 'برند نمایشی '.$row['name'].' برای فروشگاه',
                     'is_active' => true,
                     'sort_order' => $i + 1,
                     'meta_title' => $row['name'],
@@ -461,7 +461,7 @@ class StoreShopDemoSeeder extends Seeder
                     'brand_id' => $brand->id,
                     'name' => $item['name'],
                     'sku' => $item['sku'],
-                    'short_description' => 'محصول نمایشی فروشگاه سخت‌افزار — '.$item['name'],
+                    'short_description' => 'محصول نمایشی فروشگاه — '.$item['name'],
                     'description' => '<p>این یک محصول نمونه برای تست فروشگاه مستقل <strong>store_*</strong> است.</p><p>'.$item['name'].' با مشخصات نمایشی و موجودی اولیه.</p>',
                     'regular_price' => $item['price'],
                     'sale_price' => $item['sale'],

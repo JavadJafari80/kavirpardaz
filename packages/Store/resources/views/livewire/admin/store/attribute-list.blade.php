@@ -1,4 +1,4 @@
-@section('title', 'ویژگی‌های سخت‌افزار | '.Packages\Settings\Helpers\SettingsHelper::get('site_title'))
+@section('title', 'ویژگی‌های فروشگاه | '.Packages\Settings\Helpers\SettingsHelper::get('site_title'))
 
 <div class="kp-store-root">
     @include('livewire.admin.store.partials.page-head', ['title' => 'ویژگی‌ها', 'crumb' => 'ویژگی‌ها'])
@@ -6,7 +6,7 @@
     <div class="border border-slate-200 bg-white rounded-2xl shadow-sm overflow-hidden">
         <div class="kp-page-header">
             <div>
-                <div class="kp-store-eyebrow"><i class="fas fa-microchip"></i> مدیریت سخت‌افزار</div>
+                <div class="kp-store-eyebrow"><i class="fas fa-microchip"></i> مدیریت فروشگاه</div>
                 <h4 class="kp-page-title">ویژگی‌ها</h4>
                 <p class="kp-page-subtitle">ویژگی‌های فیلترپذیر و مقادیر قابل انتخاب محصولات</p>
             </div>
@@ -21,7 +21,7 @@
                 <div class="empty-state-kp">
                     <i class="fas fa-tags empty-icon"></i>
                     <h3>ویژگی ثبت نشده</h3>
-                    <p>برای فیلتر سخت‌افزار، ویژگی‌هایی مانند رم و ظرفیت تعریف کنید.</p>
+                    <p>برای فیلتر فروشگاه، ویژگی‌هایی مانند رم و ظرفیت تعریف کنید.</p>
                 </div>
             @else
                 <div class="kp-table-wrap">

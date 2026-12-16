@@ -10,6 +10,7 @@ use Packages\Catalog\Models\TaxRate;
 use Packages\Education\Services\EducationCatalog;
 use App\Services\ActivityLogger;
 use App\Services\Content\RahkaranPageContent;
+use Packages\Articles\Services\HtmlSanitizer;
 use Packages\Catalog\Services\ProductCatalogService;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Component;
@@ -360,6 +361,14 @@ class ProductList extends Component
         $this->imagesToDelete[] = $imageId;
     }
 
+    private function descriptionForStorage(): string
+    {
+        $html = app(HtmlSanitizer::class)->sanitize($this->description);
+        $plain = trim(html_entity_decode(strip_tags(str_replace('&nbsp;', ' ', $html))));
+
+        return $plain === '' ? '' : $html;
+    }
+
     public function saveProduct(ProductCatalogService $catalog, RahkaranPageContent $rahkaranContent): void
     {
         $this->validate();
@@ -425,7 +434,7 @@ class ProductList extends Component
                 'name_en' => $this->nameEn ?: null,
                 'slug' => $this->slug,
                 'short_description' => $this->shortDescription,
-                'description' => $this->description,
+                'description' => $this->descriptionForStorage(),
                 'specifications' => trim($this->specifications) === '' ? [] : json_decode($this->specifications, true) ?? [],
                 'base_price' => $this->basePrice,
                 'price_type' => $this->priceType,

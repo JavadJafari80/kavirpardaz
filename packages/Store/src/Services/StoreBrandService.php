@@ -57,7 +57,7 @@ class StoreBrandService
                 $brand = StoreBrand::create($payload);
             }
 
-            ActivityLogger::log('store_brand_saved', 'برند سخت‌افزار ذخیره شد: '.$brand->name, 'store', $brand);
+            ActivityLogger::log('store_brand_saved', 'برند ذخیره شد: '.$brand->name, 'store', $brand);
 
             return $brand->fresh();
         });

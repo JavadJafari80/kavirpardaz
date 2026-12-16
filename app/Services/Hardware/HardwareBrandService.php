@@ -57,7 +57,7 @@ class HardwareBrandService
                 $brand = HwBrand::create($payload);
             }
 
-            ActivityLogger::log('hardware_brand_saved', 'برند سخت‌افزار ذخیره شد: '.$brand->name, 'hardware', $brand);
+            ActivityLogger::log('hardware_brand_saved', 'برند ذخیره شد: '.$brand->name, 'hardware', $brand);
 
             return $brand->fresh();
         });

@@ -141,7 +141,7 @@ class HardwareCheckoutService
                 'from_status' => null,
                 'to_status' => Order::STATUS_PENDING_PAYMENT,
                 'user_id' => $user?->id,
-                'note' => 'ثبت سفارش سخت‌افزار',
+                'note' => 'ثبت سفارش فروشگاه',
             ]);
 
             $this->reservations->reserveForOrder($order);

@@ -5,7 +5,7 @@
 @endphp
 
 <nav class="kp-store-crumb" aria-label="مسیر">
-    <a href="{{ route('store.dashboard') }}">سخت‌افزار</a>
+    <a href="{{ route('store.dashboard') }}">فروشگاه</a>
     @if ($crumb !== '' && $crumb !== 'داشبورد')
         <span class="sep">/</span>
         <span class="current">{{ $crumb }}</span>

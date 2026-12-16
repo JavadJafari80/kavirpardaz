@@ -1,4 +1,4 @@
-@section('title', 'سفارش‌های سخت‌افزار | '.Packages\Settings\Helpers\SettingsHelper::get('site_title'))
+@section('title', 'سفارش‌های فروشگاه | '.Packages\Settings\Helpers\SettingsHelper::get('site_title'))
 
 <div class="kp-store-root">
     @include('livewire.admin.store.partials.page-head', ['title' => 'سفارش‌ها', 'crumb' => 'سفارش‌ها'])
@@ -6,8 +6,8 @@
     <div class="border border-slate-200 bg-white rounded-2xl shadow-sm overflow-hidden">
         <div class="kp-page-header">
             <div>
-                <div class="kp-store-eyebrow"><i class="fas fa-microchip"></i> مدیریت سخت‌افزار</div>
-                <h4 class="kp-page-title">سفارش‌های سخت‌افزار</h4>
+                <div class="kp-store-eyebrow"><i class="fas fa-microchip"></i> مدیریت فروشگاه</div>
+                <h4 class="kp-page-title">سفارش‌های فروشگاه</h4>
                 <p class="kp-page-subtitle">پیگیری پرداخت، ارسال و وضعیت موجودی سفارش‌ها</p>
             </div>
         </div>
@@ -36,7 +36,7 @@
                 <div class="empty-state-kp">
                     <i class="fas fa-receipt empty-icon"></i>
                     <h3>سفارشی ثبت نشده</h3>
-                    <p>سفارش‌های سخت‌افزار اینجا نمایش داده می‌شوند.</p>
+                    <p>سفارش‌های فروشگاه اینجا نمایش داده می‌شوند.</p>
                 </div>
             @else
                 <div class="kp-table-toolbar mb-3"><span class="kp-table-count">{{ $orders->total() }} سفارش</span></div>

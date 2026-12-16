@@ -58,7 +58,7 @@
                     <a href="{{ route('home') }}" class="hover:text-brand-goldLight transition-colors py-2 font-semibold {{ $navActive('home') ? 'text-brand-goldLight' : 'text-white' }}">صفحه اصلی</a>
 
                     <x-public.mega-menu type="software" label="فروش نرم‌افزار" variant="mega" />
-                    <x-public.mega-menu type="hardware" label="فروشگاه سخت‌افزار" variant="mega" />
+                    <x-public.mega-menu type="hardware" label="فروشگاه" variant="mega" />
                     @if (\Illuminate\Support\Facades\Route::has('education.index'))
                         <a href="{{ route('education.index') }}" class="hover:text-brand-goldLight transition-colors py-2 {{ $navActive('education.*') ? 'text-brand-goldLight' : '' }}">آموزش‌های ویدیویی</a>
                     @endif

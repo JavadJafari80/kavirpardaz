@@ -1,4 +1,4 @@
-@section('title', 'موجودی سخت‌افزار')
+@section('title', 'موجودی فروشگاه')
 <div class="p-4">
     <div class="kp-page-header"><div><h4 class="kp-page-title">موجودی انبار</h4></div></div>
     @if(session('success'))<div class="kp-flash-item success mb-3">{{ session('success') }}</div>@endif

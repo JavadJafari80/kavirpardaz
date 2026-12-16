@@ -42,7 +42,7 @@ class HardwareInventoryCoordinator
             UserNotification::create([
                 'user_id' => $admin->id,
                 'type' => 'inventory_commit_failed',
-                'title' => 'خطای موجودی سخت‌افزار',
+                'title' => 'خطای موجودی فروشگاه',
                 'message' => 'سفارش '.$order->order_number.': '.$message,
                 'data' => ['order_number' => $order->order_number],
             ]);

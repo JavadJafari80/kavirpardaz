@@ -16,8 +16,8 @@
             'match' => ['account.orders*', 'account.store-orders', 'account.wishlist'],
             'items' => [
                 ['route' => 'account.orders', 'match' => 'account.orders*', 'icon' => 'fas fa-cart-shopping', 'label' => 'سفارش‌های من'],
-                ['route' => 'account.store-orders', 'match' => 'account.store-orders', 'icon' => 'fas fa-microchip', 'label' => 'سفارش‌های سخت‌افزار'],
-                ['route' => 'account.wishlist', 'match' => 'account.wishlist', 'icon' => 'far fa-heart', 'label' => 'علاقه‌مندی سخت‌افزار'],
+                ['route' => 'account.store-orders', 'match' => 'account.store-orders', 'icon' => 'fas fa-microchip', 'label' => 'سفارش‌های فروشگاه'],
+                ['route' => 'account.wishlist', 'match' => 'account.wishlist', 'icon' => 'far fa-heart', 'label' => 'علاقه‌مندی فروشگاه'],
             ],
         ],
         [
@@ -76,7 +76,7 @@
             'icon' => 'fas fa-compass',
             'match' => ['shop.*', 'home'],
             'items' => [
-                ['route' => 'shop.index', 'match' => 'shop.*', 'icon' => 'fas fa-microchip', 'label' => 'سخت‌افزار'],
+                ['route' => 'shop.index', 'match' => 'shop.*', 'icon' => 'fas fa-microchip', 'label' => 'فروشگاه'],
                 ['route' => 'home', 'match' => 'home', 'icon' => 'fas fa-laptop-code', 'label' => 'مشاهده نرم‌افزارها'],
             ],
         ],

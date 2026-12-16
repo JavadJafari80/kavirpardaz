@@ -1,4 +1,4 @@
-@section('title', 'موجودی سخت‌افزار | '.Packages\Settings\Helpers\SettingsHelper::get('site_title'))
+@section('title', 'موجودی فروشگاه | '.Packages\Settings\Helpers\SettingsHelper::get('site_title'))
 
 <div class="kp-store-root">
     @include('livewire.admin.store.partials.page-head', ['title' => 'موجودی', 'crumb' => 'موجودی'])
@@ -6,7 +6,7 @@
     <div class="border border-slate-200 bg-white rounded-2xl shadow-sm overflow-hidden mb-4">
         <div class="kp-page-header">
             <div>
-                <div class="kp-store-eyebrow"><i class="fas fa-microchip"></i> مدیریت سخت‌افزار</div>
+                <div class="kp-store-eyebrow"><i class="fas fa-microchip"></i> مدیریت فروشگاه</div>
                 <h4 class="kp-page-title">موجودی انبار</h4>
                 <p class="kp-page-subtitle">تنظیم موجودی، ورود کالا و پایش کم‌موجودی</p>
             </div>

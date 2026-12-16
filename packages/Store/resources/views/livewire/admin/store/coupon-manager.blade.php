@@ -1,4 +1,4 @@
-@section('title', 'کوپن‌های سخت‌افزار | '.Packages\Settings\Helpers\SettingsHelper::get('site_title'))
+@section('title', 'کوپن‌های فروشگاه | '.Packages\Settings\Helpers\SettingsHelper::get('site_title'))
 
 <div class="kp-store-root">
     @include('livewire.admin.store.partials.page-head', ['title' => 'کوپن‌ها', 'crumb' => 'کوپن‌ها'])
@@ -6,9 +6,9 @@
     <div class="border border-slate-200 bg-white rounded-2xl shadow-sm overflow-hidden">
         <div class="kp-page-header">
             <div>
-                <div class="kp-store-eyebrow"><i class="fas fa-microchip"></i> مدیریت سخت‌افزار</div>
+                <div class="kp-store-eyebrow"><i class="fas fa-microchip"></i> مدیریت فروشگاه</div>
                 <h4 class="kp-page-title">کوپن‌ها</h4>
-                <p class="kp-page-subtitle">کدهای تخفیف سخت‌افزار</p>
+                <p class="kp-page-subtitle">کدهای تخفیف فروشگاه</p>
             </div>
             <button type="button" class="btn-kp-primary" wire:click="openForm()">
                 <i class="fas fa-plus"></i> کوپن جدید

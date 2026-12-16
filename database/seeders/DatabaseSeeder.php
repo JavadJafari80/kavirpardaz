@@ -47,6 +47,7 @@ class DatabaseSeeder extends Seeder
         ]);
         $this->seedModule('Catalog', [
             \Packages\Catalog\Database\Seeders\SepidarEducationalProductSeeder::class,
+            \Packages\Catalog\Database\Seeders\SepidarBookProductSeeder::class,
         ]);
         $this->seedModule('Site', [
             AboutPageSeeder::class,

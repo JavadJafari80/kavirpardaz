@@ -1,4 +1,4 @@
-@section('title', 'روش‌های ارسال سخت‌افزار | '.Packages\Settings\Helpers\SettingsHelper::get('site_title'))
+@section('title', 'روش‌های ارسال | '.Packages\Settings\Helpers\SettingsHelper::get('site_title'))
 
 <div class="kp-store-root">
     @include('livewire.admin.store.partials.page-head', ['title' => 'روش‌های ارسال', 'crumb' => 'روش‌های ارسال'])
@@ -6,9 +6,9 @@
     <div class="border border-slate-200 bg-white rounded-2xl shadow-sm overflow-hidden">
         <div class="kp-page-header">
             <div>
-                <div class="kp-store-eyebrow"><i class="fas fa-microchip"></i> مدیریت سخت‌افزار</div>
+                <div class="kp-store-eyebrow"><i class="fas fa-microchip"></i> مدیریت فروشگاه</div>
                 <h4 class="kp-page-title">روش‌های ارسال</h4>
-                <p class="kp-page-subtitle">پست، پیک و تحویل حضوری سخت‌افزار</p>
+                <p class="kp-page-subtitle">پست، پیک و تحویل حضوری</p>
             </div>
             <button type="button" class="btn-kp-primary" wire:click="openForm()">
                 <i class="fas fa-plus"></i> روش جدید

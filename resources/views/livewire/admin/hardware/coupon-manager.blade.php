@@ -1,4 +1,4 @@
-@section('title', 'کوپن‌های سخت‌افزار')
+@section('title', 'کوپن‌های فروشگاه')
 <div class="p-4">
     <div class="kp-page-header"><div><h4 class="kp-page-title">کوپن‌ها</h4></div>
         <button class="btn-kp-primary" wire:click="openForm()">کوپن جدید</button></div>

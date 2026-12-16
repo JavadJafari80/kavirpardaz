@@ -133,7 +133,7 @@ class StockReservationService
                     'quantity_after' => $stock->quantity_on_hand,
                     'reference_type' => Order::class,
                     'reference_id' => $order->id,
-                    'reason' => 'فروش سخت‌افزار',
+                    'reason' => 'فروش فروشگاه',
                 ]);
 
                 $product = HwProduct::find($reservation->product_id);

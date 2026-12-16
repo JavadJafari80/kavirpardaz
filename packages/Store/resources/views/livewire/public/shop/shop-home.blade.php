@@ -4,7 +4,7 @@
     {{-- Desktop hero --}}
     <div class="hidden lg:block">
         <x-public.ui.page-hero
-            eyebrow="سخت‌افزار"
+            eyebrow="فروشگاه"
             title="تجهیزات و لوازم سخت‌افزاری موردنیاز کسب‌وکار شما"
             lead="خرید امن با موجودی لحظه‌ای، قیمت شفاف و پشتیبانی کویر پرداز ارگ — هماهنگ با مسیر استقرار نرم‌افزارهای حسابداری."
         />
@@ -47,7 +47,7 @@
         <nav class="kpa-breadcrumb hidden lg:flex" aria-label="مسیر صفحه">
             <a href="{{ route('home') }}">خانه</a>
             <span class="sep">/</span>
-            <span class="current">سخت‌افزار</span>
+            <span class="current">فروشگاه</span>
         </nav>
 
         <div class="hidden lg:block">
@@ -162,7 +162,7 @@
 
             <section class="kps-results" aria-live="polite">
                 <div class="kps-results-head hidden lg:flex">
-                    <h2>محصولات سخت‌افزار</h2>
+                    <h2>محصولات</h2>
                     <div class="kps-results-tools">
                         @include('livewire.public.shop.partials.sort-menu', ['sort' => $sort])
                     </div>

@@ -7,7 +7,7 @@ use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * تنظیمات غیرمحرمانه فروشگاه سخت‌افزار (store_* و کلیدهای سازگاری hardware_*).
+ * تنظیمات غیرمحرمانه فروشگاه (store_* و کلیدهای سازگاری hardware_*).
  */
 class StoreSettingsSeeder extends Seeder
 {
@@ -18,12 +18,12 @@ class StoreSettingsSeeder extends Seeder
         }
 
         $defaults = [
-            'store_shop_title' => ['فروشگاه سخت‌افزار', 'string'],
+            'store_shop_title' => ['فروشگاه', 'string'],
             'store_reservation_ttl' => ['30', 'string'],
             'store_free_shipping_min' => ['', 'string'],
             'store_support_phone' => ['', 'string'],
             // سازگاری با UI قدیمی hardware
-            'hardware_shop_title' => ['فروشگاه سخت‌افزار', 'string'],
+            'hardware_shop_title' => ['فروشگاه', 'string'],
             'hardware_reservation_ttl' => ['30', 'string'],
             'hardware_free_shipping_min' => ['', 'string'],
             'hardware_support_phone' => ['', 'string'],

@@ -1,6 +1,6 @@
-@section('title', 'سفارش‌های سخت‌افزار')
+@section('title', 'سفارش‌های فروشگاه')
 <div class="p-4">
-    <div class="kp-page-header"><div><h4 class="kp-page-title">سفارش‌های سخت‌افزار</h4></div></div>
+    <div class="kp-page-header"><div><h4 class="kp-page-title">سفارش‌های فروشگاه</h4></div></div>
     @if(session('success'))<div class="kp-flash-item success mb-3">{{ session('success') }}</div>@endif
     @if(session('error'))<div class="kp-flash-item error mb-3">{{ session('error') }}</div>@endif
     <input class="form-control mb-3" wire:model.live.debounce.300ms="search" placeholder="جستجو شماره یا موبایل">

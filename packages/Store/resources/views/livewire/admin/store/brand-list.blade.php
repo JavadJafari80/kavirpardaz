@@ -1,4 +1,4 @@
-﻿@section('title', 'برندهای سخت‌افزار | '.Packages\Settings\Helpers\SettingsHelper::get('site_title'))
+﻿@section('title', 'برندهای فروشگاه | '.Packages\Settings\Helpers\SettingsHelper::get('site_title'))
 
 <div class="kp-store-root">
     @include('livewire.admin.store.partials.page-head', ['title' => 'برندها', 'crumb' => 'برندها'])
@@ -6,9 +6,9 @@
     <div class="border border-slate-200 bg-white rounded-2xl shadow-sm overflow-hidden">
         <div class="kp-page-header">
             <div>
-                <div class="kp-store-eyebrow"><i class="fas fa-microchip"></i> مدیریت سخت‌افزار</div>
+                <div class="kp-store-eyebrow"><i class="fas fa-microchip"></i> مدیریت فروشگاه</div>
                 <h4 class="kp-page-title">برندها</h4>
-                <p class="kp-page-subtitle">مدیریت برندهای محصولات سخت‌افزار</p>
+                <p class="kp-page-subtitle">مدیریت برندهای محصولات</p>
             </div>
             <button type="button" wire:click="openForm()" class="btn-kp-primary">
                 <i class="fas fa-plus"></i> برند جدید
@@ -25,7 +25,7 @@
                 <div class="empty-state-kp">
                     <i class="fas fa-trademark empty-icon"></i>
                     <h3>برندی ثبت نشده</h3>
-                    <p>اولین برند سخت‌افزار را ایجاد کنید.</p>
+                    <p>اولین برند را ایجاد کنید.</p>
                 </div>
             @else
                 <div class="kp-table-toolbar mb-3"><span class="kp-table-count">{{ $brands->total() }} برند</span></div>

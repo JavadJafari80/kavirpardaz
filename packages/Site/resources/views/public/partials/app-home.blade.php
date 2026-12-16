@@ -123,7 +123,7 @@
 
     <div class="kpa-app-home__section">
         <div class="kpa-app-home__section-head">
-            <h3>پیشنهاد سخت‌افزار</h3>
+            <h3>پیشنهاد فروشگاه</h3>
             <a href="{{ route('shop.index') }}">مشاهده همه</a>
         </div>
         <div class="kpa-app-home__rail">
@@ -174,7 +174,7 @@
                 <a href="{{ route('shop.index') }}" class="kpa-app-pcard">
                     <div class="kpa-app-pcard__media"><i class="fas fa-microchip"></i></div>
                     <div class="kpa-app-pcard__body">
-                        <h4>مشاهده محصولات سخت‌افزاری</h4>
+                        <h4>مشاهده محصولات</h4>
                         <div class="kpa-app-pcard__price"><span class="now">ورود به فروشگاه</span></div>
                     </div>
                 </a>

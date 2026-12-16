@@ -24,7 +24,7 @@
             <div class="kp-dash-welcome__brief">
                 <span><strong>{{ $greeting['todayOrders'] }}</strong> سفارش نرم‌افزار</span>
                 <span class="dot"></span>
-                <span><strong>{{ $greeting['todayStoreOrders'] }}</strong> سفارش سخت‌افزار</span>
+                <span><strong>{{ $greeting['todayStoreOrders'] }}</strong> سفارش فروشگاه</span>
                 <span class="dot"></span>
                 <span><strong>{{ $greeting['lowStock'] }}</strong> کم‌موجود</span>
                 <span class="dot"></span>
@@ -41,7 +41,7 @@
             @if($user->canAccessAdminPath('admin/store/products'))
                 <a href="{{ route('store.products.create') }}" class="btn-kp-outline btn-kp-sm">
                     <i class="fas fa-microchip"></i>
-                    محصول سخت‌افزار
+                    محصول فروشگاه
                 </a>
             @endif
             @if($user->canAccessAdminPath('admin/reports'))
@@ -125,13 +125,13 @@
 
     {{-- ================= کارت‌های آماری سخت‌افزار ================= --}}
     <div class="kp-dash-section">
-        <div class="kp-dash-section__title kp-dash-section__title--hw"><i class="fas fa-microchip"></i> سخت‌افزار</div>
-        <a href="{{ route('store.dashboard') }}" class="kp-dash-section__link">داشبورد سخت‌افزار <i class="fas fa-chevron-left" style="font-size:9px"></i></a>
+        <div class="kp-dash-section__title kp-dash-section__title--hw"><i class="fas fa-microchip"></i> فروشگاه</div>
+        <a href="{{ route('store.dashboard') }}" class="kp-dash-section__link">داشبورد فروشگاه <i class="fas fa-chevron-left" style="font-size:9px"></i></a>
     </div>
     <section class="kp-metrics">
         @php
             $storeMetricCards = [
-                ['key' => 'orders', 'title' => 'سفارش سخت‌افزار ماه', 'icon' => 'fas fa-receipt', 'gold' => false,
+                ['key' => 'orders', 'title' => 'سفارش فروشگاه ماه', 'icon' => 'fas fa-receipt', 'gold' => false,
                  'value' => FormatHelper::faNumber($storeMetrics['orders']['value']),
                  'sparkMax' => max(max($storeMetrics['orders']['spark'] ?: [0]), 1), 'inverted' => false],
                 ['key' => 'netSales', 'title' => 'فروش پرداخت‌شده ماه', 'icon' => 'fas fa-sack-dollar', 'gold' => true,
@@ -285,10 +285,10 @@
         <div class="kp-panel">
             <header class="kp-panel__head">
                 <div>
-                    <div class="kp-panel__title"><i class="fas fa-chart-area"></i> روند فروش سخت‌افزار</div>
-                    <p class="kp-panel__sub">فروش پرداخت‌شده و سفارش‌های سخت‌افزار در همان بازه</p>
+                    <div class="kp-panel__title"><i class="fas fa-chart-area"></i> روند فروش</div>
+                    <p class="kp-panel__sub">فروش پرداخت‌شده و سفارش‌های فروشگاه در همان بازه</p>
                 </div>
-                <nav class="kp-chart-range" aria-label="بازه زمانی سخت‌افزار">
+                <nav class="kp-chart-range" aria-label="بازه زمانی">
                     @foreach($ranges as $key => $label)
                         <a href="{{ route('admin.dashboard', ['range' => $key]) }}" class="{{ $range === $key ? 'is-active' : '' }}">{{ $label }}</a>
                     @endforeach
@@ -297,9 +297,9 @@
 
             <div class="kp-chart-summary">
                 <div>
-                    <div style="font-size:10px;color:#758078;">فروش سخت‌افزار دوره</div>
+                    <div style="font-size:10px;color:#758078;">فروش این دوره</div>
                     <div style="font-size:16px;font-weight:800;">{{ FormatHelper::faMoney($storeChart['totalSales']) }}</div>
-                    <div style="font-size:10.5px;color:#8A938E;">{{ FormatHelper::faNumber($storeChart['totalOrders']) }} سفارش سخت‌افزار</div>
+                    <div style="font-size:10.5px;color:#8A938E;">{{ FormatHelper::faNumber($storeChart['totalOrders']) }} سفارش فروشگاه</div>
                 </div>
                 <div class="kp-chart-target">
                     <div class="kp-chart-target__label">تحقق نسبت به میانگین دوره</div>
@@ -312,7 +312,7 @@
 
             <div class="kp-line-chart" id="kp-store-sales-chart"
                  data-points="{{ json_encode($storeChart['series']) }}">
-                <svg id="kp-store-sales-svg" viewBox="0 0 1000 240" preserveAspectRatio="none" role="img" aria-label="نمودار فروش سخت‌افزار"></svg>
+                <svg id="kp-store-sales-svg" viewBox="0 0 1000 240" preserveAspectRatio="none" role="img" aria-label="نمودار فروش"></svg>
                 <div class="kp-chart-tooltip" id="kp-store-chart-tooltip">
                     <div class="kp-chart-tooltip__label" id="kp-store-tooltip-label"></div>
                     <div class="kp-chart-tooltip__value" id="kp-store-tooltip-value"></div>
@@ -324,7 +324,7 @@
         <div class="kp-panel">
             <header class="kp-panel__head" style="padding-bottom:10px;">
                 <div>
-                    <div class="kp-panel__title"><i class="fas fa-warehouse"></i> کم‌موجودی سخت‌افزار
+                    <div class="kp-panel__title"><i class="fas fa-warehouse"></i> کم‌موجودی
                         @if($lowStockProducts->count() > 0)
                             <span class="count-pill">{{ FormatHelper::faNum($lowStockProducts->count()) }}</span>
                         @endif
@@ -462,12 +462,12 @@
         </div>
     </section>
 
-    {{-- ================= جدول سفارش‌های اخیر سخت‌افزار ================= --}}
+    {{-- ================= جدول سفارش‌های اخیر ================= --}}
     <section class="kp-panel kp-table-panel" style="margin-top:14px;">
         <header class="kp-panel__head">
             <div>
-                <div class="kp-panel__title"><i class="fas fa-microchip"></i> سفارش‌های اخیر سخت‌افزار</div>
-                <p class="kp-panel__sub">آخرین سفارش‌های فروشگاه سخت‌افزار</p>
+                <div class="kp-panel__title"><i class="fas fa-microchip"></i> سفارش‌های اخیر</div>
+                <p class="kp-panel__sub">آخرین سفارش‌های فروشگاه</p>
             </div>
             <a href="{{ route('store.orders') }}" class="btn-kp-ghost btn-kp-sm">
                 مشاهده همه <i class="fas fa-chevron-left" style="font-size:9px;"></i>
@@ -534,7 +534,7 @@
                         <td style="white-space:nowrap;color:#758078;font-size:11.5px;">{{ FormatHelper::faDate($order->created_at) }}</td>
                         <td>
                             <div class="kp-row-actions">
-                                <a href="{{ route('store.orders') }}" class="kp-icon-btn kp-icon-btn--view" title="مشاهده در سخت‌افزار">
+                                <a href="{{ route('store.orders') }}" class="kp-icon-btn kp-icon-btn--view" title="مشاهده در فروشگاه">
                                     <i class="far fa-eye"></i>
                                 </a>
                             </div>
@@ -545,8 +545,8 @@
                         <td colspan="7">
                             <div class="kp-mini-empty">
                                 <i class="fas fa-microchip"></i>
-                                <span>هنوز سفارش سخت‌افزاری ثبت نشده است.</span>
-                                <a href="{{ route('store.products') }}" class="btn-kp-primary btn-kp-sm" style="margin-top:6px;">محصولات سخت‌افزار</a>
+                                <span>هنوز سفارش فروشگاه ثبت نشده است.</span>
+                                <a href="{{ route('store.products') }}" class="btn-kp-primary btn-kp-sm" style="margin-top:6px;">محصولات</a>
                             </div>
                         </td>
                     </tr>
@@ -640,21 +640,21 @@
         </div>
     </section>
 
-    {{-- ================= ترکیب درآمد سخت‌افزار ================= --}}
+    {{-- ================= ترکیب درآمد ================= --}}
     <section class="kp-dash-bottom" style="margin-top:14px;">
         <div class="kp-panel" style="grid-column: 1 / -1;">
             <header class="kp-panel__head">
                 <div>
-                    <div class="kp-panel__title"><i class="fas fa-chart-pie"></i> ترکیب درآمد سخت‌افزار</div>
-                    <p class="kp-panel__sub">سهم برندها از فروش پرداخت‌شده سخت‌افزار</p>
+                    <div class="kp-panel__title"><i class="fas fa-chart-pie"></i> ترکیب درآمد</div>
+                    <p class="kp-panel__sub">سهم برندها از فروش پرداخت‌شده</p>
                 </div>
-                <a href="{{ route('store.orders') }}" class="btn-kp-ghost btn-kp-sm">سفارش‌های سخت‌افزار</a>
+                <a href="{{ route('store.orders') }}" class="btn-kp-ghost btn-kp-sm">سفارش‌های فروشگاه</a>
             </header>
 
             @if(count($storeRevenueMix['items']) === 0)
                 <div class="kp-mini-empty">
                     <i class="fas fa-microchip"></i>
-                    <span>هنوز فروش پرداخت‌شده‌ای برای سخت‌افزار ثبت نشده است.</span>
+                    <span>هنوز فروش پرداخت‌شده‌ای برای فروشگاه ثبت نشده است.</span>
                 </div>
             @else
                 <ul style="list-style:none;margin:0;padding:12px 20px 18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;">

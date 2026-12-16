@@ -1,4 +1,4 @@
-@section('title', 'نظرات سخت‌افزار | '.Packages\Settings\Helpers\SettingsHelper::get('site_title'))
+@section('title', 'نظرات فروشگاه | '.Packages\Settings\Helpers\SettingsHelper::get('site_title'))
 
 <div class="kp-store-root">
     @include('livewire.admin.store.partials.page-head', ['title' => 'نظرات', 'crumb' => 'نظرات'])
@@ -6,9 +6,9 @@
     <div class="border border-slate-200 bg-white rounded-2xl shadow-sm overflow-hidden">
         <div class="kp-page-header">
             <div>
-                <div class="kp-store-eyebrow"><i class="fas fa-microchip"></i> مدیریت سخت‌افزار</div>
+                <div class="kp-store-eyebrow"><i class="fas fa-microchip"></i> مدیریت فروشگاه</div>
                 <h4 class="kp-page-title">نظرات محصولات</h4>
-                <p class="kp-page-subtitle">تأیید یا رد بازخورد خریداران سخت‌افزار</p>
+                <p class="kp-page-subtitle">تأیید یا رد بازخورد خریداران</p>
             </div>
         </div>
         <div class="p-4">

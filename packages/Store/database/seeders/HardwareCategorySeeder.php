@@ -34,10 +34,10 @@ class HardwareCategorySeeder extends Seeder
                 [
                     'parent_id' => $parentId,
                     'name' => $row['name'],
-                    'description' => 'دسته سخت‌افزاری مطابق فروشگاه رسمی کویر پرداز ارگ',
+                    'description' => 'دستهی مطابق فروشگاه رسمی کویر پرداز ارگ',
                     'is_active' => (bool) ($row['is_active'] ?? true),
                     'sort_order' => (int) ($row['sort_order'] ?? 0),
-                    'meta_title' => $row['name'].' | فروشگاه سخت‌افزار کویر پرداز ارگ',
+                    'meta_title' => $row['name'].' | فروشگاه کویر پرداز ارگ',
                 ]
             );
             if ($category->trashed()) {
@@ -62,7 +62,7 @@ class HardwareCategorySeeder extends Seeder
                 ['slug' => $slug],
                 [
                     'name' => $brandName,
-                    'description' => 'برند '.$brandName.' در کاتالوگ سخت‌افزار رسمی',
+                    'description' => 'برند '.$brandName.' در کاتالوگ فروشگاه رسمی',
                     'is_active' => true,
                     'sort_order' => $sort++,
                     'meta_title' => $brandName,

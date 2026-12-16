@@ -43,7 +43,7 @@ class MegaMenu extends Component
         $this->menuId = 'kpaMega'.$suffix;
         $this->panelId = 'kpaMegaPanel'.$suffix;
         $this->ctaUrl = $isHardware ? route('shop.index') : route('pricing');
-        $this->ctaLabel = $isHardware ? 'مشاهده همه سخت‌افزار' : 'مشاهده همه نرم‌افزارها';
+        $this->ctaLabel = $isHardware ? 'مشاهده فروشگاه' : 'مشاهده همه نرم‌افزارها';
     }
 
     public function render(): View

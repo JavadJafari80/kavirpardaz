@@ -53,6 +53,7 @@
                             }
                         }
                         $sectionKey = 'sec-'.$mainSection->id;
+                        $sectionLabel = $mainSection->name === 'سخت‌افزار' ? 'فروشگاه' : $mainSection->name;
                         $group = SideBar::sectionGroup($mainSection->name);
                         $directLink = $isDirect ? url($subs->first()->link) : null;
                     @endphp
@@ -73,13 +74,13 @@
                             <a href="{{ $directLink }}" class="kp-nav-link {{ $isMainActive ? 'is-current' : '' }}"
                                @if($isMainActive) aria-current="page" @endif>
                                 <i class="{{ $mainSection->icon }} kp-nav-icon"></i>
-                                <span class="kp-nav-text">{{ $mainSection->name }}</span>
+                                <span class="kp-nav-text">{{ $sectionLabel }}</span>
                             </a>
                         @elseif($hasChildren)
                             <button type="button" class="kp-nav-link" @click="toggleSection('{{ $sectionKey }}')"
                                     :aria-expanded="open.includes('{{ $sectionKey }}').toString()">
                                 <i class="{{ $mainSection->icon }} kp-nav-icon"></i>
-                                <span class="kp-nav-text">{{ $mainSection->name }}</span>
+                                <span class="kp-nav-text">{{ $sectionLabel }}</span>
                                 <span class="kp-nav-count">{{ $subs->count() }}</span>
                                 <i class="fas fa-chevron-down kp-nav-chevron"></i>
                             </button>
@@ -128,7 +129,7 @@
                 </button>
                 <div class="kp-topbar__titles">
                     <nav class="kp-topbar__crumb" aria-label="مسیر راهنما">
-                        <a href="{{ $crumb['sectionUrl'] ?? route('admin.dashboard') }}">{{ $crumb['section'] ?? 'خانه' }}</a>
+                        <a href="{{ $crumb['sectionUrl'] ?? route('admin.dashboard') }}">{{ ($crumb['section'] ?? null) === 'سخت‌افزار' ? 'فروشگاه' : ($crumb['section'] ?? 'خانه') }}</a>
                         @if($crumb['subsection'])
                             <i class="fas fa-chevron-left sep"></i>
                             <span>{{ $crumb['subsection'] }}</span>
@@ -147,7 +148,7 @@
                         $quickActions[] = ['label' => 'سفارش نرم‌افزار', 'route' => route('admin.crm.orders'), 'icon' => 'fas fa-shopping-cart'];
                     }
                     if ($authUser && $authUser->canAccessAdminPath('admin/store/products')) {
-                        $quickActions[] = ['label' => 'محصول سخت‌افزار', 'route' => route('store.products.create'), 'icon' => 'fas fa-microchip'];
+                        $quickActions[] = ['label' => 'محصول فروشگاه', 'route' => route('store.products.create'), 'icon' => 'fas fa-microchip'];
                     }
                     if ($authUser && $authUser->canAccessAdminPath('admin/crm/quotes')) {
                         $quickActions[] = ['label' => 'پیش‌فاکتور جدید', 'route' => route('admin.crm.quotes'), 'icon' => 'fas fa-file-invoice-dollar'];

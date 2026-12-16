@@ -11,7 +11,7 @@ class StoreOrdersList extends AccountPage
 {
     use WithPagination;
 
-    #[Title('سفارش‌های فروشگاه سخت‌افزار | پنل کاربری')]
+    #[Title('سفارش‌های فروشگاه | پنل کاربری')]
     public function render()
     {
         $user = Auth::user();

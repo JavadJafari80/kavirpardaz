@@ -35,7 +35,7 @@
         'account.dashboard' => 'پنل کاربری',
         'account.orders' => 'سفارش‌های من',
         'account.orders.show' => 'جزئیات سفارش',
-        'account.store-orders' => 'سفارش‌های سخت‌افزار',
+        'account.store-orders' => 'سفارش‌های فروشگاه',
         'account.wishlist' => 'علاقه‌مندی‌ها',
         'account.consultations' => 'جلسات مشاوره',
         'account.consultations.show' => 'جزئیات مشاوره',

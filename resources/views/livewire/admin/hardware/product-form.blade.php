@@ -2,7 +2,7 @@
 
 <div class="p-4">
     <div class="kp-page-header">
-        <div><h4 class="kp-page-title">{{ $productId ? 'ویرایش محصول' : 'افزودن محصول سخت‌افزار' }}</h4></div>
+        <div><h4 class="kp-page-title">{{ $productId ? 'ویرایش محصول' : 'افزودن محصول فروشگاه' }}</h4></div>
         <a href="{{ route('hardware.products') }}" class="btn-kp-ghost">بازگشت</a>
     </div>
     @if(session('success'))<div class="kp-flash-item success mb-3">{{ session('success') }}</div>@endif

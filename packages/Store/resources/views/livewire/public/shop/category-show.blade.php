@@ -11,7 +11,7 @@
     <nav class="kpa-breadcrumb" aria-label="مسیر صفحه">
         <a href="{{ route('home') }}">خانه</a>
         <span class="sep">/</span>
-        <a href="{{ route('shop.index') }}">سخت‌افزار</a>
+        <a href="{{ route('shop.index') }}">فروشگاه</a>
         <span class="sep">/</span>
         <span class="current">{{ $category->name }}</span>
     </nav>
@@ -35,7 +35,7 @@
             <i class="fas fa-box-open"></i>
             محصولی در این دسته نیست.
             <div class="mt-3">
-                <a href="{{ route('shop.index') }}" class="kpa-btn kpa-btn--soft kpa-btn--sm">بازگشت به سخت‌افزار</a>
+                <a href="{{ route('shop.index') }}" class="kpa-btn kpa-btn--soft kpa-btn--sm">بازگشت به فروشگاه</a>
             </div>
         </div>
     @else

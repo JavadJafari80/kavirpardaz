@@ -1,4 +1,4 @@
-@section('title', 'دسته‌بندی سخت‌افزار | '.Packages\Settings\Helpers\SettingsHelper::get('site_title'))
+@section('title', 'دسته‌بندی فروشگاه | '.Packages\Settings\Helpers\SettingsHelper::get('site_title'))
 
 <div class="kp-store-root">
     @include('livewire.admin.store.partials.page-head', ['title' => 'دسته‌بندی‌ها', 'crumb' => 'دسته‌بندی‌ها'])
@@ -6,9 +6,9 @@
     <div class="border border-slate-200 bg-white rounded-2xl shadow-sm overflow-hidden">
         <div class="kp-page-header">
             <div>
-                <div class="kp-store-eyebrow"><i class="fas fa-microchip"></i> مدیریت سخت‌افزار</div>
+                <div class="kp-store-eyebrow"><i class="fas fa-microchip"></i> مدیریت فروشگاه</div>
                 <h4 class="kp-page-title">دسته‌بندی‌ها</h4>
-                <p class="kp-page-subtitle">ساختار درختی دسته‌های سخت‌افزار</p>
+                <p class="kp-page-subtitle">ساختار درختی دسته‌ها</p>
             </div>
             <button type="button" class="btn-kp-primary" wire:click="openForm()">
                 <i class="fas fa-plus"></i> دسته جدید
@@ -21,7 +21,7 @@
                 <div class="empty-state-kp">
                     <i class="fas fa-sitemap empty-icon"></i>
                     <h3>دسته‌ای ثبت نشده</h3>
-                    <p>اولین دسته سخت‌افزار را بسازید.</p>
+                    <p>اولین دسته را بسازید.</p>
                 </div>
             @else
                 <div class="kp-table-wrap">

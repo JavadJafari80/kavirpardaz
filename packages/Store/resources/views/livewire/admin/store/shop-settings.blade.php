@@ -1,4 +1,4 @@
-@section('title', 'تنظیمات سخت‌افزار | '.Packages\Settings\Helpers\SettingsHelper::get('site_title'))
+@section('title', 'تنظیمات فروشگاه | '.Packages\Settings\Helpers\SettingsHelper::get('site_title'))
 
 <div class="kp-store-root">
     @include('livewire.admin.store.partials.page-head', ['title' => 'تنظیمات', 'crumb' => 'تنظیمات'])
@@ -6,8 +6,8 @@
     <div class="border border-slate-200 bg-white rounded-2xl shadow-sm overflow-hidden" style="max-width:720px">
         <div class="kp-page-header">
             <div>
-                <div class="kp-store-eyebrow"><i class="fas fa-microchip"></i> مدیریت سخت‌افزار</div>
-                <h4 class="kp-page-title">تنظیمات سخت‌افزار</h4>
+                <div class="kp-store-eyebrow"><i class="fas fa-microchip"></i> مدیریت فروشگاه</div>
+                <h4 class="kp-page-title">تنظیمات فروشگاه</h4>
                 <p class="kp-page-subtitle">عنوان، پشتیبانی و پارامترهای رزرو موجودی</p>
             </div>
         </div>
@@ -16,7 +16,7 @@
 
             <div class="grid grid-cols-1 gap-3">
                 <div>
-                    <label class="mb-1 block text-xs font-medium text-kp-text-500">عنوان بخش سخت‌افزار</label>
+                    <label class="mb-1 block text-xs font-medium text-kp-text-500">عنوان فروشگاه</label>
                     <input class="w-full input-kp" wire:model="shopTitle">
                 </div>
                 <div>

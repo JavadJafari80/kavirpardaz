@@ -176,13 +176,13 @@
 
 @if($showForm)
 <div class="kp-modal-overlay" wire:click.self="closeForm">
-    <div class="kp-modal" style="max-width: 820px;">
+    <div class="kp-modal" style="max-width: 980px;">
         <div class="kp-modal-header">
             <h5 class="kp-modal-title">{{ $editingId ? 'ویرایش محصول' : 'افزودن محصول جدید' }}</h5>
             <button type="button" wire:click="closeForm" class="kp-modal-close"><i class="fas fa-times"></i></button>
         </div>
 
-        <form wire:submit.prevent="saveProduct">
+        <form x-data @submit.prevent="if (window.KpRichEditor) { await window.KpRichEditor.syncWire($wire) } await $wire.saveProduct()">
             <div class="kp-modal-body">
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
                 <div>
@@ -364,7 +364,8 @@
 
             <div class="mb-4">
                 <label class="form-label">توضیحات کامل</label>
-                <textarea wire:model="description" rows="4" class="input-kp kp-textarea"></textarea>
+                <p class="form-hint mb-2">ویرایشگر متن برای تیتر، لیست، جدول، تصویر، لینک و تراز فارسی</p>
+                <livewire:components.ck-editor :model="'description'" :value="$description" :key="'catalog-desc-'.($editingId ?? 'new')" />
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
@@ -535,5 +536,17 @@
         </form>
     </div>
 </div>
+@script
+<script>
+    const syncDescription = ({ model, value }) => {
+        if (model === 'description') {
+            $wire.set('description', value ?? '');
+        }
+    };
+
+    $wire.on('rich-editor-updated', syncDescription);
+    $wire.on('ckeditor-updated', syncDescription);
+</script>
+@endscript
 @endif
 </div>

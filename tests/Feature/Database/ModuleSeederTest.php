@@ -8,6 +8,7 @@ use Database\Seeders\DatabaseSeeder;
 use Database\Seeders\DemoDataSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Storage;
+use Packages\Catalog\Database\Seeders\SepidarBookProductSeeder;
 use Packages\Catalog\Database\Seeders\SepidarEducationalProductSeeder;
 use Packages\Catalog\Models\Product;
 use Packages\Catalog\Models\ProductCategory;
@@ -49,6 +50,7 @@ class ModuleSeederTest extends TestCase
         $this->assertFileExists(public_path($sepidar->hero_image));
 
         $this->assertTrue(Product::query()->where('slug', SepidarEducationalProductSeeder::SLUG)->exists());
+        $this->assertTrue(Product::query()->where('slug', SepidarBookProductSeeder::SLUG)->exists());
 
         $hardwareImage = StoreProduct::query()->whereHas('images')->first();
         $this->assertNotNull($hardwareImage);

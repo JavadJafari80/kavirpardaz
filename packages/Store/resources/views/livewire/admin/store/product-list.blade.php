@@ -1,4 +1,4 @@
-@section('title', 'محصولات سخت‌افزار | '.Packages\Settings\Helpers\SettingsHelper::get('site_title'))
+@section('title', 'محصولات | '.Packages\Settings\Helpers\SettingsHelper::get('site_title'))
 
 @php
     $stockLabels = [
@@ -14,9 +14,9 @@
     <div class="border border-slate-200 bg-white rounded-2xl shadow-sm overflow-hidden">
         <div class="kp-page-header">
             <div>
-                <div class="kp-store-eyebrow"><i class="fas fa-microchip"></i> مدیریت سخت‌افزار</div>
-                <h4 class="kp-page-title">محصولات سخت‌افزار</h4>
-                <p class="kp-page-subtitle">مدیریت کاتالوگ سخت‌افزار مستقل از نرم‌افزار</p>
+                <div class="kp-store-eyebrow"><i class="fas fa-microchip"></i> مدیریت فروشگاه</div>
+                <h4 class="kp-page-title">محصولات</h4>
+                <p class="kp-page-subtitle">مدیریت کاتالوگ فروشگاه مستقل از نرم‌افزار</p>
             </div>
             <div class="d-flex gap-2 flex-wrap">
                 <button type="button" class="btn-kp-ghost" wire:click="exportCsv">

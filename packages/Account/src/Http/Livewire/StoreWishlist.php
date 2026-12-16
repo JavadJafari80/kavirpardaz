@@ -8,7 +8,7 @@ use Livewire\Attributes\Title;
 
 class StoreWishlist extends AccountPage
 {
-    #[Title('علاقه‌مندی‌های سخت‌افزار | پنل کاربری')]
+    #[Title('علاقه‌مندی‌های فروشگاه | پنل کاربری')]
     public function remove(int $productId): void
     {
         Wishlist::where('user_id', Auth::id())->where('product_id', $productId)->delete();

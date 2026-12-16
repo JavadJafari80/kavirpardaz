@@ -20,7 +20,7 @@
         <span class="kpa-app-cart__tip-icon"><i class="fas fa-truck"></i></span>
         <div>
             <strong>ارسال و پشتیبانی تخصصی</strong>
-            <p>پس از ثبت سفارش سخت‌افزار، موجودی و قیمت از سرور تأیید می‌شود و تیم کویر پرداز ارگ پیگیری می‌کند.</p>
+            <p>پس از ثبت سفارش فروشگاه، موجودی و قیمت از سرور تأیید می‌شود و تیم کویر پرداز ارگ پیگیری می‌کند.</p>
         </div>
     </div>
 
@@ -89,7 +89,7 @@
     <nav class="kpa-breadcrumb" aria-label="مسیر صفحه">
         <a href="{{ route('home') }}">خانه</a>
         <span class="sep">/</span>
-        <a href="{{ route('shop.index') }}">سخت‌افزار</a>
+        <a href="{{ route('shop.index') }}">فروشگاه</a>
         <span class="sep">/</span>
         <span class="current">سبد خرید</span>
     </nav>
@@ -105,7 +105,7 @@
             <i class="fas fa-shopping-basket"></i>
             سبد خرید خالی است.
             <div class="mt-3">
-                <a href="{{ route('shop.index') }}" class="kpa-btn kpa-btn--primary kpa-btn--sm">بازگشت به سخت‌افزار</a>
+                <a href="{{ route('shop.index') }}" class="kpa-btn kpa-btn--primary kpa-btn--sm">بازگشت به فروشگاه</a>
             </div>
         </div>
     @else

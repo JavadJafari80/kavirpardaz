@@ -34,7 +34,7 @@
 
 <div class="kp-spf">
     <nav class="kp-spf__crumb" aria-label="مسیر">
-        <a href="{{ route('store.dashboard') }}">سخت‌افزار</a>
+        <a href="{{ route('store.dashboard') }}">فروشگاه</a>
         <span class="sep">/</span>
         <a href="{{ route('store.products') }}">محصولات</a>
         <span class="sep">/</span>
@@ -45,7 +45,7 @@
         <div class="kp-spf__header-main">
             <div class="kp-spf__eyebrow">
                 <i class="fas fa-microchip"></i>
-                {{ $productId ? 'ویرایش محصول سخت‌افزار' : 'ایجاد محصول سخت‌افزار' }}
+                {{ $productId ? 'ویرایش محصول فروشگاه' : 'ایجاد محصول فروشگاه' }}
             </div>
             <h1 class="kp-spf__title">{{ $name !== '' ? $name : 'محصول جدید بدون عنوان' }}</h1>
             <p class="kp-spf__sub">هر بخش را جدا تکمیل کنید؛ ذخیره نهایی همه تغییرات را ثبت می‌کند.</p>
@@ -53,7 +53,7 @@
         <div class="kp-spf__header-actions">
             @if ($productId && $publishStatus === StoreProduct::PUBLISH_PUBLISHED && $product?->slug)
                 <a href="{{ route('shop.product', $product->slug) }}" target="_blank" class="btn-kp-ghost btn-kp-sm">
-                    <i class="fas fa-external-link-alt"></i> مشاهده در سخت‌افزار
+                    <i class="fas fa-external-link-alt"></i> مشاهده در فروشگاه
                 </a>
             @endif
             <a href="{{ route('store.products') }}" class="btn-kp-ghost btn-kp-sm">بازگشت</a>
@@ -164,7 +164,7 @@
                                         <option value="{{ $cid }}">{{ $flatCategories[(int) $cid] ?? ('#'.$cid) }}</option>
                                     @endforeach
                                 </select>
-                                <p class="form-hint">برای مسیر سخت‌افزار و فیلتر اصلی استفاده می‌شود.</p>
+                                <p class="form-hint">برای مسیر فروشگاه و فیلتر اصلی استفاده می‌شود.</p>
                             </div>
                             <div class="kp-spf__field">
                                 <label class="form-label">وضعیت انتشار</label>
@@ -191,7 +191,7 @@
                             <label class="kp-spf__toggle">
                                 <input type="checkbox" wire:model.live="showInShop">
                                 <span>
-                                    <strong>نمایش در سخت‌افزار</strong>
+                                    <strong>نمایش در فروشگاه</strong>
                                     <small>در `/shop` قابل مشاهده باشد</small>
                                 </span>
                             </label>
@@ -280,7 +280,7 @@
 
                     @if ($tab === 'attributes')
                         <div class="kp-spf__section-tools">
-                            <p class="form-hint mb-0">ویژگی‌هایی مثل رم و ظرفیت برای فیلتر سخت‌افزار.</p>
+                            <p class="form-hint mb-0">ویژگی‌هایی مثل رم و ظرفیت برای فیلتر فروشگاه.</p>
                             <button type="button" class="btn-kp-ghost btn-kp-sm" wire:click="addAttributeRow">
                                 <i class="fas fa-plus"></i> افزودن ویژگی
                             </button>
@@ -457,7 +457,7 @@
                         <dd>{{ $manageStock ? number_format((int) $stockQty).' عدد' : 'بدون مدیریت' }}</dd>
                     </div>
                     <div>
-                        <dt>سخت‌افزار</dt>
+                        <dt>فروشگاه</dt>
                         <dd>{{ $showInShop ? 'نمایش داده می‌شود' : 'مخفی' }}</dd>
                     </div>
                     <div>
