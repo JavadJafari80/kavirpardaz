@@ -152,8 +152,7 @@
             @endif
             <div class="kpa-am__panel" data-am-panel data-am-owner="{{ $uid }}" hidden>
                 <div class="kpa-am__links">
-                    <a href="{{ route('login') }}" class="kpa-am__link" data-am-close><i class="fas fa-right-to-bracket"></i><span>ورود به حساب</span></a>
-                    <a href="{{ route('register') }}" class="kpa-am__link" data-am-close><i class="fas fa-user-plus"></i><span>ثبت‌نام</span></a>
+                    <a href="{{ route('login') }}" class="kpa-am__link" data-am-close><i class="fas fa-right-to-bracket"></i><span>ورود / ثبت‌نام</span></a>
                     <a href="{{ route('consultation.booking') }}" class="kpa-am__link" data-am-close><i class="far fa-calendar-plus"></i><span>ثبت درخواست مشاوره</span></a>
                 </div>
             </div>
@@ -223,8 +222,7 @@
             </button>
             <div class="kpa-am__mpanel" data-am-panel hidden>
                 <div class="kpa-am__links">
-                    <a href="{{ route('login') }}" class="kpa-am__link" data-am-close><i class="fas fa-right-to-bracket"></i><span>ورود به حساب</span></a>
-                    <a href="{{ route('register') }}" class="kpa-am__link" data-am-close><i class="fas fa-user-plus"></i><span>ثبت‌نام</span></a>
+                    <a href="{{ route('login') }}" class="kpa-am__link" data-am-close><i class="fas fa-right-to-bracket"></i><span>ورود / ثبت‌نام</span></a>
                     <a href="{{ route('consultation.booking') }}" class="kpa-am__link" data-am-close><i class="far fa-calendar-plus"></i><span>ثبت درخواست مشاوره</span></a>
                 </div>
             </div>

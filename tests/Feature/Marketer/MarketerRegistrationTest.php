@@ -127,10 +127,10 @@ class MarketerRegistrationTest extends TestCase
             ->assertRedirect(route('affiliate.start'));
     }
 
-    public function test_guest_marketer_start_goes_to_site_register_with_affiliate_intended(): void
+    public function test_guest_marketer_start_goes_to_site_login_with_affiliate_intended(): void
     {
         $this->get(route('affiliate.start'))
-            ->assertRedirect(route('register'));
+            ->assertRedirect(route('login'));
 
         $this->assertSame(route('affiliate', ['apply' => 1]), session('url.intended'));
     }

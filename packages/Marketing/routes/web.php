@@ -21,7 +21,7 @@ Route::middleware('web')->group(function () {
 
     /**
      * Entry for marketer signup CTAs.
-     * - Guest → /register or /login, then back to /affiliate?apply=1
+     * - Guest → /login, then back to /affiliate?apply=1
      * - Approved marketer → marketer panel
      * - Pending marketer → pending workflow
      * - Logged-in user without profile → apply form on /affiliate
@@ -44,7 +44,7 @@ Route::middleware('web')->group(function () {
 
         session()->put('url.intended', $applyUrl);
 
-        return redirect()->route($request->query('to') === 'login' ? 'login' : 'register');
+        return redirect()->route('login');
     })->name('affiliate.start');
 
     // Old marketer OTP register URL — never serve it; send through start flow.

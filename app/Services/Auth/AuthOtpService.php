@@ -29,6 +29,9 @@ class AuthOtpService
 
     public const PURPOSE_REGISTER = 'register';
 
+    /** One code for both an existing account and a first visit. */
+    public const PURPOSE_ACCESS = 'access';
+
     public function __construct(private SmsPatternDispatcher $sms) {}
 
     public function normalize(string $raw): ?string
@@ -65,17 +68,19 @@ class AuthOtpService
             ]);
         }
 
-        if ($purpose === self::PURPOSE_REGISTER) {
-            if (! SettingsHelper::get('allow_registration', true)) {
-                throw ValidationException::withMessages([
-                    'phone' => 'ثبت‌نام در حال حاضر غیرفعال است.',
-                ]);
-            }
-            if ($user) {
-                throw ValidationException::withMessages([
-                    'phone' => 'این شماره قبلاً ثبت شده است. وارد شوید.',
-                ]);
-            }
+        $openingAccount = $purpose === self::PURPOSE_REGISTER
+            || ($purpose === self::PURPOSE_ACCESS && ! $user);
+
+        if ($openingAccount && ! SettingsHelper::get('allow_registration', true)) {
+            throw ValidationException::withMessages([
+                'phone' => 'ثبت‌نام در حال حاضر غیرفعال است.',
+            ]);
+        }
+
+        if ($purpose === self::PURPOSE_REGISTER && $user) {
+            throw ValidationException::withMessages([
+                'phone' => 'این شماره قبلاً ثبت شده است. وارد شوید.',
+            ]);
         }
 
         $sendKey = $this->sendRateKey($purpose, $mobile);
@@ -107,7 +112,7 @@ class AuthOtpService
             return $mobile;
         }
 
-        $event = $purpose === self::PURPOSE_LOGIN ? 'auth.login_otp' : 'auth.register_otp';
+        $event = $openingAccount ? 'auth.register_otp' : 'auth.login_otp';
         $result = $this->sms->send(
             $event,
             $mobile,
@@ -206,6 +211,41 @@ class AuthOtpService
         Cache::forget($key);
 
         return $mobile;
+    }
+
+    /**
+     * Verify the shared access code, then sign in the existing account or open a new one.
+     */
+    public function accountExists(string $rawMobile): bool
+    {
+        $mobile = $this->normalize($rawMobile);
+
+        return $mobile !== null && User::query()->where('phone', $mobile)->exists();
+    }
+
+    public function authenticate(string $rawMobile, string $code, bool $remember = true, ?string $name = null, ?string $lastName = null): User
+    {
+        $mobile = $this->verifyCode(self::PURPOSE_ACCESS, $rawMobile, $code);
+        $user = User::query()->where('phone', $mobile)->first();
+
+        if ($user) {
+            Auth::login($user, $remember);
+            $this->regenerateSession();
+            Cache::forget($this->verifiedKey(self::PURPOSE_ACCESS, $mobile));
+
+            return $user;
+        }
+
+        if (! SettingsHelper::get('allow_registration', true)) {
+            throw ValidationException::withMessages([
+                'phone' => 'ثبت‌نام در حال حاضر غیرفعال است.',
+            ]);
+        }
+
+        Cache::put($this->verifiedKey(self::PURPOSE_REGISTER, $mobile), true, self::TTL_SECONDS);
+        Cache::forget($this->verifiedKey(self::PURPOSE_ACCESS, $mobile));
+
+        return $this->register($mobile, $code, (string) $name, $lastName);
     }
 
     public function login(string $rawMobile, string $code, bool $remember = true): User

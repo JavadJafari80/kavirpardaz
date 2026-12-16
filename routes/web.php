@@ -7,7 +7,6 @@ use Packages\Sales\Http\Controllers\CheckoutController;
 use App\Http\Controllers\Public\RahkaranController;
 use App\Http\Controllers\Public\SandboxGatewayController;
 use App\Livewire\Auth\PhoneLogin;
-use App\Livewire\Auth\PhoneRegister;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
@@ -19,7 +18,7 @@ Auth::routes(['verify' => true, 'login' => false, 'register' => false]);
 
 Route::middleware('guest')->group(function () {
     Route::get('login', PhoneLogin::class)->name('login');
-    Route::get('register', PhoneRegister::class)->name('register');
+    Route::get('register', fn () => redirect()->route('login'))->name('register');
 });
 
 // Rahkaran intro pages (inquiry-only — no calculator/cart). Must be before {slug} catch-alls.

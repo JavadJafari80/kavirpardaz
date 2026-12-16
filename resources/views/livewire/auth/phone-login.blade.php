@@ -1,14 +1,17 @@
-<div class="kpa-auth-box" @if($step === 'otp' && $resendIn > 0) wire:poll.1s="tick" @endif>
+<div class="kpa-auth-box">
     <h1 class="kpa-auth-box__title">
-        {{ $step === 'otp' ? 'تأیید شماره موبایل' : 'ورود به حساب کاربری' }}
+        {{ $step === 'otp' ? 'تأیید شماره موبایل' : 'ورود / ثبت‌نام' }}
     </h1>
     <p class="kpa-auth-box__sub">
         @if($step === 'phone')
-            برای ورود، شماره موبایل خود را وارد کنید.
+            شماره موبایل خود را وارد کنید. اگر حساب داشته باشید وارد می‌شوید و در غیر این صورت حساب شما ساخته می‌شود.
         @else
             کد تأیید به شماره
             <strong dir="ltr">{{ $phone }}</strong>
             پیامک شد.
+            @if($needsProfile)
+                نام و نام خانوادگی خود را هم وارد کنید.
+            @endif
         @endif
     </p>
 
@@ -38,12 +41,34 @@
             </label>
 
             <button type="submit" class="kpa-btn" wire:loading.attr="disabled" wire:target="sendCode">
-                <span wire:loading.remove wire:target="sendCode">ورود</span>
+                <span wire:loading.remove wire:target="sendCode">ادامه</span>
                 <span wire:loading wire:target="sendCode">در حال ارسال کد…</span>
             </button>
         </form>
     @else
         <form wire:submit="verify">
+            @if($needsProfile)
+                <div class="kpa-field">
+                    <label class="kpa-label" for="login-name">نام</label>
+                    <input id="login-name"
+                           type="text"
+                           autocomplete="given-name"
+                           wire:model="name"
+                           autofocus
+                           class="kpa-input @error('name') is-invalid @enderror">
+                    @error('name') <div class="kpa-error">{{ $message }}</div> @enderror
+                </div>
+                <div class="kpa-field">
+                    <label class="kpa-label" for="login-last-name">نام خانوادگی</label>
+                    <input id="login-last-name"
+                           type="text"
+                           autocomplete="family-name"
+                           wire:model="lastName"
+                           class="kpa-input @error('lastName') is-invalid @enderror">
+                    @error('lastName') <div class="kpa-error">{{ $message }}</div> @enderror
+                </div>
+            @endif
+
             <div class="kpa-field">
                 <label class="kpa-label" for="login-otp">کد تأیید</label>
                 <input id="login-otp"
@@ -54,7 +79,7 @@
                        wire:model="otp"
                        placeholder="------"
                        dir="ltr"
-                       autofocus
+                       @unless($needsProfile) autofocus @endunless
                        class="kpa-input kpa-input--otp @error('otp') is-invalid @enderror">
                 @error('otp') <div class="kpa-error">{{ $message }}</div> @enderror
             </div>
@@ -66,31 +91,42 @@
                 </div>
             @endif
 
-            <button type="submit" class="kpa-btn" wire:loading.attr="disabled">
+            <button type="submit" class="kpa-btn" wire:loading.attr="disabled" wire:target="verify">
                 <span wire:loading.remove wire:target="verify">تأیید و ورود</span>
                 <span wire:loading wire:target="verify">در حال بررسی…</span>
             </button>
 
-            <div class="kpa-auth-box__meta">
+            <div
+                class="kpa-auth-box__meta"
+                x-data="{
+                    left: {{ $this->resendSecondsRemaining() }},
+                    timer: null,
+                    start() {
+                        this.stop()
+                        this.timer = setInterval(() => {
+                            if (this.left > 0) this.left--
+                            if (this.left <= 0) this.stop()
+                        }, 1000)
+                    },
+                    stop() {
+                        if (this.timer) clearInterval(this.timer)
+                        this.timer = null
+                    },
+                }"
+                x-init="start()"
+                x-on:otp-resent.window="left = 60; start()"
+            >
                 <button type="button" wire:click="backToPhone">ویرایش شماره</button>
                 <span>·</span>
-                @if($resendIn > 0)
-                    <span>{{ $resendIn }} ثانیه تا ارسال مجدد</span>
-                @else
-                    <button type="button" wire:click="resend">ارسال مجدد کد</button>
-                @endif
+                <span x-show="left > 0" x-cloak><span x-text="left"></span> ثانیه تا ارسال مجدد</span>
+                <button type="button" wire:click="resend" x-show="left <= 0" x-cloak>ارسال مجدد کد</button>
             </div>
         </form>
     @endif
 
     <p class="kpa-auth-box__legal">
-        ورود شما به معنای پذیرش
+        ادامه به معنای پذیرش
         <a href="{{ route('home') }}">شرایط استفاده</a>
         از کویر پرداز ارگ است.
     </p>
-
-    <div class="kpa-auth-box__switch">
-        حساب کاربری ندارید؟
-        <a href="{{ route('register') }}">ثبت‌نام</a>
-    </div>
 </div>

@@ -21,8 +21,8 @@ class AccountMenuTest extends AccountTestCase
     {
         $this->get(route('home'))
             ->assertOk()
-            ->assertSee('ورود به حساب')
-            ->assertSee('ثبت‌نام')
+            ->assertSee('ورود / ثبت‌نام')
+            ->assertDontSee('>ثبت‌نام<', false)
             ->assertSee('ثبت درخواست مشاوره')
             ->assertDontSee('داشبورد من');
     }
