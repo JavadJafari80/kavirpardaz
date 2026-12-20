@@ -24,6 +24,13 @@ class RahkaranPagesTest extends TestCase
             ->assertOk()
             ->assertSee('راهکاران ابری')
             ->assertSee('درخواست مشاوره')
+            ->assertSee('دفترکل')
+            ->assertSee('فروش داخلی')
+            ->assertSee('بهای تمام‌شده')
+            ->assertSee('مدیریت مکاتبات')
+            ->assertSee('درخواست دمو')
+            ->assertSee('استعلام')
+            ->assertSee('خانواده راهکاران')
             ->assertDontSee('افزودن به سبد')
             ->assertDontSee('ماشین‌حساب قیمت');
     }
@@ -42,6 +49,26 @@ class RahkaranPagesTest extends TestCase
             ->assertOk()
             ->assertDontSee('راهکاران On-Premise')
             ->assertDontSee('مدل دیگر خانواده راهکاران');
+    }
+
+    public function test_demo_request_creates_lead(): void
+    {
+        $this->from(route('products.rahkaran.cloud'))
+            ->post(route('products.rahkaran.inquire'), [
+                'variant' => 'cloud',
+                'request_type' => 'demo',
+                'name' => 'کاربر دمو',
+                'phone' => '09123334455',
+                'company' => 'شرکت نمونه',
+                'message' => 'درخواست دمو راهکاران',
+                'website' => '',
+            ])
+            ->assertRedirect();
+
+        $this->assertDatabaseHas('leads', [
+            'full_name' => 'کاربر دمو',
+            'interested_service' => 'درخواست دمو راهکاران ابری',
+        ]);
     }
 
     public function test_inquiry_form_creates_lead(): void

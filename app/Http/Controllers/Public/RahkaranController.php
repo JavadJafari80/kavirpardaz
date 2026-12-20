@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use Packages\Customers\Models\Lead;
 use Packages\Catalog\Models\Product;
 use App\Services\ActivityLogger;
+use App\Services\Content\RahkaranCloudCatalog;
 use App\Services\Content\RahkaranPageContent;
 use Packages\Customers\Services\LeadService;
 use Illuminate\Http\Request;
@@ -28,6 +29,7 @@ class RahkaranController extends Controller
     {
         $validated = $request->validate([
             'variant' => 'required|in:cloud,on-premise',
+            'request_type' => 'nullable|in:consultation,quote,demo',
             'name' => 'required|string|max:100',
             'phone' => 'required|string|max:30',
             'company' => 'nullable|string|max:100',
@@ -47,6 +49,12 @@ class RahkaranController extends Controller
         abort_unless($product, 404);
 
         $label = $product->name;
+        $requestType = $validated['request_type'] ?? 'consultation';
+        $requestLabel = match ($requestType) {
+            'quote' => 'استعلام',
+            'demo' => 'درخواست دمو',
+            default => 'درخواست مشاوره',
+        };
 
         $leadService->create([
             'full_name' => $validated['name'],
@@ -55,8 +63,8 @@ class RahkaranController extends Controller
             'email' => null,
             'source' => Lead::SOURCE_CONSULTATION,
             'product_id' => $product->id,
-            'interested_service' => 'درخواست مشاوره '.$label,
-            'internal_notes' => trim(($validated['message'] ?? '')."\n[منبع: صفحه معرفی ".$label.']'),
+            'interested_service' => $requestLabel.' '.$label,
+            'internal_notes' => trim(($validated['message'] ?? '')."\n[منبع: صفحه معرفی ".$label.' | نوع درخواست: '.$requestLabel.']'),
             'priority' => Lead::PRIORITY_MEDIUM,
         ]);
 
@@ -89,6 +97,7 @@ class RahkaranController extends Controller
             'contactPhone' => $contactPhone,
             'contactPhoneTel' => preg_replace('/\D+/', '', (string) $contactPhone),
             'sibling' => $content->sibling($variant),
+            'catalog' => $variant === 'cloud' ? app(RahkaranCloudCatalog::class)->catalog() : null,
         ]);
     }
 }
