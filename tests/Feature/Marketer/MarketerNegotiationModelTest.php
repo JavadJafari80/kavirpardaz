@@ -62,7 +62,7 @@ class MarketerNegotiationModelTest extends TestCase
         $this->assertDatabaseHas('customers', ['id' => $negotiation->customer_id, 'marketer_user_id' => $this->marketer->id]);
     }
 
-    public function test_orders_for_different_companies_same_negotiation(): void
+    public function test_negotiation_accepts_only_one_order(): void
     {
         $service = app(MarketerNegotiationService::class);
         $orders = app(MarketerOrderService::class);
@@ -79,14 +79,13 @@ class MarketerNegotiationModelTest extends TestCase
 
         $companies = $negotiation->companies()->orderBy('companies.id')->get();
         $order1 = $orders->createDraft($this->marketer, $negotiation, $companies[0], $this->sepidar);
-        $order2 = $orders->createDraft($this->marketer, $negotiation, $companies[1], $this->dasht);
-        $order3 = $orders->createDraft($this->marketer, $negotiation, $companies[0], $this->cloud);
 
         $this->assertSame($companies[0]->id, (int) $order1->company_id);
-        $this->assertSame($companies[1]->id, (int) $order2->company_id);
-        $this->assertSame($companies[0]->id, (int) $order3->company_id);
         $this->assertSame($negotiation->id, (int) $order1->negotiation_id);
-        $this->assertCount(3, MarketerOrder::query()->where('negotiation_id', $negotiation->id)->get());
+        $this->assertCount(1, MarketerOrder::query()->where('negotiation_id', $negotiation->id)->get());
+
+        $this->expectException(ValidationException::class);
+        $orders->createDraft($this->marketer, $negotiation, $companies[1], $this->dasht);
     }
 
     public function test_cannot_attach_foreign_company_to_order(): void

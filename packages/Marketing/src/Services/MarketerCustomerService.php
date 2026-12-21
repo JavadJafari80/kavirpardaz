@@ -24,7 +24,7 @@ class MarketerCustomerService
     /**
      * @param  array<string, mixed>  $data
      */
-    public function createForMarketer(User $marketer, array $data): Customer
+    public function createForMarketer(User $marketer, array $data, bool $syncNegotiation = true): Customer
     {
         $this->assertApprovedMarketer($marketer);
 
@@ -56,7 +56,7 @@ class MarketerCustomerService
             ]);
         }
 
-        return DB::transaction(function () use ($marketer, $data, $mobile, $nationalId, $companyNationalId, $economicCode, $probability, $estimated) {
+        return DB::transaction(function () use ($marketer, $data, $mobile, $nationalId, $companyNationalId, $economicCode, $probability, $estimated, $syncNegotiation) {
             $this->assertNotDuplicate($mobile, $nationalId, $companyNationalId, $economicCode);
 
             $first = trim((string) ($data['first_name'] ?? ''));
@@ -111,42 +111,47 @@ class MarketerCustomerService
                 'lead_id' => $lead?->id,
             ]);
 
-            // Dual-write: keep new negotiation/company model in sync for legacy callers.
-            $negotiation = \Packages\Marketing\Models\MarketerNegotiation::query()->create([
-                'customer_id' => $customer->id,
-                'marketer_user_id' => $marketer->id,
-                'status' => $customer->negotiation_status ?: \Packages\Marketing\Models\MarketerNegotiation::STATUS_NEW,
-                'purchase_probability' => $probability,
-                'estimated_amount' => $estimated,
-                'notes' => $data['negotiation_notes'] ?? null,
-                'negotiation_date' => $data['negotiation_date'] ?? now()->toDateString(),
-                'interested_product_id' => $data['interested_product_id'] ?? null,
-                'source' => Customer::SOURCE_MARKETER,
-                'lead_id' => $lead?->id,
-            ]);
+            $negotiationId = null;
 
-            $hasCompany = filled($data['company_name'] ?? null)
-                || filled($companyNationalId)
-                || filled($economicCode)
-                || filled($data['registration_code'] ?? null)
-                || filled($data['company_address'] ?? null);
+            if ($syncNegotiation) {
+                // Dual-write: keep new negotiation/company model in sync for legacy callers.
+                $negotiation = \Packages\Marketing\Models\MarketerNegotiation::query()->create([
+                    'customer_id' => $customer->id,
+                    'marketer_user_id' => $marketer->id,
+                    'status' => $customer->negotiation_status ?: \Packages\Marketing\Models\MarketerNegotiation::STATUS_NEW,
+                    'purchase_probability' => $probability,
+                    'estimated_amount' => $estimated,
+                    'notes' => $data['negotiation_notes'] ?? null,
+                    'negotiation_date' => $data['negotiation_date'] ?? now()->toDateString(),
+                    'interested_product_id' => $data['interested_product_id'] ?? null,
+                    'source' => Customer::SOURCE_MARKETER,
+                    'lead_id' => $lead?->id,
+                ]);
+                $negotiationId = $negotiation->id;
 
-            if ($hasCompany) {
-                $company = \Packages\Marketing\Models\Company::query()->create([
-                    'name' => (string) ($data['company_name'] ?? ('شرکت '.$fullName)),
-                    'company_national_id' => $companyNationalId,
-                    'registration_code' => $data['registration_code'] ?? null,
-                    'economic_code' => $economicCode,
-                    'address' => $data['company_address'] ?? null,
-                    'postal_code' => $data['company_postal_code'] ?? null,
-                ]);
-                $negotiation->companies()->attach($company->id);
-            } else {
-                // Ensure at least one placeholder company so order drafts remain possible.
-                $company = \Packages\Marketing\Models\Company::query()->create([
-                    'name' => 'شرکت پیش‌فرض '.$fullName,
-                ]);
-                $negotiation->companies()->attach($company->id);
+                $hasCompany = filled($data['company_name'] ?? null)
+                    || filled($companyNationalId)
+                    || filled($economicCode)
+                    || filled($data['registration_code'] ?? null)
+                    || filled($data['company_address'] ?? null);
+
+                if ($hasCompany) {
+                    $company = \Packages\Marketing\Models\Company::query()->create([
+                        'name' => (string) ($data['company_name'] ?? ('شرکت '.$fullName)),
+                        'company_national_id' => $companyNationalId,
+                        'registration_code' => $data['registration_code'] ?? null,
+                        'economic_code' => $economicCode,
+                        'address' => $data['company_address'] ?? null,
+                        'postal_code' => $data['company_postal_code'] ?? null,
+                    ]);
+                    $negotiation->companies()->attach($company->id);
+                } else {
+                    // Ensure at least one placeholder company so order drafts remain possible.
+                    $company = \Packages\Marketing\Models\Company::query()->create([
+                        'name' => 'شرکت پیش‌فرض '.$fullName,
+                    ]);
+                    $negotiation->companies()->attach($company->id);
+                }
             }
 
             ActivityLogger::log(
@@ -154,7 +159,7 @@ class MarketerCustomerService
                 'ثبت مشتری توسط بازاریاب',
                 'marketer',
                 $customer,
-                ['marketer_user_id' => $marketer->id, 'negotiation_id' => $negotiation->id]
+                ['marketer_user_id' => $marketer->id, 'negotiation_id' => $negotiationId]
             );
 
             return $customer;

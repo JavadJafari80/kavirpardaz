@@ -8,6 +8,7 @@ use Packages\Marketing\Models\MarketerNegotiation;
 use Packages\Marketing\Models\MarketerOrder;
 use Packages\Marketing\Services\MarketerActivityService;
 use Packages\Marketing\Services\MarketerNegotiationService;
+use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Title;
 
 #[Title('جزئیات مذاکره | پنل بازاریاب')]
@@ -39,6 +40,8 @@ class CustomerShow extends MarketerPage
 
     public ?int $attachExistingCompanyId = null;
 
+    public string $lockError = '';
+
     public function mount(MarketerNegotiation $negotiation, MarketerNegotiationService $negotiations): void
     {
         // Support legacy /customers/{customer} by resolving negotiation from customer id when bound wrongly.
@@ -47,8 +50,18 @@ class CustomerShow extends MarketerPage
         $this->activity_date = now()->toDateString();
     }
 
-    public function openCompanyForm(): void
+    public function openCompanyForm(MarketerNegotiationService $negotiations): void
     {
+        $negotiations->assertOwns($this->negotiation, auth()->user());
+        try {
+            $negotiations->assertEditable($this->negotiation);
+        } catch (ValidationException $e) {
+            $this->lockError = collect($e->errors())->flatten()->first() ?: 'پس از ارسال سفارش برای مدیر، امکان ویرایش این مذاکره وجود ندارد.';
+
+            return;
+        }
+
+        $this->lockError = '';
         $this->showCompanyForm = true;
         $this->resetValidation();
     }
@@ -70,6 +83,15 @@ class CustomerShow extends MarketerPage
 
     public function saveCompany(MarketerNegotiationService $negotiations): void
     {
+        try {
+            $negotiations->assertEditable($this->negotiation);
+        } catch (ValidationException $e) {
+            $this->lockError = collect($e->errors())->flatten()->first() ?: 'پس از ارسال سفارش برای مدیر، امکان ویرایش این مذاکره وجود ندارد.';
+            $this->closeCompanyForm();
+
+            return;
+        }
+
         if ($this->attachExistingCompanyId) {
             $negotiations->attachExistingCompany($this->negotiation, auth()->user(), (int) $this->attachExistingCompanyId);
         } else {

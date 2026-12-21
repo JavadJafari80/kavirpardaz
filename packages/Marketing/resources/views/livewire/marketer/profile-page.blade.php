@@ -31,7 +31,7 @@
         @error('iban') <span class="kpa-m-error">{{ $message }}</span> @enderror
         <label>نام صاحب حساب <input type="text" wire:model="bank_account_holder"></label>
         <label>نام بانک <input type="text" wire:model="bank_name"></label>
-        <label style="display:flex;gap:.5rem;align-items:flex-start">
+        <label class="kpa-m-check">
             <input type="checkbox" wire:model="iban_ownership_confirmed">
             <span>تعهد می‌کنم شماره شبا متعلق به خودم است.</span>
         </label>

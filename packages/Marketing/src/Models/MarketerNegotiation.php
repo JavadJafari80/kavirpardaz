@@ -110,4 +110,47 @@ class MarketerNegotiation extends Model
     {
         return $this->companies()->where('companies.id', $companyId)->exists();
     }
+
+    public function latestOrder(): ?MarketerOrder
+    {
+        if ($this->relationLoaded('orders')) {
+            return $this->orders->sortByDesc('id')->first();
+        }
+
+        return $this->orders()->orderByDesc('id')->first();
+    }
+
+    public function hasOrder(): bool
+    {
+        if ($this->relationLoaded('orders')) {
+            return $this->orders->isNotEmpty();
+        }
+
+        return $this->orders()->exists();
+    }
+
+    public function hasOrderSentToAdmin(): bool
+    {
+        $locked = [
+            MarketerOrder::STATUS_SUBMITTED,
+            MarketerOrder::STATUS_UNDER_REVIEW,
+            MarketerOrder::STATUS_APPROVED,
+        ];
+
+        if ($this->relationLoaded('orders')) {
+            return $this->orders->contains(fn (MarketerOrder $order) => in_array($order->status, $locked, true));
+        }
+
+        return $this->orders()->whereIn('status', $locked)->exists();
+    }
+
+    public function canMarketerEdit(): bool
+    {
+        return ! $this->hasOrderSentToAdmin();
+    }
+
+    public function canCreateOrder(): bool
+    {
+        return ! $this->hasOrder();
+    }
 }

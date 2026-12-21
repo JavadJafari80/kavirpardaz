@@ -5,10 +5,19 @@
             <p class="kpa-m-lead">جزئیات مذاکره #{{ $negotiation->id }}</p>
         </div>
         <div class="kpa-m-head__actions">
-            <a href="{{ route('marketer.orders.create', ['negotiation' => $negotiation->id]) }}" class="kpa-m-btn">ثبت سفارش</a>
+            @php $existingOrder = $negotiation->latestOrder(); @endphp
+            @if (! $existingOrder)
+                <a href="{{ route('marketer.orders.create', ['negotiation' => $negotiation->id]) }}" class="kpa-m-btn">ثبت سفارش</a>
+            @elseif ($existingOrder->canMarketerModify())
+                <a href="{{ route('marketer.orders.edit', $existingOrder) }}" class="kpa-m-btn">ادامه سفارش</a>
+            @endif
             <a href="{{ route('marketer.customers') }}" class="kpa-m-btn kpa-m-btn--ghost">بازگشت به مذاکره‌ها</a>
         </div>
     </div>
+
+    @if ($lockError !== '')
+        <div class="kpa-marketer-alert is-error" role="alert">{{ $lockError }}</div>
+    @endif
 
     <div class="kpa-m-grid">
         <div class="kpa-m-card">
@@ -37,7 +46,9 @@
     <div class="kpa-m-card" style="margin-bottom:1rem">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.75rem;gap:.5rem;flex-wrap:wrap">
             <h2 style="margin:0;font-size:1rem">شرکت‌های این مذاکره</h2>
-            <button type="button" class="kpa-m-btn kpa-m-btn--ghost" wire:click="openCompanyForm">افزودن شرکت</button>
+            @if ($negotiation->canMarketerEdit())
+                <button type="button" class="kpa-m-btn kpa-m-btn--ghost" wire:click="openCompanyForm">افزودن شرکت</button>
+            @endif
         </div>
         <table class="kpa-m-table">
             <thead>

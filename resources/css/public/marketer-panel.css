@@ -186,7 +186,7 @@ html:has(.kpa-marketer-body) {
 
 .kpa-m-filters input,
 .kpa-m-filters select,
-.kpa-m-form input,
+.kpa-m-form input:not([type="checkbox"]):not([type="radio"]),
 .kpa-m-form select,
 .kpa-m-form textarea {
     width: 100%;
@@ -197,6 +197,39 @@ html:has(.kpa-marketer-body) {
     font: inherit;
     background: #fff;
     color: inherit;
+}
+
+.kpa-m-form input[type="checkbox"],
+.kpa-m-form input[type="radio"],
+.kpa-marketer-body input[type="checkbox"]:not(.kpa-marketer-more-toggle) {
+    appearance: auto;
+    -webkit-appearance: auto;
+    width: 1.15rem;
+    height: 1.15rem;
+    min-width: 1.15rem;
+    min-height: 0;
+    margin: 0.2rem 0 0;
+    padding: 0;
+    border: 1px solid #B7C6BE;
+    border-radius: 4px;
+    background: #fff;
+    accent-color: var(--mk-green);
+    flex: 0 0 auto;
+    cursor: pointer;
+}
+
+.kpa-m-check {
+    display: flex !important;
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 0.55rem;
+    font-size: 13px;
+    line-height: 1.7;
+    cursor: pointer;
+}
+
+.kpa-m-check span {
+    flex: 1 1 auto;
 }
 
 .kpa-m-filters input,
@@ -437,6 +470,17 @@ html:has(.kpa-marketer-body) {
 .kpa-marketer-body .kpa-m-card--table { overflow-x: auto; }
 .kpa-marketer-body .power-grid-table { font-size: 13px; }
 
+.kpa-marketer-body #table_base_marketer-negotiations-table,
+.kpa-marketer-body #table_base_marketer-orders-table {
+    width: 100%;
+    min-width: 100%;
+}
+
+.kpa-marketer-body #table_base_marketer-negotiations-table td[data-column="name_label"],
+.kpa-marketer-body #table_base_marketer-negotiations-table td[data-column="companies_label"] {
+    white-space: normal;
+}
+
 @media (min-width: 430px) {
     .kpa-m-grid { grid-template-columns: 1fr 1fr; }
 }
@@ -510,7 +554,8 @@ html:has(.kpa-marketer-body) {
         flex: 0 0 auto;
     }
     .kpa-marketer-body .power-grid-table td[data-column="name_label"]::before { content: "مشتری"; }
-    .kpa-marketer-body .power-grid-table td[data-column="companies_count_label"]::before { content: "شرکت‌ها"; }
+    .kpa-marketer-body .power-grid-table td[data-column="companies_label"]::before { content: "شرکت"; }
+    .kpa-marketer-body .power-grid-table td[data-column="companies_count_label"]::before { content: "شرکت"; }
     .kpa-marketer-body .power-grid-table td[data-column="orders_count_label"]::before { content: "سفارش‌ها"; }
     .kpa-marketer-body .power-grid-table td[data-column="probability_label"]::before { content: "احتمال خرید"; }
     .kpa-marketer-body .power-grid-table td[data-column="updated_label"]::before { content: "به‌روزرسانی"; }

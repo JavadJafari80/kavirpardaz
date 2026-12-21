@@ -64,6 +64,9 @@ class OrderCreate extends MarketerPage
 
         if ($negotiation) {
             $negotiations->assertOwns($negotiation, auth()->user());
+            if ($this->redirectIfNegotiationAlreadyHasOrder($negotiation)) {
+                return;
+            }
             $this->negotiationId = $negotiation->id;
             $this->step = 2;
             if ($negotiation->companies()->count() === 0) {
@@ -77,6 +80,9 @@ class OrderCreate extends MarketerPage
     {
         $negotiation = MarketerNegotiation::query()->findOrFail($id);
         $negotiations->assertOwns($negotiation, auth()->user());
+        if ($this->redirectIfNegotiationAlreadyHasOrder($negotiation)) {
+            return;
+        }
         $this->negotiationId = $id;
         $this->companyId = null;
         $this->productId = null;
@@ -112,8 +118,9 @@ class OrderCreate extends MarketerPage
         $product = Product::query()->findOrFail($id);
 
         try {
-            $this->productId = $id;
             $this->order = $orders->findOrCreateDraft(auth()->user(), $negotiation, $company, $product);
+            $this->productId = (int) $this->order->product_id;
+            $this->companyId = (int) $this->order->company_id;
             $this->marketerNotes = (string) ($this->order->marketer_notes ?? '');
             $this->hydrateFromOrder();
             $this->step = 4;
@@ -210,6 +217,26 @@ class OrderCreate extends MarketerPage
         return redirect()->route('marketer.orders.show', $this->order);
     }
 
+    protected function redirectIfNegotiationAlreadyHasOrder(MarketerNegotiation $negotiation): bool
+    {
+        $existing = $negotiation->latestOrder();
+        if (! $existing) {
+            return false;
+        }
+
+        if ($existing->canMarketerModify()) {
+            session()->flash('error', 'برای این مذاکره قبلاً سفارش ثبت شده است. همان سفارش را ادامه دهید.');
+            $this->redirect(route('marketer.orders.edit', $existing), navigate: false);
+
+            return true;
+        }
+
+        session()->flash('error', 'برای هر مذاکره فقط یک سفارش قابل ثبت است.');
+        $this->redirect(route('marketer.negotiations.show', $negotiation), navigate: false);
+
+        return true;
+    }
+
     protected function currentNegotiationOrFail(): MarketerNegotiation
     {
         return MarketerNegotiation::query()->findOrFail((int) $this->negotiationId);
@@ -224,6 +251,7 @@ class OrderCreate extends MarketerPage
     {
         $negotiations = MarketerNegotiation::query()
             ->where('marketer_user_id', auth()->id())
+            ->whereDoesntHave('orders')
             ->with(['customer', 'companies'])
             ->withCount('companies')
             ->orderByDesc('id')

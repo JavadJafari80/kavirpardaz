@@ -28,8 +28,8 @@ class NegotiationsTable extends PowerGridComponent
     {
         return MarketerNegotiation::query()
             ->where('marketer_user_id', auth()->id())
-            ->with(['customer', 'companies', 'interestedProduct'])
-            ->withCount(['companies', 'orders'])
+            ->with(['customer', 'companies', 'interestedProduct', 'orders'])
+            ->withCount(['orders'])
             ->when($this->filters['search'] ?? null, function ($query) {
                 $search = $this->filters['search'];
                 $query->where(function ($q) use ($search) {
@@ -56,7 +56,18 @@ class NegotiationsTable extends PowerGridComponent
 
                 return $html;
             })
-            ->add('companies_count_label', fn (MarketerNegotiation $row) => FormatHelper::faNum($row->companies_count ?? $row->companies->count()))
+            ->add('companies_label', function (MarketerNegotiation $row) {
+                $names = $row->companies
+                    ->pluck('name')
+                    ->filter(fn ($name) => filled($name))
+                    ->values();
+
+                if ($names->isEmpty()) {
+                    return '—';
+                }
+
+                return $names->map(fn ($name) => e($name))->implode('<br>');
+            })
             ->add('orders_count_label', fn (MarketerNegotiation $row) => FormatHelper::faNum($row->orders_count ?? 0))
             ->add('status_label', function (MarketerNegotiation $row) {
                 return "<span class='badge-kp badge-kp-info'>".e($row->statusLabel()).'</span>';
@@ -73,7 +84,7 @@ class NegotiationsTable extends PowerGridComponent
     {
         return [
             Column::make('مشتری', 'name_label'),
-            Column::make('شرکت‌ها', 'companies_count_label'),
+            Column::make('شرکت', 'companies_label'),
             Column::make('سفارش‌ها', 'orders_count_label'),
             Column::make('وضعیت', 'status_label'),
             Column::make('احتمال خرید', 'probability_label'),
@@ -84,25 +95,38 @@ class NegotiationsTable extends PowerGridComponent
 
     public function actions($row): array
     {
-        return [
+        $actions = [
             Button::add('view')
                 ->slot('<i class="fas fa-eye"></i>')
                 ->class('w-9 h-9 flex items-center justify-center rounded-xl bg-sky-100 text-sky-600 hover:bg-sky-200')
                 ->tooltip('مشاهده')
                 ->route('marketer.negotiations.show', ['negotiation' => $row->id]),
+        ];
 
-            Button::add('edit')
+        if ($row->canMarketerEdit()) {
+            $actions[] = Button::add('edit')
                 ->slot('<i class="fas fa-pen"></i>')
                 ->class('w-9 h-9 flex items-center justify-center rounded-xl bg-amber-100 text-amber-600 hover:bg-amber-200')
                 ->tooltip('ویرایش')
-                ->dispatch('openNegotiationForm', ['negotiationId' => $row->id]),
+                ->dispatch('openNegotiationForm', ['negotiationId' => $row->id]);
+        }
 
-            Button::add('order')
+        $order = $row->latestOrder();
+        if (! $order) {
+            $actions[] = Button::add('order')
                 ->slot('<i class="fas fa-file-invoice"></i>')
                 ->class('w-9 h-9 flex items-center justify-center rounded-xl bg-emerald-100 text-emerald-600 hover:bg-emerald-200')
                 ->tooltip('ثبت سفارش')
-                ->route('marketer.orders.create', ['negotiation' => $row->id]),
-        ];
+                ->route('marketer.orders.create', ['negotiation' => $row->id]);
+        } elseif ($order->canMarketerModify()) {
+            $actions[] = Button::add('order')
+                ->slot('<i class="fas fa-file-invoice"></i>')
+                ->class('w-9 h-9 flex items-center justify-center rounded-xl bg-emerald-100 text-emerald-600 hover:bg-emerald-200')
+                ->tooltip('ادامه سفارش')
+                ->route('marketer.orders.edit', ['order' => $order->id]);
+        }
+
+        return $actions;
     }
 
     public function setUp(): array

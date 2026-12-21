@@ -52,7 +52,7 @@ class MarketerNegotiationService
                 'marketer_user_id' => $marketer->id,
                 'status' => $negotiationData['status'] ?? MarketerNegotiation::STATUS_NEW,
                 'purchase_probability' => $negotiationData['purchase_probability'] ?? null,
-                'estimated_amount' => $negotiationData['estimated_amount'] ?? null,
+                'estimated_amount' => $this->normalizeAmount($negotiationData['estimated_amount'] ?? null),
                 'notes' => $negotiationData['notes'] ?? null,
                 'negotiation_date' => $negotiationData['negotiation_date'] ?? now()->toDateString(),
                 'interested_product_id' => $negotiationData['interested_product_id'] ?? null,
@@ -116,6 +116,7 @@ class MarketerNegotiationService
         bool $replaceCompanies = false,
     ): MarketerNegotiation {
         $this->assertOwns($negotiation, $marketer);
+        $this->assertEditable($negotiation);
 
         return DB::transaction(function () use ($negotiation, $marketer, $negotiationData, $customerData, $companiesData, $existingCompanyIds, $replaceCompanies) {
             if ($customerData !== []) {
@@ -128,7 +129,7 @@ class MarketerNegotiationService
                     ? $negotiationData['purchase_probability']
                     : $negotiation->purchase_probability,
                 'estimated_amount' => array_key_exists('estimated_amount', $negotiationData)
-                    ? $negotiationData['estimated_amount']
+                    ? $this->normalizeAmount($negotiationData['estimated_amount'])
                     : $negotiation->estimated_amount,
                 'notes' => array_key_exists('notes', $negotiationData)
                     ? $negotiationData['notes']
@@ -168,6 +169,7 @@ class MarketerNegotiationService
     public function attachCompany(MarketerNegotiation $negotiation, User $marketer, array $companyData): Company
     {
         $this->assertOwns($negotiation, $marketer);
+        $this->assertEditable($negotiation);
 
         return DB::transaction(function () use ($negotiation, $marketer, $companyData) {
             $company = $this->createOrReuseCompany($companyData, $marketer);
@@ -180,6 +182,7 @@ class MarketerNegotiationService
     public function attachExistingCompany(MarketerNegotiation $negotiation, User $marketer, int $companyId): Company
     {
         $this->assertOwns($negotiation, $marketer);
+        $this->assertEditable($negotiation);
         $company = Company::query()->findOrFail($companyId);
         $this->assertCompanyReusableForMarketer($company, $marketer);
         $negotiation->companies()->syncWithoutDetaching([$company->id]);
@@ -192,6 +195,15 @@ class MarketerNegotiationService
         $this->customers->assertApprovedMarketer($marketer);
         if ((int) $negotiation->marketer_user_id !== (int) $marketer->id) {
             abort(403, 'دسترسی به این مذاکره مجاز نیست.');
+        }
+    }
+
+    public function assertEditable(MarketerNegotiation $negotiation): void
+    {
+        if (! $negotiation->canMarketerEdit()) {
+            throw ValidationException::withMessages([
+                'negotiation' => 'پس از ارسال سفارش برای مدیر، امکان ویرایش این مذاکره وجود ندارد.',
+            ]);
         }
     }
 
@@ -274,7 +286,7 @@ class MarketerNegotiationService
             'negotiation_date' => $data['negotiation_date'] ?? null,
             'negotiation_status' => $data['status'] ?? Customer::NEGOTIATION_NEW,
             'interested_product_id' => $data['interested_product_id'] ?? null,
-        ]);
+        ], false);
     }
 
     /**
@@ -334,5 +346,33 @@ class MarketerNegotiationService
         $digits = preg_replace('/\D+/', '', (string) $value);
 
         return $digits !== '' ? $digits : null;
+    }
+
+    private function normalizeAmount(mixed $value): ?string
+    {
+        if ($value === null || $value === '') {
+            return null;
+        }
+
+        $normalized = $this->latinDigits((string) $value);
+        $normalized = str_replace([',', '٬', ' ', '،'], '', $normalized);
+
+        if ($normalized === '' || ! is_numeric($normalized) || (float) $normalized < 0) {
+            throw ValidationException::withMessages([
+                'estimated_amount' => 'مبلغ احتمالی باید یک عدد معتبر باشد.',
+            ]);
+        }
+
+        return $normalized;
+    }
+
+    private function latinDigits(string $value): string
+    {
+        return strtr($value, [
+            '۰' => '0', '۱' => '1', '۲' => '2', '۳' => '3', '۴' => '4',
+            '۵' => '5', '۶' => '6', '۷' => '7', '۸' => '8', '۹' => '9',
+            '٠' => '0', '١' => '1', '٢' => '2', '٣' => '3', '٤' => '4',
+            '٥' => '5', '٦' => '6', '٧' => '7', '٨' => '8', '٩' => '9',
+        ]);
     }
 }

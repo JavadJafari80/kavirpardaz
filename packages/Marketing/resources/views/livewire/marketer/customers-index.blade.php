@@ -2,13 +2,20 @@
     <div class="kpa-m-head">
         <div>
             <h1>مذاکره‌ها</h1>
-            <p class="kpa-m-lead">هر مذاکره می‌تواند چند شرکت و چند سفارش داشته باشد.</p>
+            <p class="kpa-m-lead">هر مذاکره می‌تواند چند شرکت داشته باشد و فقط یک سفارش برای آن ثبت می‌شود.</p>
         </div>
         <div class="kpa-m-head__actions">
             <a href="{{ route('marketer.orders.create') }}" class="kpa-m-btn kpa-m-btn--ghost">ثبت سفارش</a>
             <button type="button" class="kpa-m-btn" wire:click="openCreateForm">ثبت مذاکره جدید</button>
         </div>
     </div>
+
+    @if ($notice !== '')
+        <div class="kpa-marketer-alert" role="status">{{ $notice }}</div>
+    @endif
+    @if ($lockError !== '')
+        <div class="kpa-marketer-alert is-error" role="alert">{{ $lockError }}</div>
+    @endif
 
     <div class="kpa-m-card" style="margin-bottom:1rem">
         <div class="kpa-m-filters">
@@ -35,14 +42,25 @@
                 </div>
                 <form wire:submit="save">
                     <div class="kp-modal-body" style="max-height:70vh;overflow:auto">
+                        @error('form')
+                            <div class="kpa-marketer-alert is-error" role="alert" style="margin-bottom:.85rem">{{ $message }}</div>
+                        @enderror
+                        @if ($errors->any() && ! $errors->has('form'))
+                            <div class="kpa-marketer-alert is-error" role="alert" style="margin-bottom:.85rem">لطفاً خطاهای مشخص‌شده در فرم را برطرف کنید.</div>
+                        @endif
+
                         <h3 style="margin:0 0 .75rem;font-size:1rem">اطلاعات مشتری</h3>
                         <div class="kpa-m-form kpa-m-form-grid">
                             <label>نام <input type="text" wire:model="first_name"></label>
                             <label>نام خانوادگی <input type="text" wire:model="last_name"></label>
                             @error('first_name') <span style="grid-column:1/-1;color:#b71c1c;font-size:.8rem">{{ $message }}</span> @enderror
+                            @error('last_name') <span style="grid-column:1/-1;color:#b71c1c;font-size:.8rem">{{ $message }}</span> @enderror
                             <label>موبایل <input type="tel" wire:model="mobile" dir="ltr"></label>
                             <label>کد ملی <input type="text" wire:model="national_id" dir="ltr" @disabled($editingId)></label>
+                            @error('mobile') <span style="grid-column:1/-1;color:#b71c1c;font-size:.8rem">{{ $message }}</span> @enderror
+                            @error('national_id') <span style="grid-column:1/-1;color:#b71c1c;font-size:.8rem">{{ $message }}</span> @enderror
                             <label style="grid-column:1/-1">آدرس <textarea wire:model="address" rows="2"></textarea></label>
+                            @error('address') <span style="grid-column:1/-1;color:#b71c1c;font-size:.8rem">{{ $message }}</span> @enderror
                         </div>
 
                         <h3 style="margin:0 0 .75rem;font-size:1rem">اطلاعات مذاکره</h3>
@@ -56,9 +74,25 @@
                                 </select>
                             </label>
                             <label>احتمال خرید (٪) <input type="number" min="0" max="100" wire:model="purchase_probability"></label>
-                            <label>مبلغ احتمالی <input type="number" min="0" wire:model="estimated_amount" dir="ltr"></label>
-                            <label>تاریخ مذاکره <x-jalali-picker wire:model="negotiation_date" /></label>
+                            @error('status') <span style="grid-column:1/-1;color:#b71c1c;font-size:.8rem">{{ $message }}</span> @enderror
+                            @error('purchase_probability') <span style="grid-column:1/-1;color:#b71c1c;font-size:.8rem">{{ $message }}</span> @enderror
+                            <label>مبلغ احتمالی
+                                <input
+                                    type="text"
+                                    inputmode="decimal"
+                                    autocomplete="off"
+                                    data-kp-amount
+                                    wire:model="estimated_amount"
+                                    dir="ltr"
+                                >
+                            </label>
+                            <label>تاریخ مذاکره
+                                <x-jalali-picker wire:model="negotiation_date" />
+                            </label>
+                            @error('estimated_amount') <span style="grid-column:1/-1;color:#b71c1c;font-size:.8rem">{{ $message }}</span> @enderror
+                            @error('negotiation_date') <span style="grid-column:1/-1;color:#b71c1c;font-size:.8rem">{{ $message }}</span> @enderror
                             <label style="grid-column:1/-1">توضیحات <textarea wire:model="notes" rows="3"></textarea></label>
+                            @error('notes') <span style="grid-column:1/-1;color:#b71c1c;font-size:.8rem">{{ $message }}</span> @enderror
                         </div>
 
                         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.75rem;gap:.5rem;flex-wrap:wrap">
@@ -89,6 +123,7 @@
                                 </div>
                                 <div class="kpa-m-form kpa-m-form-grid">
                                     <label style="grid-column:1/-1">نام شرکت <input type="text" wire:model="companies.{{ $index }}.name"></label>
+                                    @error('companies.'.$index.'.name') <span style="grid-column:1/-1;color:#b71c1c;font-size:.8rem">{{ $message }}</span> @enderror
                                     <label>شناسه ملی <input type="text" wire:model="companies.{{ $index }}.company_national_id" dir="ltr"></label>
                                     <label>کد ثبت <input type="text" wire:model="companies.{{ $index }}.registration_code"></label>
                                     <label>کد اقتصادی <input type="text" wire:model="companies.{{ $index }}.economic_code" dir="ltr"></label>
@@ -100,8 +135,8 @@
                         @endforeach
                     </div>
                     <div class="kp-modal-footer" style="display:flex;gap:.5rem;justify-content:flex-end;padding:1rem 1.25rem;border-top:1px solid #e8eeea">
-                        <button type="button" class="kpa-m-btn kpa-m-btn--ghost" wire:click="closeForm">انصراف</button>
-                        <button type="submit" class="kpa-m-btn" wire:loading.attr="disabled">
+                        <button type="button" class="kpa-m-btn kpa-m-btn--ghost" wire:click="closeForm" wire:loading.attr="disabled" wire:target="save">انصراف</button>
+                        <button type="submit" class="kpa-m-btn" wire:loading.attr="disabled" wire:target="save" @disabled($saving)>
                             <span wire:loading.remove wire:target="save">{{ $editingId ? 'ذخیره تغییرات' : 'ثبت مذاکره' }}</span>
                             <span wire:loading wire:target="save">در حال ذخیره…</span>
                         </button>

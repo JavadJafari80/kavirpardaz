@@ -34,7 +34,7 @@
                     <span style="color:#5b6b66;font-size:.85rem"> · {{ $item->statusLabel() }} · {{ $item->companies_count }} شرکت</span>
                 </button>
             @empty
-                <p style="margin:0;color:#5b6b66">مذاکره‌ای ندارید. ابتدا یک مذاکره ثبت کنید.</p>
+                <p style="margin:0;color:#5b6b66">مذاکرهٔ بدون سفارشی برای ثبت سفارش وجود ندارد. ابتدا یک مذاکره ثبت کنید.</p>
                 <a href="{{ route('marketer.customers', ['open' => 1]) }}" class="kpa-m-btn" style="margin-top:.75rem">ثبت مذاکره</a>
             @endforelse
         </div>

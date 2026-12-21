@@ -34,27 +34,32 @@ class MarketerOrderService
         $this->negotiations->assertCompanyBelongs($negotiation, $company);
         $this->assertProductSellable($product);
 
-        $isInquiry = $product->isInquiryOnly() || isset(Product::LANDING_ROUTES[$product->slug]);
+        return DB::transaction(function () use ($marketer, $negotiation, $company, $product) {
+            MarketerNegotiation::query()->whereKey($negotiation->id)->lockForUpdate()->firstOrFail();
+            $this->assertNegotiationCanAcceptOrder($negotiation);
 
-        $order = MarketerOrder::query()->create([
-            'order_number' => $this->nextNumber(),
-            'customer_id' => $negotiation->customer_id,
-            'negotiation_id' => $negotiation->id,
-            'company_id' => $company->id,
-            'marketer_user_id' => $marketer->id,
-            'product_id' => $product->id,
-            'status' => MarketerOrder::STATUS_DRAFT,
-            'calculator_type' => $product->calculator_type,
-            'is_inquiry' => $isInquiry,
-            'base_amount' => '0.00',
-            'discount_amount' => '0.00',
-            'tax_amount' => '0.00',
-            'final_amount' => '0.00',
-        ]);
+            $isInquiry = $product->isInquiryOnly() || isset(Product::LANDING_ROUTES[$product->slug]);
 
-        $this->recordEvent($order, null, MarketerOrder::STATUS_DRAFT, $marketer, 'ایجاد پیش‌نویس');
+            $order = MarketerOrder::query()->create([
+                'order_number' => $this->nextNumber(),
+                'customer_id' => $negotiation->customer_id,
+                'negotiation_id' => $negotiation->id,
+                'company_id' => $company->id,
+                'marketer_user_id' => $marketer->id,
+                'product_id' => $product->id,
+                'status' => MarketerOrder::STATUS_DRAFT,
+                'calculator_type' => $product->calculator_type,
+                'is_inquiry' => $isInquiry,
+                'base_amount' => '0.00',
+                'discount_amount' => '0.00',
+                'tax_amount' => '0.00',
+                'final_amount' => '0.00',
+            ]);
 
-        return $order;
+            $this->recordEvent($order, null, MarketerOrder::STATUS_DRAFT, $marketer, 'ایجاد پیش‌نویس');
+
+            return $order;
+        });
     }
 
     /**
@@ -89,7 +94,7 @@ class MarketerOrderService
     }
 
     /**
-     * Resume an open draft for the same negotiation+company+product, or create a new one.
+     * Resume the negotiation draft when one exists, otherwise create the only allowed order.
      */
     public function findOrCreateDraft(
         User $marketer,
@@ -102,20 +107,27 @@ class MarketerOrderService
         $this->negotiations->assertCompanyBelongs($negotiation, $company);
         $this->assertProductSellable($product);
 
-        $existing = MarketerOrder::query()
-            ->where('marketer_user_id', $marketer->id)
-            ->where('negotiation_id', $negotiation->id)
-            ->where('company_id', $company->id)
-            ->where('product_id', $product->id)
-            ->where('status', MarketerOrder::STATUS_DRAFT)
-            ->orderByDesc('id')
-            ->first();
+        return DB::transaction(function () use ($marketer, $negotiation, $company, $product) {
+            MarketerNegotiation::query()->whereKey($negotiation->id)->lockForUpdate()->firstOrFail();
 
-        if ($existing) {
-            return $existing;
-        }
+            $existing = MarketerOrder::query()
+                ->where('negotiation_id', $negotiation->id)
+                ->orderByDesc('id')
+                ->lockForUpdate()
+                ->first();
 
-        return $this->createDraft($marketer, $negotiation, $company, $product);
+            if ($existing) {
+                if ((int) $existing->marketer_user_id === (int) $marketer->id && $existing->status === MarketerOrder::STATUS_DRAFT) {
+                    return $existing;
+                }
+
+                throw ValidationException::withMessages([
+                    'negotiation_id' => 'برای هر مذاکره فقط یک سفارش قابل ثبت است.',
+                ]);
+            }
+
+            return $this->createDraft($marketer, $negotiation, $company, $product);
+        });
     }
 
     /**
@@ -330,6 +342,20 @@ class MarketerOrderService
     {
         if (! $product->is_active || $product->publish_status !== Product::PUBLISH_PUBLISHED) {
             throw ValidationException::withMessages(['product_id' => 'محصول قابل فروش نیست.']);
+        }
+    }
+
+    private function assertNegotiationCanAcceptOrder(MarketerNegotiation $negotiation): void
+    {
+        $exists = MarketerOrder::query()
+            ->where('negotiation_id', $negotiation->id)
+            ->lockForUpdate()
+            ->exists();
+
+        if ($exists) {
+            throw ValidationException::withMessages([
+                'negotiation_id' => 'برای هر مذاکره فقط یک سفارش قابل ثبت است.',
+            ]);
         }
     }
 

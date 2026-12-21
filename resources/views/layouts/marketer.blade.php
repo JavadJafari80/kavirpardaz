@@ -7,6 +7,8 @@
     <title>@yield('title', 'پنل بازاریاب') | کویر پرداز ارگ</title>
     @include('partials.fontawesome')
     @vite(['resources/css/app.css', 'resources/css/public/sgkara.css', 'resources/js/powergrid.js', 'resources/css/public/marketer-panel.css'])
+    @include('partials.jalali-picker-assets')
+    <script src="{{ asset('js/kp-amount-input.js') }}?v=2"></script>
     @livewireStyles
 </head>
 <body class="kpa-marketer-body">
