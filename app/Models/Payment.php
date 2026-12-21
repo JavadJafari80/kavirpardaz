@@ -41,7 +41,9 @@ class Payment extends Model implements GatewayPayable
         'customer_id',
         'gateway',
         'amount',
+        'gateway_amount',
         'currency',
+        'source_currency',
         'status',
         'gateway_response_code',
         'gateway_transaction_id',
@@ -55,6 +57,7 @@ class Payment extends Model implements GatewayPayable
         'order_id' => 'integer',
         'customer_id' => 'integer',
         'amount' => 'decimal:2',
+        'gateway_amount' => 'integer',
         'verify_response' => 'array',
         'paid_at' => 'datetime',
     ];

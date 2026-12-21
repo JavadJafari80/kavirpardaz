@@ -3,6 +3,7 @@
 namespace App\Services\Payment\Gateways;
 
 use App\Contracts\GatewayPayable;
+use App\Services\Payment\GatewayAmount;
 use App\Services\Payment\GatewayResult;
 use App\Services\Payment\PaymentGatewayInterface;
 use Illuminate\Support\Facades\Http;
@@ -19,7 +20,7 @@ class ZarinPalGateway implements PaymentGatewayInterface
         }
 
         $returnUrl = $returnUrl ?: route('payment.return', ['payment' => $payment->gatewayReturnKey()]);
-        $amount = $this->amountInMinorUnits($payment);
+        $amount = app(GatewayAmount::class)->prepare($payment);
         $description = 'پرداخت سفارش '.$payment->gatewayTransactionReference();
 
         $payload = [
@@ -32,10 +33,8 @@ class ZarinPalGateway implements PaymentGatewayInterface
             ],
         ];
 
-        $currency = (string) config('payment.zarinpal.currency', 'IRR');
-        if (in_array($currency, ['IRR', 'IRT'], true)) {
-            $payload['currency'] = $currency;
-        }
+        // Bank gateways receive rial. Section currency is converted before this request.
+        $payload['currency'] = 'IRR';
 
         $response = Http::timeout((int) config('payment.timeout', 30))
             ->acceptJson()
@@ -97,9 +96,11 @@ class ZarinPalGateway implements PaymentGatewayInterface
             return GatewayResult::failed('مرچنت‌آیدی زرین‌پال پیکربندی نشده است.', $callbackData);
         }
 
+        $expectedAmount = app(GatewayAmount::class)->amountForGateway($payment);
+
         $payload = [
             'merchant_id' => $merchantId,
-            'amount' => $this->amountInMinorUnits($payment),
+            'amount' => $expectedAmount,
             'authority' => $authority,
         ];
 
@@ -124,6 +125,10 @@ class ZarinPalGateway implements PaymentGatewayInterface
 
         // 100 = verified, 101 = already verified (idempotent success)
         if ($response->successful() && in_array($code, [100, 101], true)) {
+            if (array_key_exists('amount', $data) && ! app(GatewayAmount::class)->matchesBankAmount($payment, $data['amount'])) {
+                return GatewayResult::failed('مبلغ تأییدشده بانک با مبلغ درخواست پرداخت مطابقت ندارد.', $raw);
+            }
+
             $refId = (string) ($data['ref_id'] ?? $authority);
 
             return GatewayResult::success(
@@ -167,11 +172,6 @@ class ZarinPalGateway implements PaymentGatewayInterface
             : (string) config('payment.zarinpal.start_pay_url');
 
         return rtrim($base, '/').'/'.$authority;
-    }
-
-    private function amountInMinorUnits(GatewayPayable $payment): int
-    {
-        return (int) round((float) $payment->gatewayAmount());
     }
 
     private function persistAuthority(GatewayPayable $payment, string $authority): void

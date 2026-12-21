@@ -3,6 +3,7 @@
 namespace App\Services\Payment\Gateways;
 
 use App\Contracts\GatewayPayable;
+use App\Services\Payment\GatewayAmount;
 use App\Services\Payment\GatewayResult;
 use App\Services\Payment\PaymentGatewayInterface;
 use Sadad\Sadad as SadadClient;
@@ -12,7 +13,7 @@ class SadadGateway implements PaymentGatewayInterface
     public function createPaymentRequest(GatewayPayable $payment, ?string $returnUrl = null): array
     {
         $returnUrl = $returnUrl ?: route('payment.return', ['payment' => $payment->gatewayReturnKey()]);
-        $amountInRial = (int) round((float) $payment->gatewayAmount());
+        $amountInRial = app(GatewayAmount::class)->prepare($payment);
 
         /** @var SadadClient $client */
         $client = app(SadadClient::class);
@@ -42,11 +43,9 @@ class SadadGateway implements PaymentGatewayInterface
 
         $raw = is_array($response) ? $response : (array) $response;
         $resCode = (string) ($raw['ResCode'] ?? '-1');
-        $amountInRial = (int) round((float) $payment->gatewayAmount());
-
         if ($resCode === '0'
             && isset($raw['Amount'])
-            && (int) $raw['Amount'] === $amountInRial) {
+            && app(GatewayAmount::class)->matchesBankAmount($payment, $raw['Amount'])) {
             return GatewayResult::success(
                 (string) ($raw['SystemTraceNo'] ?? $raw['RetrievalReferenceNumber'] ?? $token),
                 'پرداخت با موفقیت تأیید شد.',

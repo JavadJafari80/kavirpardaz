@@ -3,6 +3,7 @@
 namespace App\Services\Payment\Gateways;
 
 use App\Contracts\GatewayPayable;
+use App\Services\Payment\GatewayAmount;
 use App\Services\Payment\GatewayResult;
 use App\Services\Payment\PaymentGatewayInterface;
 use Illuminate\Support\Facades\Route;
@@ -12,6 +13,8 @@ class SandboxGateway implements PaymentGatewayInterface
 {
     public function createPaymentRequest(GatewayPayable $payment, ?string $returnUrl = null): array
     {
+        app(GatewayAmount::class)->prepare($payment);
+
         $url = Route::has('payment.sandbox.form')
             ? route('payment.sandbox.form', ['reference' => $payment->gatewayTransactionReference()])
             : '';
@@ -30,6 +33,11 @@ class SandboxGateway implements PaymentGatewayInterface
 
         if (! $this->signatureIsValid($reference, $result, (string) ($callbackData['signature'] ?? ''))) {
             return GatewayResult::failed('امضای درگاه معتبر نیست.', $callbackData);
+        }
+
+        if (array_key_exists('amount', $callbackData)
+            && ! app(GatewayAmount::class)->matchesBankAmount($payment, $callbackData['amount'])) {
+            return GatewayResult::failed('مبلغ تأییدشده بانک با مبلغ درخواست پرداخت مطابقت ندارد.', $callbackData);
         }
 
         if ($result === 'success') {

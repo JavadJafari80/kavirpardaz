@@ -118,6 +118,7 @@
             <form method="POST" action="{{ $callbackRoute ?? route('payment.callback') }}">
                 <input type="hidden" name="reference" value="{{ $payment->transaction_reference }}">
                 <input type="hidden" name="result" value="success">
+                <input type="hidden" name="amount" value="{{ $payment->gateway_amount ?? $payment->amount }}">
                 <input type="hidden" name="signature" value="{{ $successSignature }}">
                 <button type="submit" class="btn-pay">پرداخت موفق (تست)</button>
             </form>

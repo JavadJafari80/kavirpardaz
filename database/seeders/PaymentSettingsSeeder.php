@@ -25,6 +25,12 @@ class PaymentSettingsSeeder extends Seeder
             PaymentSettings::enabledKey(PaymentSettings::GATEWAY_SADAD) => ['0', 'boolean'],
             'payment_zarinpal_sandbox' => ['1', 'boolean'],
             'payment_zarinpal_currency' => ['IRR', 'string'],
+            'payment_currency_software' => ['IRR', 'string'],
+            'payment_currency_store' => ['IRT', 'string'],
+            'payment_currency_consultation' => ['IRT', 'string'],
+            'payment_currency_wallet' => ['IRT', 'string'],
+            'payment_currency_education' => ['IRT', 'string'],
+            'payment_currency_hardware' => ['IRT', 'string'],
         ];
 
         foreach ($defaults as $key => [$value, $type]) {

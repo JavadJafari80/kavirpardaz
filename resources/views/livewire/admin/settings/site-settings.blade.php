@@ -445,16 +445,79 @@
                     </div>
                     @error('payment_zarinpal_merchant_id') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
                 </div>
+            </div>
+
+            <div class="card-inner-header" style="margin-top: 1.25rem;">
+                <h3>واحد پولی بخش‌ها</h3>
+                <p>درگاه بانکی مبلغ را به ریال دریافت می‌کند. مبلغ ریالی بدون تغییر ارسال می‌شود و مبلغ تومانی قبل از ارسال در ۱۰ ضرب می‌شود. مبلغ ذخیره‌شده سفارش تغییر نمی‌کند.</p>
+            </div>
+
+            <div class="premium-form-grid">
                 <div class="input-block">
-                    <label>واحد پولی</label>
+                    <label>واحد پولی فروش نرم‌افزار</label>
                     <div class="premium-input-box">
                         <i class="fas fa-coins field-icon"></i>
-                        <select wire:model.defer="payment_zarinpal_currency" class="premium-select-field w-100">
-                            <option value="IRR">ریال (IRR)</option>
-                            <option value="IRT">تومان (IRT)</option>
+                        <select wire:model.defer="payment_currency_software" class="premium-select-field w-100">
+                            <option value="IRR">ریال</option>
+                            <option value="IRT">تومان</option>
                         </select>
                     </div>
-                    @error('payment_zarinpal_currency') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
+                    @error('payment_currency_software') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
+                </div>
+                <div class="input-block">
+                    <label>واحد پولی فروشگاه</label>
+                    <div class="premium-input-box">
+                        <i class="fas fa-coins field-icon"></i>
+                        <select wire:model.defer="payment_currency_store" class="premium-select-field w-100">
+                            <option value="IRR">ریال</option>
+                            <option value="IRT">تومان</option>
+                        </select>
+                    </div>
+                    @error('payment_currency_store') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
+                </div>
+                <div class="input-block">
+                    <label>واحد پولی مشاوره</label>
+                    <div class="premium-input-box">
+                        <i class="fas fa-coins field-icon"></i>
+                        <select wire:model.defer="payment_currency_consultation" class="premium-select-field w-100">
+                            <option value="IRR">ریال</option>
+                            <option value="IRT">تومان</option>
+                        </select>
+                    </div>
+                    @error('payment_currency_consultation') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
+                </div>
+                <div class="input-block">
+                    <label>واحد پولی کیف پول</label>
+                    <div class="premium-input-box">
+                        <i class="fas fa-coins field-icon"></i>
+                        <select wire:model.defer="payment_currency_wallet" class="premium-select-field w-100">
+                            <option value="IRR">ریال</option>
+                            <option value="IRT">تومان</option>
+                        </select>
+                    </div>
+                    @error('payment_currency_wallet') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
+                </div>
+                <div class="input-block">
+                    <label>واحد پولی آموزش</label>
+                    <div class="premium-input-box">
+                        <i class="fas fa-coins field-icon"></i>
+                        <select wire:model.defer="payment_currency_education" class="premium-select-field w-100">
+                            <option value="IRR">ریال</option>
+                            <option value="IRT">تومان</option>
+                        </select>
+                    </div>
+                    @error('payment_currency_education') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
+                </div>
+                <div class="input-block">
+                    <label>واحد پولی سخت‌افزار</label>
+                    <div class="premium-input-box">
+                        <i class="fas fa-coins field-icon"></i>
+                        <select wire:model.defer="payment_currency_hardware" class="premium-select-field w-100">
+                            <option value="IRR">ریال</option>
+                            <option value="IRT">تومان</option>
+                        </select>
+                    </div>
+                    @error('payment_currency_hardware') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
                 </div>
             </div>
 

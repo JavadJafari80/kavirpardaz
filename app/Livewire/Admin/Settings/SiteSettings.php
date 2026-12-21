@@ -87,6 +87,18 @@ class SiteSettings extends Component
 
     public string $payment_zarinpal_currency = 'IRR';
 
+    public string $payment_currency_software = 'IRR';
+
+    public string $payment_currency_store = 'IRT';
+
+    public string $payment_currency_consultation = 'IRT';
+
+    public string $payment_currency_wallet = 'IRT';
+
+    public string $payment_currency_education = 'IRT';
+
+    public string $payment_currency_hardware = 'IRT';
+
     public bool $sms_enabled = false;
 
     public string $sms_provider = SmsSettings::PROVIDER_SMSIR;
@@ -162,6 +174,12 @@ class SiteSettings extends Component
             'payment_zarinpal_currency',
             (string) config('payment.zarinpal.currency', 'IRR')
         );
+        $this->payment_currency_software = $this->storedCurrency('payment_currency_software', 'IRR');
+        $this->payment_currency_store = $this->storedCurrency('payment_currency_store', 'IRT');
+        $this->payment_currency_consultation = $this->storedCurrency('payment_currency_consultation', 'IRT');
+        $this->payment_currency_wallet = $this->storedCurrency('payment_currency_wallet', 'IRT');
+        $this->payment_currency_education = $this->storedCurrency('payment_currency_education', 'IRT');
+        $this->payment_currency_hardware = $this->storedCurrency('payment_currency_hardware', 'IRT');
 
         $this->sms_enabled = (bool) SettingsHelper::get('sms_enabled', (bool) config('sms.enabled', false));
         $this->sms_provider = (string) SettingsHelper::get('sms_provider', SmsSettings::provider());
@@ -352,6 +370,12 @@ class SiteSettings extends Component
         SettingsHelper::set('payment_zarinpal_merchant_id', $this->payment_zarinpal_merchant_id);
         SettingsHelper::set('payment_zarinpal_sandbox', $this->payment_zarinpal_sandbox, 'boolean');
         SettingsHelper::set('payment_zarinpal_currency', $this->payment_zarinpal_currency);
+        SettingsHelper::set('payment_currency_software', $this->payment_currency_software);
+        SettingsHelper::set('payment_currency_store', $this->payment_currency_store);
+        SettingsHelper::set('payment_currency_consultation', $this->payment_currency_consultation);
+        SettingsHelper::set('payment_currency_wallet', $this->payment_currency_wallet);
+        SettingsHelper::set('payment_currency_education', $this->payment_currency_education);
+        SettingsHelper::set('payment_currency_hardware', $this->payment_currency_hardware);
 
         SettingsHelper::set('sms_enabled', $this->sms_enabled, 'boolean');
         SettingsHelper::set('sms_provider', $this->sms_provider);
@@ -490,6 +514,12 @@ class SiteSettings extends Component
                 },
             ],
             'payment_zarinpal_currency' => 'required|in:IRR,IRT',
+            'payment_currency_software' => 'required|in:IRR,IRT',
+            'payment_currency_store' => 'required|in:IRR,IRT',
+            'payment_currency_consultation' => 'required|in:IRR,IRT',
+            'payment_currency_wallet' => 'required|in:IRR,IRT',
+            'payment_currency_education' => 'required|in:IRR,IRT',
+            'payment_currency_hardware' => 'required|in:IRR,IRT',
             'sms_provider' => 'required|in:'.implode(',', array_keys(SmsSettings::PROVIDER_LABELS)),
             'sms_smsir_api_key' => [
                 'nullable',
@@ -556,11 +586,24 @@ class SiteSettings extends Component
             'payment_active_gateway.required' => 'انتخاب درگاه فعال الزامی است.',
             'payment_active_gateway.in' => 'درگاه انتخاب‌شده معتبر نیست.',
             'payment_zarinpal_currency.in' => 'واحد پولی زرین‌پال باید ریال یا تومان باشد.',
+            'payment_currency_software.in' => 'واحد پولی فروش نرم‌افزار باید ریال یا تومان باشد.',
+            'payment_currency_store.in' => 'واحد پولی فروشگاه باید ریال یا تومان باشد.',
+            'payment_currency_consultation.in' => 'واحد پولی مشاوره باید ریال یا تومان باشد.',
+            'payment_currency_wallet.in' => 'واحد پولی کیف پول باید ریال یا تومان باشد.',
+            'payment_currency_education.in' => 'واحد پولی آموزش باید ریال یا تومان باشد.',
+            'payment_currency_hardware.in' => 'واحد پولی سخت‌افزار باید ریال یا تومان باشد.',
             'sms_provider.required' => 'انتخاب ارائه‌دهنده پیامک الزامی است.',
             'favicon.max' => 'حجم فاویکون نباید بیشتر از ۱ مگابایت باشد.',
             'logo_main.max' => 'حجم لوگوی اصلی نباید بیشتر از ۱ مگابایت باشد.',
             'logo_admin.max' => 'حجم لوگوی ادمین نباید بیشتر از ۱ مگابایت باشد.',
         ];
+    }
+
+    private function storedCurrency(string $key, string $default): string
+    {
+        $value = (string) SettingsHelper::get($key, $default);
+
+        return in_array($value, ['IRR', 'IRT'], true) ? $value : $default;
     }
 
     private function deleteStoredFile(?string $path): void
