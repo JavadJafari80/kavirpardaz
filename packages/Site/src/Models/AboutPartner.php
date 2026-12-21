@@ -24,7 +24,7 @@ class AboutPartner extends Model
     public function logoUrl(): ?string
     {
         if (! $this->logo_path) {
-            return null;
+            return $this->fallbackLogoUrl();
         }
 
         $path = ltrim($this->logo_path, '/');
@@ -34,6 +34,26 @@ class AboutPartner extends Model
         }
 
         return asset('storage/'.$path);
+    }
+
+    private function fallbackLogoUrl(): ?string
+    {
+        $haystack = mb_strtolower((string) $this->name);
+        $file = match (true) {
+            str_contains($haystack, 'سپیدار') || str_contains($haystack, 'sepidar') => 'img/partners/sepidar.png',
+            str_contains($haystack, 'دشت') || str_contains($haystack, 'dasht') => 'img/partners/dasht.png',
+            str_contains($haystack, 'راهکاران') || str_contains($haystack, 'rahkaran') => 'img/partners/rahkaran.png',
+            str_contains($haystack, 'کویر تایر') || str_contains($haystack, 'kavir') => 'img/partners/kavir-tire.png',
+            str_contains($haystack, 'همکاران سیستم') || str_contains($haystack, 'systemgroup') => 'img/partners/systemgroup.png',
+            str_contains($haystack, 'آموت') || str_contains($haystack, 'amoot') => 'img/partners/sina-amoot.png',
+            str_contains($haystack, 'آرال') || str_contains($haystack, 'aral') => 'img/partners/aralsu.png',
+            str_contains($haystack, 'ولیمه') => 'img/partners/valimeh.svg',
+            str_contains($haystack, 'طلوع') => 'img/partners/tolou-asia.svg',
+            str_contains($haystack, 'شیبانی') => 'img/partners/sheibani.svg',
+            default => null,
+        };
+
+        return $file && is_file(public_path($file)) ? asset($file) : null;
     }
 
     public function tone(): string

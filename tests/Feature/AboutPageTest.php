@@ -2,9 +2,7 @@
 
 namespace Tests\Feature;
 
-use Packages\Site\Models\AboutMilestone;
 use Packages\Site\Models\AboutPartner;
-use Packages\Site\Models\AboutStat;
 use Packages\Site\Models\AboutTeamMember;
 use Packages\Site\Services\AboutPageService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -14,24 +12,9 @@ class AboutPageTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_about_page_renders_managed_content(): void
+    public function test_about_page_renders_company_capabilities(): void
     {
         app(AboutPageService::class)->settings();
-
-        AboutStat::create([
-            'icon' => 'fas fa-users',
-            'value' => '+۵۰۰',
-            'label' => 'مشتری',
-            'sort_order' => 1,
-            'is_active' => true,
-        ]);
-
-        AboutPartner::create([
-            'name' => 'شریک تست',
-            'description' => 'همکار نمونه',
-            'sort_order' => 1,
-            'is_active' => true,
-        ]);
 
         $ceo = AboutTeamMember::create([
             'name' => 'مدیر تست',
@@ -51,36 +34,49 @@ class AboutPageTest extends TestCase
             'show_in_chart' => true,
         ]);
 
-        AboutMilestone::create([
-            'year_label' => '۱۳۹۵',
-            'title' => 'تأسیس شرکت',
-            'icon' => 'fas fa-rocket',
-            'sort_order' => 1,
+        AboutPartner::create([
+            'name' => 'سپیدار سیستم',
+            'description' => 'نرم‌افزار حسابداری شرکتی',
             'is_active' => true,
         ]);
 
         $this->get(route('about'))
             ->assertOk()
-            ->assertSee('کویر پرداز ارگ، همراهی مطمئن')
-            ->assertSee('مأموریت ما')
-            ->assertSee('چشم‌انداز ما')
-            ->assertSee('+۵۰۰')
-            ->assertSee('شریک تست')
+            ->assertSee('شرکت کویر پرداز ارگ')
+            ->assertSee('در کویر پرداز ارگ، با تلفیق دانش مالی، تجربه حسابداری و فناوری')
+            ->assertSee('نرم‌افزارهای مالی و راهکارهای سازمانی')
+            ->assertSee('حسابداری و مدیریت مالی')
+            ->assertSee('مالیات، بیمه و حقوق و دستمزد')
+            ->assertSee('استقرار و بهینه‌سازی فرآیندهای مالی')
+            ->assertSee('آموزش، اکسل و اتوماسیون')
+            ->assertSee('مشاوره کسب‌وکار و خدمات سازمانی')
+            ->assertSee('نمایندگی سپیدار همکاران سیستم')
+            ->assertSee('سامانه مودیان و صورتحساب الکترونیکی')
+            ->assertSee('اعتماد کسب‌وکارها، حاصل تعهد، تخصص و کیفیت خدمات ماست.')
+            ->assertSee('تعاونی مصرف کویر تایر')
+            ->assertSee('شبکه همکاری')
+            ->assertSee('محصولات و همکاری‌ها')
+            ->assertSee('سپیدار سیستم')
+            ->assertSee('سپیدار همکاران سیستم')
+            ->assertSee('دشت همکاران سیستم')
+            ->assertSee('راهکاران ابری')
+            ->assertSee('مزیت‌های همکاری با کویر پرداز ارگ')
+            ->assertSee('برای مدیریت بهتر کسب‌وکارتان، در کنار شما هستیم.')
+            ->assertSee('درخواست مشاوره')
+            ->assertSee('تماس با کارشناسان')
             ->assertSee('چارت سازمانی')
             ->assertSee('مدیر تست')
             ->assertSee('کارشناس تست')
-            ->assertSee('تأسیس شرکت')
-            ->assertSee('ما آماده همکاری با شما هستیم');
+            ->assertDontSee('۹۸٪')
+            ->assertDontSee('سال تجربه امور مالی');
     }
 
     public function test_inactive_sections_and_items_are_hidden(): void
     {
         $settings = app(AboutPageService::class)->settings();
         $settings->update([
-            'show_partners' => false,
-            'show_team' => false,
             'show_org_chart' => false,
-            'show_timeline' => false,
+            'show_partners' => false,
         ]);
         app(AboutPageService::class)->flushCache();
 
@@ -99,6 +95,7 @@ class AboutPageTest extends TestCase
         $this->get(route('about'))
             ->assertOk()
             ->assertDontSee('شریک مخفی')
-            ->assertDontSee('عضو مخفی');
+            ->assertDontSee('عضو مخفی')
+            ->assertDontSee('چارت سازمانی');
     }
 }
