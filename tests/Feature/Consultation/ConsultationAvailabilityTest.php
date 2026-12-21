@@ -2,6 +2,8 @@
 
 namespace Tests\Feature\Consultation;
 
+use Livewire\Livewire;
+use Packages\Consultation\Http\Livewire\ConsultationBooking;
 use Packages\Consultation\Models\ConsultationBlockedSlot;
 use Packages\Consultation\Models\ConsultationReservation;
 use Packages\Consultation\Models\ConsultationWorkingHour;
@@ -163,5 +165,29 @@ class ConsultationAvailabilityTest extends ConsultationTestCase
         $data = $this->seedBase();
         $early = $data['saturday']->copy()->setTime(7, 0);
         $this->assertFalse($this->availability->isRangeAvailable($early, 30));
+    }
+
+    /** روز بدون ساعت کاری بسته است و نشانگر بررسی ساعت همیشه روی صفحه نمی‌ماند */
+    public function test_closed_day_stops_slot_search_and_loader_is_not_forced_visible(): void
+    {
+        $data = $this->seedBase();
+        $friday = $data['saturday']->copy()->next(Carbon::FRIDAY)->toDateString();
+
+        $slots = $this->availability->slotsFor(Carbon::parse($friday), 30);
+        $this->assertTrue($slots['closed']);
+        $this->assertSame([], $slots['slots']);
+
+        Livewire::test(ConsultationBooking::class)
+            ->set('durationId', $data['d30']->id)
+            ->set('step', 5)
+            ->call('selectDate', $friday)
+            ->assertSet('dayClosed', true)
+            ->assertSet('slots', [])
+            ->assertSee('جلسه‌ای برگزار نمی‌شود');
+
+        $this->get(route('consultation.booking'))
+            ->assertOk()
+            ->assertDontSee('display:grid !important', false)
+            ->assertSee('.kpa-cb .wire-loading { place-items:center;', false);
     }
 }

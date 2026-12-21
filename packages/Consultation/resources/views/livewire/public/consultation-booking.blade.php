@@ -117,8 +117,7 @@
             .kpa-cb .cb-options { grid-template-columns:1fr; }
             .kpa-cb .cb-day { height:36px; font-size:11px; }
         }
-        [wire\:loading], [wire\:loading.delay] { display:none; }
-        .kpa-cb .wire-loading { display:grid !important; place-items:center; padding:14px; color:var(--cb-green); font-size:12px; }
+        .kpa-cb .wire-loading { place-items:center; padding:14px; color:var(--cb-green); font-size:12px; text-align:center; }
     </style>
 
     {{-- نوار مراحل --}}
@@ -321,8 +320,9 @@
                         @endforeach
                     </div>
 
-                        <div class="wire-loading" wire:loading><i class="fas fa-spinner fa-spin" style="margin-inline-end:7px;"></i> در حال بررسی ساعت‌های آزاد…</div>
+                        <div class="wire-loading" wire:loading.flex wire:target="selectDate,loadSlots,selectSlot,navigateMonth"><i class="fas fa-spinner fa-spin" style="margin-inline-end:7px;"></i> در حال بررسی ساعت‌های آزاد…</div>
 
+                    <div wire:loading.remove wire:target="selectDate,loadSlots,selectSlot,navigateMonth">
                     @if($selectedDate && !$dayClosed && count($slots) > 0)
                         <div>
                             <div style="font-size:12.5px;font-weight:800;margin-bottom:9px;">
@@ -361,6 +361,7 @@
                     @endif
 
                     @error('slot') <div class="cb-error">{{ $message }}</div> @enderror
+                    </div>
                 </div>
             </div>
         </div>
@@ -381,7 +382,7 @@
                     </div>
                 @endif
 
-                    <div class="wire-loading" wire:loading><i class="fas fa-spinner fa-spin" style="margin-inline-end:7px;"></i> در حال ثبت رزرو…</div>
+                    <div class="wire-loading" wire:loading.flex wire:target="confirmBooking"><i class="fas fa-spinner fa-spin" style="margin-inline-end:7px;"></i> در حال ثبت رزرو…</div>
 
                 <div class="cb-review">
                     <div class="cb-summary">
