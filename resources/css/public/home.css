@@ -80,6 +80,43 @@
     display: none !important;
 }
 
+.hw-products-rail {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 1.25rem;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 0.25rem;
+    padding: 0.15rem 0.15rem 0.85rem;
+    -webkit-overflow-scrolling: touch;
+}
+
+.hw-products-rail:focus-visible {
+    outline: 2px solid #076E57;
+    outline-offset: 4px;
+    border-radius: 1rem;
+}
+
+.hw-products-rail .hw-item {
+    flex: 0 0 260px;
+    width: 260px;
+    max-width: 260px;
+    scroll-snap-align: start;
+}
+
+.hw-products-rail .hw-products-empty {
+    flex: 1 0 100%;
+}
+
+@media (max-width: 639.98px) {
+    .hw-products-rail .hw-item {
+        flex-basis: 220px;
+        width: 220px;
+        max-width: 220px;
+    }
+}
+
 /* ---------- Featured product plan cards ---------- */
 .kph-products {
     background: #F7FBF9;

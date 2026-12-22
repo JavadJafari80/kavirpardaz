@@ -35,14 +35,13 @@ class HomeController extends Controller
                 ->get();
         });
 
-        $featuredHardware = Cache::remember('home.featured_hardware', 300, function () {
+        $featuredHardware = Cache::remember('home.featured_hardware.v2', 300, function () {
             return StoreProduct::query()
-                ->where('publish_status', StoreProduct::PUBLISH_PUBLISHED)
-                ->where('show_in_shop', true)
-                ->with(['primaryImage', 'brand:id,name,slug'])
+                ->published()
+                ->with(['primaryImage', 'brand:id,name,slug', 'categories:id,name,slug'])
                 ->orderByDesc('is_featured')
                 ->orderByDesc('id')
-                ->limit(10)
+                ->limit(8)
                 ->get();
         });
 

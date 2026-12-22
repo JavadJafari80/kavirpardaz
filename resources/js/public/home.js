@@ -18,9 +18,12 @@
             });
 
             document.querySelectorAll('.hw-item').forEach(function (card) {
-                var c = card.getAttribute('data-category');
-                card.hidden = !(cat === 'all' || c === cat);
+                var cats = (card.getAttribute('data-category') || '').split(/\s+/).filter(Boolean);
+                card.hidden = !(cat === 'all' || cats.indexOf(cat) !== -1);
             });
+
+            var rail = document.getElementById('hw-products-grid');
+            if (rail) rail.scrollLeft = 0;
         });
     });
 })();
