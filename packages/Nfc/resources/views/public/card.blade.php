@@ -69,7 +69,7 @@
     <meta name="theme-color" content="{{ $pageBg }}">
     <meta name="description" content="کارت ویزیت دیجیتال {{ $name }}{{ $company ? '، '.$company : '' }}">
     <title>{{ $name }} | {{ $company }}</title>
-    <link rel="stylesheet" href="{{ asset('css/nfc-card.css') }}?v={{ filemtime(public_path('css/nfc-card.css')) }}">
+    @include('nfc::public.partials.styles')
     <style>
         :root { --green: {{ $accent }}; --bg: {{ $pageBg }}; }
         html { background: {{ $pageBg }}; }

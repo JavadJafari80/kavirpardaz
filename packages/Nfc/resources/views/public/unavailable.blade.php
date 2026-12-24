@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>کارت در دسترس نیست</title>
-    <link rel="stylesheet" href="{{ asset('css/nfc-card.css') }}?v={{ filemtime(public_path('css/nfc-card.css')) }}">
+    @include('nfc::public.partials.styles')
 </head>
 <body>
     <main class="profile-shell profile-shell--compact">

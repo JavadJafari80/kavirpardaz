@@ -9,6 +9,7 @@ use Packages\Nfc\Http\Livewire\Account\CardList as AccountCardList;
 use Packages\Nfc\Http\Livewire\Account\CardShow as AccountCardShow;
 
 Route::middleware('web')->group(function () {
+    Route::get('/nfc/assets/nfc-card.css', [NfcPublicController::class, 'stylesheet'])->name('nfc.assets.css');
     Route::get('/nfc/receipt/{token}', [NfcReceiptController::class, 'show'])->name('nfc.receipt');
     Route::get('/nfc/receipt/{token}/pdf', [NfcReceiptController::class, 'pdf'])->name('nfc.receipt.pdf');
     Route::get('/nfc/payment/return/{nfcPayment}', [NfcPaymentController::class, 'returnFromGateway'])

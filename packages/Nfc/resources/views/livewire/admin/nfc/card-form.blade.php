@@ -239,7 +239,7 @@
                 </div>
             </header>
             <div class="kp-panel__body">
-                <link rel="stylesheet" href="{{ asset('css/nfc-card.css') }}">
+                <link rel="stylesheet" href="{{ \Packages\Nfc\Services\NfcAssets::cssUrl() }}">
                 <div class="nfc-shell preview-shell" style="min-height:auto;background:#071426;color:#f7fafc;">
                     @include('nfc::public.partials.card-face', [
                         'design' => [

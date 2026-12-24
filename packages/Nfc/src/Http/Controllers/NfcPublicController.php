@@ -8,6 +8,7 @@ use Packages\Nfc\Models\NfcCard;
 use Packages\Nfc\Models\NfcCardEvent;
 use Packages\Nfc\Models\NfcCardSlugHistory;
 use Packages\Nfc\Models\NfcCardVisit;
+use Packages\Nfc\Services\NfcAssets;
 use Packages\Nfc\Services\NfcQrService;
 use Packages\Nfc\Services\NfcSettings;
 use Packages\Nfc\Services\NfcVcfService;
@@ -15,6 +16,17 @@ use Packages\Settings\Helpers\SettingsHelper;
 
 class NfcPublicController extends Controller
 {
+    public function stylesheet()
+    {
+        $path = NfcAssets::cssPath();
+        abort_unless(is_file($path), 404);
+
+        return response(file_get_contents($path), 200, [
+            'Content-Type' => 'text/css; charset=UTF-8',
+            'Cache-Control' => 'public, max-age=86400',
+        ]);
+    }
+
     public function show(string $slug, Request $request)
     {
         abort_unless(NfcSettings::enabled(), 404);

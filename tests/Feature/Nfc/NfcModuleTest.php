@@ -91,7 +91,13 @@ class NfcModuleTest extends TestCase
 
         $this->get(route('nfc.card', $card->slug))
             ->assertOk()
-            ->assertSee('کارت عمومی');
+            ->assertSee('کارت عمومی')
+            ->assertSee('.profile-shell', false);
+
+        $this->get(route('nfc.assets.css'))
+            ->assertOk()
+            ->assertHeader('Content-Type', 'text/css; charset=UTF-8')
+            ->assertSee('.profile-shell', false);
 
         $card->update(['is_active' => false]);
 
