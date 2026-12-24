@@ -99,6 +99,15 @@ class NfcModuleTest extends TestCase
             ->assertHeader('Content-Type', 'text/css; charset=UTF-8')
             ->assertSee('.profile-shell', false);
 
+        $this->get(route('nfc.card', $card->slug))
+            ->assertOk()
+            ->assertSee('qr-box', false)
+            ->assertSee('<svg', false);
+
+        $qr = $this->get(route('nfc.qr', $card->slug));
+        $qr->assertOk()->assertHeader('Content-Type', 'image/svg+xml');
+        $this->assertTrue(str_starts_with(ltrim($qr->getContent()), '<svg'));
+
         $card->update(['is_active' => false]);
 
         $this->get(route('nfc.card', $card->slug))->assertNotFound();

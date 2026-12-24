@@ -16,6 +16,10 @@ class NfcQrService
             new SvgImageBackEnd
         );
 
-        return (new Writer($renderer))->writeString($text);
+        $svg = (new Writer($renderer))->writeString($text);
+        $svg = preg_replace('/^\xEF\xBB\xBF/', '', $svg) ?? $svg;
+        $svg = preg_replace('/^\s*<\?xml[^>]*\?>\s*/i', '', $svg) ?? $svg;
+
+        return ltrim($svg);
     }
 }

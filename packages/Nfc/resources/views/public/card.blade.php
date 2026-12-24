@@ -271,7 +271,7 @@
                     </button>
                 </div>
                 <div class="qr-box">
-                    <img src="{{ route('nfc.qr', $card->slug) }}" alt="QR {{ $name }}">
+                    {!! app(\Packages\Nfc\Services\NfcQrService::class)->svg($card->publicUrl('qr'), 512) !!}
                     <div><a href="{{ route('nfc.qr.download', $card->slug) }}">دانلود QR</a></div>
                 </div>
             </section>
