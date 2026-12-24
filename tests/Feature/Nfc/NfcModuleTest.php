@@ -134,7 +134,9 @@ class NfcModuleTest extends TestCase
             ->assertSee('aria-label="بله"', false)
             ->assertSee('aria-label="ایتا"', false)
             ->assertSee('https://ble.ir/kavirpardaz', false)
-            ->assertSee('https://eitaa.com/kavirpardaz', false);
+            ->assertSee('https://eitaa.com/kavirpardaz', false)
+            ->assertSee('M5.4 12.6 10.1 17.2 18.7 7.4', false)
+            ->assertSee('scale(0.041)', false);
     }
 
     public function test_design_customization_is_saved(): void
