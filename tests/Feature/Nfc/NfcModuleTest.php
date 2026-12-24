@@ -178,6 +178,32 @@ class NfcModuleTest extends TestCase
             ->assertSee($payment->fresh()->tracking_code);
     }
 
+    public function test_default_seeder_creates_templates_settings_and_initial_card_once(): void
+    {
+        $this->seed(\Packages\Nfc\Database\Seeders\NfcModuleSeeder::class);
+        $this->seed(\Packages\Nfc\Database\Seeders\NfcModuleSeeder::class);
+
+        $this->assertSame(5, \Packages\Nfc\Models\NfcCardTemplate::query()->count());
+        $this->assertSame('کویر پرداز ارگ', \Packages\Nfc\Services\NfcSettings::get('company_name'));
+        $this->assertSame(1, NfcCard::query()->where('slug', 'alireza-ahrari')->count());
+        $this->assertTrue(NfcCard::query()->where('slug', 'alireza-ahrari')->firstOrFail()->actions()->exists());
+    }
+
+    public function test_admin_can_seed_nfc_defaults_from_module_settings(): void
+    {
+        $admin = $this->nfcAdmin();
+
+        Livewire::actingAs($admin)
+            ->test(\Packages\Nfc\Http\Livewire\Admin\ModuleSettings::class)
+            ->assertSee('ساخت اطلاعات پیش‌فرض')
+            ->call('seedDefaults')
+            ->assertHasNoErrors()
+            ->assertSee('اطلاعات پیش‌فرض NFC ساخته شد');
+
+        $this->assertSame(5, \Packages\Nfc\Models\NfcCardTemplate::query()->count());
+        $this->assertTrue(NfcCard::query()->where('slug', 'alireza-ahrari')->exists());
+    }
+
     public function test_transactions_table_shows_receipt_button_for_successful_payment(): void
     {
         $admin = $this->nfcAdmin();

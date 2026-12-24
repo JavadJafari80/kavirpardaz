@@ -56,6 +56,7 @@ class CoreMaintenanceServiceTest extends TestCase
 
         $this->assertArrayHasKey(\Database\Seeders\DatabaseSeeder::class, $service->availableSeeders());
         $this->assertArrayHasKey(\Packages\Catalog\Database\Seeders\SepidarBookProductSeeder::class, $service->availableSeeders());
+        $this->assertArrayHasKey(\Packages\Nfc\Database\Seeders\NfcModuleSeeder::class, $service->availableSeeders());
         $this->assertArrayNotHasKey(\Database\Seeders\DemoDataSeeder::class, $service->availableSeeders());
     }
 

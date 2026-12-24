@@ -2,7 +2,10 @@
 
 namespace Packages\Nfc\Http\Livewire\Admin;
 
+use App\Services\Admin\CoreMaintenanceService;
+use Illuminate\Support\Facades\Schema;
 use Livewire\Component;
+use Packages\Nfc\Database\Seeders\NfcModuleSeeder;
 use Packages\Nfc\Models\NfcCardTemplate;
 use Packages\Nfc\Services\NfcSettings;
 
@@ -52,10 +55,44 @@ class ModuleSettings extends Component
         session()->flash('success', 'تنظیمات ماژول ذخیره شد.');
     }
 
+    public function seedDefaults(): void
+    {
+        $maintenance = app(CoreMaintenanceService::class);
+
+        $migrate = $maintenance->runMigrations();
+        if (! $migrate['ok']) {
+            session()->flash('error', 'اجرای مایگریشن ناموفق بود: '.$migrate['message']);
+
+            return;
+        }
+
+        $nfc = $maintenance->runSeeder(NfcModuleSeeder::class);
+        if (! $nfc['ok']) {
+            session()->flash('error', 'اجرای سیدر NFC ناموفق بود: '.$nfc['message']);
+
+            return;
+        }
+
+        $menu = $maintenance->runSeeder(\Database\Seeders\AdminSectionsSeeder::class);
+        if (! $menu['ok']) {
+            session()->flash('error', 'منوی ادمین به‌روز نشد: '.$menu['message']);
+
+            return;
+        }
+
+        $this->mount();
+        session()->flash('success', 'اطلاعات پیش‌فرض NFC ساخته شد. قالب‌ها، تنظیمات و کارت اولیه آماده‌اند.');
+    }
+
     public function render()
     {
+        $templates = Schema::hasTable('nfc_card_templates')
+            ? NfcCardTemplate::query()->orderBy('sort_order')->get(['slug', 'name'])
+            : collect();
+
         return view('livewire.admin.nfc.module-settings', [
-            'templates' => NfcCardTemplate::query()->orderBy('sort_order')->get(['slug', 'name']),
+            'templates' => $templates,
+            'hasDefaultData' => Schema::hasTable('nfc_card_templates') && $templates->isNotEmpty(),
         ])->layout('admin.layouts.master');
     }
 }

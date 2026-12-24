@@ -253,6 +253,7 @@ class CoreMaintenanceService
             \Packages\Catalog\Database\Seeders\SepidarBookProductSeeder::class => 'کتاب سپیدار',
             \Packages\Education\Database\Seeders\EducationSeeder::class => 'دسته‌بندی‌های آموزش',
             \Packages\Education\Database\Seeders\EducationVideoCatalogSeeder::class => 'دوره‌های ویدیویی (بدون فایل ویدیو و بدون خرید)',
+            \Packages\Nfc\Database\Seeders\NfcModuleSeeder::class => 'اطلاعات پیش‌فرض کارت هوشمند NFC',
             \Packages\Articles\Database\Seeders\ArticlesDemoSeeder::class => 'مقالات نمونه (سفارش نمی‌سازد؛ جزو سیدر تحویل نیست)',
         ];
     }

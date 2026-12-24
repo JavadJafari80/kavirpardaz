@@ -25,9 +25,11 @@
                 <div>
                     <label class="mb-1 block text-xs font-medium text-kp-text-500">قالب پیش‌فرض</label>
                     <select class="w-full input-kp select-kp" wire:model="default_template">
-                        @foreach ($templates as $template)
+                        @forelse ($templates as $template)
                             <option value="{{ $template->slug }}">{{ $template->name }}</option>
-                        @endforeach
+                        @empty
+                            <option value="modern-green">سبز مدرن</option>
+                        @endforelse
                     </select>
                 </div>
                 <div>
@@ -67,5 +69,25 @@
                 </button>
             </div>
         </form>
+        <div class="p-4 border-t border-slate-100">
+            <h5 class="kp-page-title" style="font-size:1rem;">اطلاعات پیش‌فرض NFC</h5>
+            <p class="kp-page-subtitle mb-3">
+                قالب‌های آماده، تنظیمات اولیه ماژول، کارت پیش‌فرض و منوی ادمین ساخته می‌شوند.
+                داده موجود پاک نمی‌شود و اجرای دوباره امن است.
+                @if ($hasDefaultData)
+                    وضعیت فعلی: قالب‌ها ثبت شده‌اند.
+                @else
+                    وضعیت فعلی: هنوز اطلاعات پیش‌فرض ساخته نشده است.
+                @endif
+            </p>
+            <button type="button"
+                    class="btn-kp-primary"
+                    wire:click="seedDefaults"
+                    wire:confirm="مایگریشن‌های جدید اجرا می‌شود و اطلاعات پیش‌فرض NFC ساخته می‌شود. داده موجود پاک نمی‌شود. ادامه می‌دهید؟"
+                    wire:loading.attr="disabled">
+                <span wire:loading.remove wire:target="seedDefaults"><i class="fas fa-seedling"></i> ساخت اطلاعات پیش‌فرض</span>
+                <span wire:loading wire:target="seedDefaults"><i class="fas fa-spinner fa-spin"></i> در حال ساخت...</span>
+            </button>
+        </div>
     </div>
 </div>
