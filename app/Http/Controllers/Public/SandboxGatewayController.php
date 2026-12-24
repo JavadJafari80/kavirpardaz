@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Public;
 
 use App\Http\Controllers\Controller;
 use App\Models\Payment;
+use Packages\Nfc\Models\NfcPayment;
 use Packages\Store\Models\StorePayment;
 use App\Services\Payment\Gateways\SandboxGateway;
 
@@ -16,6 +17,23 @@ class SandboxGatewayController extends Controller
     public function __invoke(string $reference, SandboxGateway $gateway)
     {
         abort_unless(config('payment.default_gateway') === 'sandbox', 404);
+
+        $nfcPayment = class_exists(NfcPayment::class)
+            ? NfcPayment::query()->where('transaction_reference', $reference)->first()
+            : null;
+        if ($nfcPayment) {
+            return view('public.sandbox-gateway', [
+                'payment' => $nfcPayment,
+                'order' => null,
+                'orderNumber' => $nfcPayment->transaction_reference,
+                'buyerName' => $nfcPayment->payer_name,
+                'currencyLabel' => 'تومان',
+                'callbackRoute' => route('nfc.payment.callback'),
+                'successSignature' => $gateway->sign($nfcPayment->transaction_reference, 'success'),
+                'failedSignature' => $gateway->sign($nfcPayment->transaction_reference, 'failed'),
+                'cancelledSignature' => $gateway->sign($nfcPayment->transaction_reference, 'cancelled'),
+            ]);
+        }
 
         $storePayment = StorePayment::query()->where('transaction_reference', $reference)->first();
         if ($storePayment) {

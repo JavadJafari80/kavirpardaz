@@ -46,9 +46,10 @@
             'id' => 'finance',
             'label' => 'مالی',
             'icon' => 'fas fa-wallet',
-            'match' => ['account.payments', 'account.wallet*', 'account.invoices*'],
+            'match' => ['account.payments', 'account.wallet*', 'account.invoices*', 'account.nfc*'],
             'items' => [
                 ['route' => 'account.payments', 'match' => 'account.payments', 'icon' => 'fas fa-credit-card', 'label' => 'پرداخت‌ها و تراکنش‌ها'],
+                ...(\Illuminate\Support\Facades\Route::has('account.nfc') ? [['route' => 'account.nfc', 'match' => 'account.nfc*', 'icon' => 'fas fa-id-card', 'label' => 'کارت هوشمند من']] : []),
                 ['route' => 'account.wallet', 'match' => 'account.wallet*', 'icon' => 'fas fa-wallet', 'label' => 'کیف پول من'],
                 ['route' => 'account.invoices', 'match' => 'account.invoices*', 'icon' => 'far fa-file-lines', 'label' => 'پیش‌فاکتورها'],
             ],

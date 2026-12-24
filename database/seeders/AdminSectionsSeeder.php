@@ -141,6 +141,20 @@ class AdminSectionsSeeder extends Seeder
                     ['name' => 'گزارش فروش', 'link' => '/admin/education/reports', 'icon' => 'fas fa-chart-line'],
                 ],
             ],
+            'کارت‌های هوشمند NFC' => [
+                'icon' => 'fas fa-id-card',
+                'group' => 'کاتالوگ',
+                'subsections' => [
+                    ['name' => 'داشبورد کارت‌های هوشمند', 'link' => '/admin/nfc/dashboard', 'icon' => 'fas fa-chart-pie'],
+                    ['name' => 'مدیریت کارت‌ها', 'link' => '/admin/nfc/cards', 'icon' => 'fas fa-id-card'],
+                    ['name' => 'ایجاد کارت جدید', 'link' => '/admin/nfc/cards/create', 'icon' => 'fas fa-plus'],
+                    ['name' => 'تراکنش‌ها', 'link' => '/admin/nfc/transactions', 'icon' => 'fas fa-receipt'],
+                    ['name' => 'گزارش‌های آماری', 'link' => '/admin/nfc/reports', 'icon' => 'fas fa-chart-line'],
+                    ['name' => 'قالب‌های طراحی', 'link' => '/admin/nfc/templates', 'icon' => 'fas fa-palette'],
+                    ['name' => 'تنظیمات اعلان‌ها', 'link' => '/admin/nfc/notifications', 'icon' => 'fas fa-comment-sms'],
+                    ['name' => 'تنظیمات ماژول', 'link' => '/admin/nfc/settings', 'icon' => 'fas fa-gear'],
+                ],
+            ],
             'مشاوره' => [
                 'icon' => 'fas fa-calendar-check',
                 'group' => 'کاتالوگ',

@@ -2,7 +2,7 @@
 <html lang="fa" dir="rtl">
 <head>
     <meta charset="UTF-8">
-    <title>درگاه آزمایشی — پرداخت سفارش {{ $order->order_number }}</title>
+    <title>درگاه آزمایشی — پرداخت سفارش {{ $orderNumber ?? $order->order_number }}</title>
     <link href="https://fonts.googleapis.com/css2?family=SG Kara:wght@400;700;800&display=swap" rel="stylesheet">
     <style>
         * { box-sizing: border-box; }
@@ -101,12 +101,12 @@
         </div>
         <div class="bank-body">
             <div class="line"><span>پذیرنده</span><strong class="rtl">{{ \Packages\Settings\Helpers\SettingsHelper::get('company_name', 'شرکت کویر پرداز ارگ') }}</strong></div>
-            <div class="line"><span>شماره سفارش</span><strong>{{ $order->order_number }}</strong></div>
+            <div class="line"><span>شماره سفارش</span><strong>{{ $orderNumber ?? $order->order_number }}</strong></div>
             <div class="line"><span>شناسه تراکنش درگاه</span><strong>{{ $payment->transaction_reference }}</strong></div>
-            <div class="line"><span>خریدار</span><strong class="rtl">{{ $order->getBuyerDisplayName() }}</strong></div>
+            <div class="line"><span>خریدار</span><strong class="rtl">{{ $buyerName ?? $order->getBuyerDisplayName() }}</strong></div>
             <div class="total">
                 <span>مبلغ قابل پرداخت</span>
-                <span>{{ number_format((float) $payment->amount, 0) }} {{ $order->getCurrency() }}</span>
+                <span>{{ number_format((float) $payment->amount, 0) }} {{ $currencyLabel ?? $order->getCurrency() }}</span>
             </div>
 
             <div class="card-row">

@@ -153,6 +153,9 @@ class SmsPatternCatalog
             'admin.new_consultation' => [self::CAT_ADMIN, 'اعلان مدیر برای رزرو مشاوره (در انتظار ثبت در SMS.ir)'],
             'admin.new_support_ticket' => [self::CAT_ADMIN, 'اعلان مدیر برای تیکت پشتیبانی (در انتظار ثبت در SMS.ir)'],
             'admin.new_payment' => [self::CAT_ADMIN, 'اعلان مدیر برای پرداخت جدید (در انتظار ثبت در SMS.ir)'],
+            'nfc.payment_success_payer' => [self::CAT_CUSTOMER, 'پرداخت موفق کارت هوشمند برای پرداخت‌کننده'],
+            'nfc.payment_success_owner' => [self::CAT_CUSTOMER, 'اطلاع پرداخت کارت هوشمند به دارنده کارت'],
+            'nfc.payment_success_admin' => [self::CAT_ADMIN, 'اعلان مدیر برای پرداخت کارت هوشمند'],
         ];
 
         $panel = self::panelTemplates();
@@ -160,6 +163,16 @@ class SmsPatternCatalog
 
         foreach ($meta as $eventKey => [$category, $description]) {
             $panelRow = $panel[$eventKey] ?? null;
+            if ($panelRow === null && str_starts_with($eventKey, 'nfc.')) {
+                $panelRow = [
+                    'template_id' => null,
+                    'title' => $description,
+                    'smsir_category' => 'NFC',
+                    'approval' => 'pending',
+                    'sample_text' => $description,
+                    'variables' => ['NAME', 'AMOUNT', 'TRACKING_CODE', 'URL'],
+                ];
+            }
             if ($panelRow === null) {
                 continue;
             }

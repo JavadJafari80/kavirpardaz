@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use Closure;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -17,7 +18,7 @@ class AdminMiddleware
     public function handle(Request $request, Closure $next)
     {
         if (! Auth::check()) {
-            return redirect()->route('login');
+            return new RedirectResponse(route('login'));
         }
 
         $user = Auth::user();
@@ -26,6 +27,6 @@ class AdminMiddleware
             return $next($request);
         }
 
-        return redirect('/403')->with('error', 'شما به این صفحه دسترسی ندارید.');
+        return new RedirectResponse(url('/403'));
     }
 }

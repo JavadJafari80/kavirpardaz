@@ -519,6 +519,17 @@
                     </div>
                     @error('payment_currency_hardware') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
                 </div>
+                <div class="input-block">
+                    <label>واحد پولی کارت هوشمند NFC</label>
+                    <div class="premium-input-box">
+                        <i class="fas fa-coins field-icon"></i>
+                        <select wire:model.defer="payment_currency_nfc" class="premium-select-field w-100">
+                            <option value="IRR">ریال</option>
+                            <option value="IRT">تومان</option>
+                        </select>
+                    </div>
+                    @error('payment_currency_nfc') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
+                </div>
             </div>
 
             <div class="toggle-switch-list" style="margin-top: 1.25rem;">

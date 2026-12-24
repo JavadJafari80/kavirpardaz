@@ -13,7 +13,7 @@ class DefaultTheme extends Tailwind
         return [
             'layout' => [
                 'base' => 'min-w-full w-full',
-                'div' => 'relative bg-white border border-[#E6EBE7] shadow-sm rounded-xl overflow-hidden',
+                'div' => 'relative bg-white border border-[#E6EBE7] shadow-sm rounded-xl overflow-x-auto',
                 'table' => 'min-w-full divide-y divide-gray-200',
                 'container' => 'overflow-x-auto',
                 'actions' => 'flex gap-2',

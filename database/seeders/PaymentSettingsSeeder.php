@@ -31,6 +31,7 @@ class PaymentSettingsSeeder extends Seeder
             'payment_currency_wallet' => ['IRT', 'string'],
             'payment_currency_education' => ['IRT', 'string'],
             'payment_currency_hardware' => ['IRT', 'string'],
+            'payment_currency_nfc' => ['IRT', 'string'],
         ];
 
         foreach ($defaults as $key => [$value, $type]) {

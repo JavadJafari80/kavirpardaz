@@ -25,6 +25,7 @@ return [
         'Settings',
         'Account',
         'Education',
+        'Nfc',
     ],
 
     'modules' => [
@@ -41,5 +42,6 @@ return [
         'Settings' => true,
         'Account' => true,
         'Education' => true,
+        'Nfc' => true,
     ],
 ];

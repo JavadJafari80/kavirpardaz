@@ -52,6 +52,9 @@ class DatabaseSeeder extends Seeder
         $this->seedModule('Site', [
             AboutPageSeeder::class,
         ]);
+        $this->seedModule('Nfc', [
+            \Packages\Nfc\Database\Seeders\NfcModuleSeeder::class,
+        ]);
         $this->seedModule('Education', [
             \Packages\Education\Database\Seeders\EducationSeeder::class,
             \Packages\Education\Database\Seeders\EducationVideoCatalogSeeder::class,

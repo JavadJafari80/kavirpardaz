@@ -79,6 +79,31 @@ td[data-column="quantity"] span span {
     min-width: 0;
 }
 
+#power-grid-table-base > .overflow-x-auto,
+#power-grid-table-base > .overflow-auto {
+    overflow-x: auto !important;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+}
+
+#power-grid-table-container table.power-grid-table thead th:last-child,
+#power-grid-table-container table.power-grid-table td[data-column="actions"] {
+    position: sticky;
+    inset-inline-end: 0;
+    z-index: 3;
+    background-color: #fff;
+    box-shadow: -8px 0 12px -10px rgba(19, 20, 28, 0.18);
+}
+
+#power-grid-table-container table.power-grid-table thead th:last-child {
+    background-color: #FAFBF9;
+    z-index: 4;
+}
+
+#power-grid-table-container table.power-grid-table tbody tr:hover td[data-column="actions"] {
+    background-color: #F7F8F5;
+}
+
 /* راست‌چین کردن جداول PowerGrid در پنل فارسی */
 [dir="rtl"] .power-grid-table th,
 [dir="rtl"] .power-grid-table td,
@@ -5149,6 +5174,19 @@ body.kp-admin-body {
     border-color: var(--store-border) !important;
     border-radius: 1rem !important;
     box-shadow: 0 1px 2px rgb(18 61 50 / 0.04);
+}
+
+.kp-nfc-form-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(280px, 0.8fr);
+    gap: 16px;
+    align-items: start;
+}
+
+@media (max-width: 767.98px) {
+    .kp-nfc-form-layout {
+        grid-template-columns: 1fr;
+    }
 }
 
 /* ===== Store product form (admin) ===== */

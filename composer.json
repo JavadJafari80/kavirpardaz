@@ -9,6 +9,7 @@
     "license": "MIT",
     "require": {
         "php": "^8.2",
+        "bacon/bacon-qr-code": "*",
         "doctrine/dbal": "^4.4",
         "laravel/framework": "^11.9",
         "laravel/tinker": "^2.9",
@@ -51,7 +52,9 @@
             "Packages\\Settings\\": "packages/Settings/src/",
             "Packages\\Account\\": "packages/Account/src/",
             "Packages\\Education\\": "packages/Education/src/",
-            "Packages\\Education\\Database\\Seeders\\": "packages/Education/database/seeders/"
+            "Packages\\Education\\Database\\Seeders\\": "packages/Education/database/seeders/",
+            "Packages\\Nfc\\": "packages/Nfc/src/",
+            "Packages\\Nfc\\Database\\Seeders\\": "packages/Nfc/database/seeders/"
         },
         "files": [
             "app/Helpers/FileHelper.php",
@@ -70,7 +73,8 @@
             "packages/Site/SiteServiceProvider.php",
             "packages/Settings/SettingsServiceProvider.php",
             "packages/Account/AccountServiceProvider.php",
-            "packages/Education/EducationServiceProvider.php"
+            "packages/Education/EducationServiceProvider.php",
+            "packages/Nfc/NfcServiceProvider.php"
         ]
     },
     "autoload-dev": {

@@ -7,6 +7,7 @@ use App\Models\Payment;
 use Illuminate\Database\Eloquent\Model;
 use Packages\Sales\Models\Order;
 use Packages\Settings\Helpers\SettingsHelper;
+use Packages\Nfc\Models\NfcPayment;
 use Packages\Store\Models\StorePayment;
 use RuntimeException;
 
@@ -33,6 +34,8 @@ class GatewayAmount
 
     public const SECTION_HARDWARE = 'hardware';
 
+    public const SECTION_NFC = 'nfc';
+
     /** @var array<string, string> */
     public const SECTION_SETTING_KEYS = [
         self::SECTION_SOFTWARE => 'payment_currency_software',
@@ -41,6 +44,7 @@ class GatewayAmount
         self::SECTION_WALLET => 'payment_currency_wallet',
         self::SECTION_EDUCATION => 'payment_currency_education',
         self::SECTION_HARDWARE => 'payment_currency_hardware',
+        self::SECTION_NFC => 'payment_currency_nfc',
     ];
 
     /** @var array<string, string> */
@@ -51,6 +55,7 @@ class GatewayAmount
         self::SECTION_WALLET => self::TOMAN,
         self::SECTION_EDUCATION => self::TOMAN,
         self::SECTION_HARDWARE => self::TOMAN,
+        self::SECTION_NFC => self::TOMAN,
     ];
 
     public function prepare(GatewayPayable $payment): int
@@ -140,6 +145,10 @@ class GatewayAmount
     {
         if ($payment instanceof StorePayment) {
             return self::SECTION_STORE;
+        }
+
+        if ($payment instanceof NfcPayment) {
+            return self::SECTION_NFC;
         }
 
         if (! $payment instanceof Payment) {

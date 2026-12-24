@@ -99,6 +99,8 @@ class SiteSettings extends Component
 
     public string $payment_currency_hardware = 'IRT';
 
+    public string $payment_currency_nfc = 'IRT';
+
     public bool $sms_enabled = false;
 
     public string $sms_provider = SmsSettings::PROVIDER_SMSIR;
@@ -180,6 +182,7 @@ class SiteSettings extends Component
         $this->payment_currency_wallet = $this->storedCurrency('payment_currency_wallet', 'IRT');
         $this->payment_currency_education = $this->storedCurrency('payment_currency_education', 'IRT');
         $this->payment_currency_hardware = $this->storedCurrency('payment_currency_hardware', 'IRT');
+        $this->payment_currency_nfc = $this->storedCurrency('payment_currency_nfc', 'IRT');
 
         $this->sms_enabled = (bool) SettingsHelper::get('sms_enabled', (bool) config('sms.enabled', false));
         $this->sms_provider = (string) SettingsHelper::get('sms_provider', SmsSettings::provider());
@@ -376,6 +379,7 @@ class SiteSettings extends Component
         SettingsHelper::set('payment_currency_wallet', $this->payment_currency_wallet);
         SettingsHelper::set('payment_currency_education', $this->payment_currency_education);
         SettingsHelper::set('payment_currency_hardware', $this->payment_currency_hardware);
+        SettingsHelper::set('payment_currency_nfc', $this->payment_currency_nfc);
 
         SettingsHelper::set('sms_enabled', $this->sms_enabled, 'boolean');
         SettingsHelper::set('sms_provider', $this->sms_provider);
@@ -520,6 +524,7 @@ class SiteSettings extends Component
             'payment_currency_wallet' => 'required|in:IRR,IRT',
             'payment_currency_education' => 'required|in:IRR,IRT',
             'payment_currency_hardware' => 'required|in:IRR,IRT',
+            'payment_currency_nfc' => 'required|in:IRR,IRT',
             'sms_provider' => 'required|in:'.implode(',', array_keys(SmsSettings::PROVIDER_LABELS)),
             'sms_smsir_api_key' => [
                 'nullable',
