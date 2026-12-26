@@ -11,6 +11,7 @@
     <meta name="description" content="{{ $metaDescription ?? SettingsHelper::get('site_description', 'شرکت کویر پرداز ارگ – ارائه انواع نرم‌افزارهای حسابداری، پیاده‌سازی، آموزش و پشتیبانی فنی') }}">
     <meta name="keywords" content="نرم‌افزار حسابداری, سیپیدار, دشت, کویر پرداز ارگ, فروش نرم‌افزار حسابداری, پیاده‌سازی حسابداری">
     <meta name="author" content="شرکت کویر پرداز ارگ">
+    <meta name="google-site-verification" content="4AeJAxC59tNcxicTzSAmTHTHqMINwS40BvnyR-erHYo">
     @if (! empty($robots))
         <meta name="robots" content="{{ $robots }}">
     @endif
