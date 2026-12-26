@@ -29,6 +29,8 @@ return Application::configure(basePath: dirname(__DIR__))
         // Shared hosting / Cloudflare / reverse proxies.
         $middleware->trustProxies(at: '*');
 
+        $middleware->prepend(\App\Http\Middleware\DiscardLeakedOutput::class);
+
         // Note: /payment/callback stays outside the "web" group (no CSRF);
         // authenticity is enforced by gateway verify/signature. Payment
         // initiate uses web+CSRF and orderNumber+trackingCode possession.

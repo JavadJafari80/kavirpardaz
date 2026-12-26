@@ -15,6 +15,9 @@ class SitemapDownloadController extends Controller
             abort(404, 'نقشه سایت هنوز تولید نشده است.');
         }
 
+        $xml = preg_replace('/^\xEF\xBB\xBF/', '', $xml) ?? $xml;
+        $xml = ltrim($xml);
+
         return response($xml, 200, [
             'Content-Type' => 'application/xml; charset=UTF-8',
             'Content-Disposition' => 'attachment; filename="sitemap.xml"',

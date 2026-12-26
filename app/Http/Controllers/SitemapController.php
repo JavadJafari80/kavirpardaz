@@ -18,6 +18,9 @@ class SitemapController extends Controller
             abort(503, 'Sitemap is not available.');
         }
 
+        $xml = preg_replace('/^\xEF\xBB\xBF/', '', $xml) ?? $xml;
+        $xml = ltrim($xml);
+
         return response($xml, 200, [
             'Content-Type' => 'application/xml; charset=UTF-8',
             'Cache-Control' => 'public, max-age=3600',

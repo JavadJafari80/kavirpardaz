@@ -52,6 +52,7 @@ class SitemapTest extends TestCase
         $response->assertHeader('Content-Type', 'application/xml; charset=UTF-8');
 
         $xml = $response->getContent();
+        $this->assertTrue(str_starts_with($xml, '<?xml version="1.0" encoding="UTF-8"?>'));
         $this->assertStringContainsString('<?xml version="1.0" encoding="UTF-8"?>', $xml);
         $this->assertStringContainsString('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">', $xml);
         $this->assertTrue(
