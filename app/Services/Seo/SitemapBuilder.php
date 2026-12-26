@@ -7,6 +7,9 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Route;
 use Packages\Articles\Models\Article;
 use Packages\Catalog\Models\Product;
+use Packages\Education\Models\Course;
+use Packages\Education\Models\Module;
+use Packages\Education\Models\Video;
 use Packages\Store\Models\StoreBrand;
 use Packages\Store\Models\StoreCategory;
 use Packages\Store\Models\StoreProduct;
@@ -38,6 +41,10 @@ class SitemapBuilder
         }
 
         foreach ($this->storeEntries() as $page) {
+            $entries[] = $page;
+        }
+
+        foreach ($this->educationEntries() as $page) {
             $entries[] = $page;
         }
 
@@ -215,6 +222,84 @@ class SitemapBuilder
     }
 
     /**
+     * @return list<array{loc: string, lastmod: ?string, changefreq: string, priority: string}>
+     */
+    private function educationEntries(): array
+    {
+        if (! config('education.enabled') || ! class_exists(Course::class) || ! Route::has('education.index')) {
+            return [];
+        }
+
+        $out = [
+            $this->entry(route('education.index'), now(), 'weekly', '0.8'),
+        ];
+
+        if (Route::has('education.courses.show')) {
+            Course::query()
+                ->where('is_published', true)
+                ->orderBy('id')
+                ->get()
+                ->each(function (Course $course) use (&$out) {
+                    if (! $course->isPubliclyListed() || blank($course->slug)) {
+                        return;
+                    }
+
+                    $out[] = $this->entry(
+                        route('education.courses.show', ['course' => $course->slug]),
+                        $course->updated_at,
+                        'weekly',
+                        '0.75'
+                    );
+                });
+        }
+
+        if (Route::has('education.modules.show') && class_exists(Module::class)) {
+            Module::query()
+                ->with('course')
+                ->where('is_published', true)
+                ->orderBy('id')
+                ->get()
+                ->each(function (Module $module) use (&$out) {
+                    if (! $module->isPubliclyListed() || blank($module->slug) || blank($module->course?->slug)) {
+                        return;
+                    }
+
+                    $out[] = $this->entry(
+                        route('education.modules.show', [
+                            'course' => $module->course->slug,
+                            'moduleSlug' => $module->slug,
+                        ]),
+                        $module->updated_at,
+                        'weekly',
+                        '0.7'
+                    );
+                });
+        }
+
+        if (Route::has('education.videos.show') && class_exists(Video::class)) {
+            Video::query()
+                ->with(['chapter.module.course'])
+                ->where('is_published', true)
+                ->orderBy('id')
+                ->get()
+                ->each(function (Video $video) use (&$out) {
+                    if (! $video->isPubliclyListed() || blank($video->slug)) {
+                        return;
+                    }
+
+                    $out[] = $this->entry(
+                        route('education.videos.show', ['video' => $video->slug]),
+                        $video->updated_at,
+                        'weekly',
+                        '0.65'
+                    );
+                });
+        }
+
+        return $out;
+    }
+
+    /**
      * @return array{loc: string, lastmod: ?string, changefreq: string, priority: string}
      */
     private function entry(string $loc, mixed $lastmod, string $changefreq, string $priority): array
@@ -229,14 +314,26 @@ class SitemapBuilder
 
     private function canonical(string $url): string
     {
-        $parts = parse_url($url);
-        $scheme = $parts['scheme'] ?? parse_url((string) config('app.url'), PHP_URL_SCHEME) ?: 'https';
-        $host = $parts['host'] ?? parse_url((string) config('app.url'), PHP_URL_HOST) ?: 'localhost';
+        $parts = parse_url($url) ?: [];
         $path = $parts['path'] ?? '/';
         $path = $path === '' ? '/' : $path;
 
-        // بدون query/fragment
-        return rtrim($scheme.'://'.$host, '/').($path === '/' ? '/' : rtrim($path, '/'));
+        // بدون query/fragment؛ میزبان همان درخواست عمومی است تا با canonical صفحه یکی باشد
+        return rtrim($this->publicBaseUrl(), '/').($path === '/' ? '/' : rtrim($path, '/'));
+    }
+
+    private function publicBaseUrl(): string
+    {
+        if (! app()->runningInConsole()) {
+            $request = request();
+            if ($request && $request->getHost() !== '') {
+                return $request->getSchemeAndHttpHost();
+            }
+        }
+
+        $configured = rtrim((string) config('app.url'), '/');
+
+        return $configured !== '' ? $configured : 'http://localhost';
     }
 
     private function formatLastmod(mixed $value): ?string

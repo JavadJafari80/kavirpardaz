@@ -115,7 +115,8 @@ class SitemapService
 
     public function xmlContents(): ?string
     {
-        $this->ensureGenerated();
+        // فایل کش‌شده بعد از انتشار محتوا یا تغییر کد کهنه می‌ماند؛ هر بار از داده زنده ساخته می‌شود.
+        $this->regenerate();
 
         if (! is_file($this->xmlPath())) {
             return null;

@@ -12,6 +12,10 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\File;
 use Livewire\Livewire;
 use Packages\Articles\Models\Article;
+use Packages\Education\Models\Chapter;
+use Packages\Education\Models\Course;
+use Packages\Education\Models\Module;
+use Packages\Education\Models\Video;
 use Tests\TestCase;
 
 class SitemapTest extends TestCase
@@ -144,6 +148,96 @@ class SitemapTest extends TestCase
 
         $this->assertStringContainsString('/articles/published-article-visible', $xml);
         $this->assertStringNotContainsString('/articles/draft-article-hidden', $xml);
+    }
+
+    public function test_public_education_pages_are_included_and_watch_pages_are_excluded(): void
+    {
+        $published = Course::query()->create([
+            'title' => 'دوره منتشرشده',
+            'slug' => 'published-course-sitemap',
+            'level' => 'all',
+            'is_published' => true,
+        ]);
+        $hidden = Course::query()->create([
+            'title' => 'دوره پیش‌نویس',
+            'slug' => 'draft-course-sitemap',
+            'level' => 'all',
+            'is_published' => false,
+        ]);
+        $module = Module::query()->create([
+            'course_id' => $published->id,
+            'title' => 'ماژول عمومی',
+            'slug' => 'public-module-sitemap',
+            'is_published' => true,
+        ]);
+        Module::query()->create([
+            'course_id' => $hidden->id,
+            'title' => 'ماژول دوره مخفی',
+            'slug' => 'hidden-module-sitemap',
+            'is_published' => true,
+        ]);
+        $chapter = Chapter::query()->create([
+            'module_id' => $module->id,
+            'title' => 'فصل عمومی',
+            'is_published' => true,
+        ]);
+        Video::query()->create([
+            'chapter_id' => $chapter->id,
+            'title' => 'ویدیوی عمومی',
+            'slug' => 'public-video-sitemap',
+            'provider' => 'local',
+            'playback_type' => 'file',
+            'is_published' => true,
+        ]);
+        Video::query()->create([
+            'chapter_id' => $chapter->id,
+            'title' => 'ویدیوی پیش‌نویس',
+            'slug' => 'draft-video-sitemap',
+            'provider' => 'local',
+            'playback_type' => 'file',
+            'is_published' => false,
+        ]);
+
+        $xml = (string) $this->get('/sitemap.xml')->assertOk()->getContent();
+
+        $this->assertStringContainsString('/education</loc>', $xml);
+        $this->assertStringContainsString('/education/courses/published-course-sitemap', $xml);
+        $this->assertStringContainsString('/education/courses/published-course-sitemap/modules/public-module-sitemap', $xml);
+        $this->assertStringContainsString('/education/videos/public-video-sitemap', $xml);
+        $this->assertStringNotContainsString('/education/courses/draft-course-sitemap', $xml);
+        $this->assertStringNotContainsString('/education/courses/draft-course-sitemap/modules/hidden-module-sitemap', $xml);
+        $this->assertStringNotContainsString('/education/videos/draft-video-sitemap', $xml);
+        $this->assertStringNotContainsString('/education/videos/public-video-sitemap/watch', $xml);
+        $this->assertStringNotContainsString('/nfc/', $xml);
+    }
+
+    public function test_stale_cached_sitemap_is_rebuilt_from_live_pages(): void
+    {
+        $dir = storage_path('app/sitemap');
+        File::ensureDirectoryExists($dir);
+        File::put($dir.'/sitemap.xml', implode("\n", [
+            '<?xml version="1.0" encoding="UTF-8"?>',
+            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+            '  <url><loc>https://example.test/stale-only</loc></url>',
+            '</urlset>',
+            '',
+        ]));
+
+        Course::query()->create([
+            'title' => 'دوره تازه',
+            'slug' => 'fresh-course-sitemap',
+            'level' => 'all',
+            'is_published' => true,
+        ]);
+
+        $xml = (string) $this->get('/sitemap.xml')->assertOk()->getContent();
+
+        $this->assertStringNotContainsString('stale-only', $xml);
+        $this->assertStringContainsString('/education/courses/fresh-course-sitemap', $xml);
+        $this->assertTrue(
+            str_contains($xml, '<loc>'.rtrim(url('/'), '/').'</loc>')
+            || str_contains($xml, '<loc>'.rtrim(url('/'), '/').'/</loc>')
+        );
     }
 
     private function makeAdminWithSitemapAccess(): User
